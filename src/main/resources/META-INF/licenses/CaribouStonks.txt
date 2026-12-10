@@ -1,0 +1,10 @@
+DM T5 Sven solver
+
+Adapted from CaribouStonks by Siroz555, LGPL-3.0-only.
+Source: https://github.com/Siroz555/CaribouStonks
+Commit: 1bb30d19c096c302ec8bb5b83d599d497c78079c
+Upstream files: SvenBossFeature.java, AlphaChief.java, ChiefType.java
+DM adaptations: SvenEvidence.java, SvenSolver.java; Minecraft 26.2 integration, bounded discovery, strict ownership, menus and lifecycle guards.
+
+The corresponding DM source is embedded in META-INF/dm-source.zip, including build instructions. Original upstream files are under research/caribou-sven/upstream inside that source archive.
+See CaribouStonks-LGPL-3.0.txt and CaribouStonks-GPL-3.0.txt.

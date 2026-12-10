@@ -1,0 +1,554 @@
+[
+  {
+    "boss": "Revenant Horror",
+    "id": "DYE_MATCHA",
+    "name": "Matcha Dye",
+    "xp": 25000000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "FOUL_FLESH",
+    "name": "Foul Flesh",
+    "xp": 5000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "ZOMBIE_SLAYER_RUNE;1",
+    "name": "\u25c6 Pestilence Rune I",
+    "xp": 200000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "UNDEAD_CATALYST",
+    "name": "Undead Catalyst",
+    "xp": 50000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "ATTRIBUTE_SHARD_UNDEAD_ESSENCE;1",
+    "name": "Revenant Shard",
+    "xp": 50000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "SMITE;6",
+    "name": "Smite VI",
+    "xp": 200000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "BEHEADED_HORROR",
+    "name": "Beheaded Horror",
+    "xp": 500000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "xp": 250000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "REVENANT_CATALYST",
+    "name": "Revenant Catalyst",
+    "xp": 100000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "SNAKE_RUNE;1",
+    "name": "\u25c6 Snake Rune I",
+    "xp": 333333
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "FESTERING_MAGGOT",
+    "name": "Festering Maggot",
+    "xp": 500000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "REVENANT_VISCERA",
+    "name": "Revenant Viscera",
+    "xp": 5000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "SCYTHE_BLADE",
+    "name": "Scythe Blade",
+    "xp": 250000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "SEVERED_HAND",
+    "name": "Severed Hand",
+    "xp": 666666
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "SHARD_OF_THE_SHREDDED",
+    "name": "Shredded Sinew",
+    "xp": 500000
+  },
+  {
+    "boss": "Revenant Horror",
+    "id": "WARDEN_HEART",
+    "name": "Warden Heart",
+    "xp": 2500000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "DYE_BRICK_RED",
+    "name": "Brick Red Dye",
+    "xp": 25000000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "TOXIC_ARROW_POISON",
+    "name": "Toxic Arrow Poison",
+    "xp": 10000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "SPIDER_CATALYST",
+    "name": "Spider Catalyst",
+    "xp": 50000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "BITE_RUNE;1",
+    "name": "\u25c6 Bite Rune I",
+    "xp": 200000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "TARANTULA_CATALYST",
+    "name": "Tarantula Catalyst",
+    "xp": 100000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "BANE_OF_ARTHROPODS;6",
+    "name": "Bane Of Arthropods VI",
+    "xp": 200000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "FLY_SWATTER",
+    "name": "Fly Swatter",
+    "xp": 200000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "xp": 250000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "TARANTULA_TALISMAN",
+    "name": "Tarantula Talisman",
+    "xp": 200000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "DARKNESS_WITHIN_RUNE;1",
+    "name": "\u25c6 Darkness Within Rune I",
+    "xp": 200000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "VIAL_OF_VENOM",
+    "name": "Vial of Venom",
+    "xp": 500000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "DIGESTED_MOSQUITO",
+    "name": "Digested Mosquito",
+    "xp": 500000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "ATTRIBUTE_SHARD_COCOON_CHANCE;1",
+    "name": "Primordial Shard",
+    "xp": 50000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "SHRIVELED_WASP",
+    "name": "Shriveled Wasp",
+    "xp": 250000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "ENSNARED_SNAIL",
+    "name": "Ensnared Snail",
+    "xp": 666666
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "TARANTULA_SILK",
+    "name": "Tarantula Silk",
+    "xp": 10000
+  },
+  {
+    "boss": "Tarantula Broodfather",
+    "id": "PRIMORDIAL_EYE",
+    "name": "Primordial Eye",
+    "xp": 2500000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "DYE_CELESTE",
+    "name": "Celeste Dye",
+    "xp": 25000000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "HAMSTER_WHEEL",
+    "name": "Hamster Wheel",
+    "xp": 10000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "SPIRIT_RUNE;1",
+    "name": "\u25c6 Spirit Rune I",
+    "xp": 20000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "FURBALL",
+    "name": "Furball",
+    "xp": 50000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "CRITICAL;6",
+    "name": "Critical VI",
+    "xp": 100000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "RED_CLAW_EGG",
+    "name": "Red Claw Egg",
+    "xp": 250000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "xp": 500000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "COUTURE_RUNE;1",
+    "name": "\u25c6 Couture Rune I",
+    "xp": 333333
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "GRIZZLY_BAIT",
+    "name": "Grizzly Salmon",
+    "xp": 500000
+  },
+  {
+    "boss": "Sven Packmaster",
+    "id": "OVERFLUX_CAPACITOR",
+    "name": "Overflux Capacitor",
+    "xp": 666666
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "DYE_BYZANTIUM",
+    "name": "Byzantium Dye",
+    "xp": 25000000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "TWILIGHT_ARROW_POISON",
+    "name": "Twilight Arrow Poison",
+    "xp": 10000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "SUMMONING_EYE",
+    "name": "Summoning Eye",
+    "xp": 50000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "ENDERSNAKE_RUNE;1",
+    "name": "\u25c6 Endersnake Rune I",
+    "xp": 200000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "MANA_STEAL;1",
+    "name": "Mana Steal I",
+    "xp": 20000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "TRANSMISSION_TUNER",
+    "name": "Transmission Tuner",
+    "xp": 20000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "HAZMAT_ENDERMAN",
+    "name": "Hazmat Enderman",
+    "xp": 50000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "NULL_ATOM",
+    "name": "Null Atom",
+    "xp": 10000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "POCKET_ESPRESSO_MACHINE",
+    "name": "Pocket Espresso Machine",
+    "xp": 100000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "xp": 500000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "SMARTY_PANTS;1",
+    "name": "Smarty Pants I",
+    "xp": 25000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "DRAGON_RUNE;1",
+    "name": "\u25c6 End Rune I",
+    "xp": 100000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "HANDY_BLOOD_CHALICE",
+    "name": "Handy Blood Chalice",
+    "xp": 200000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "SINFUL_DICE",
+    "name": "Sinful Dice",
+    "xp": 200000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER",
+    "name": "Exceedingly Rare Ender Artifact Upgrade",
+    "xp": 1000000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "ETHERWARP_MERGER",
+    "name": "Etherwarp Merger",
+    "xp": 100000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "PET_SKIN_ENDERMAN_SLAYER",
+    "name": "Void Conqueror Enderman Skin",
+    "xp": 200000
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "ENCHANT_RUNE;1",
+    "name": "\u25c6 Enchant Rune I",
+    "xp": 666666
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "ENDSTONE_IDOL",
+    "name": "End Stone Idol",
+    "xp": 666666
+  },
+  {
+    "boss": "Voidgloom Seraph",
+    "id": "JUDGEMENT_CORE",
+    "name": "Judgement Core",
+    "xp": 666666
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "DYE_FLAME",
+    "name": "Flame Dye",
+    "xp": 25000000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "ENCHANTED_BLAZE_POWDER",
+    "name": "Enchanted Blaze Powder",
+    "xp": 10000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "WISP_POTION",
+    "name": "WISP_POTION",
+    "xp": 20000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "ARROW_BUNDLE_MAGMA",
+    "name": "Bundle of Magma Arrows",
+    "xp": 10000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "LAVATEARS_RUNE;1",
+    "name": "\u25c6 Lavatears Rune I",
+    "xp": 20000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "MANA_DISINTEGRATOR",
+    "name": "Mana Disintegrator",
+    "xp": 20000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "SCORCHED_BOOKS",
+    "name": "Scorched Books",
+    "xp": 50000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "ATTRIBUTE_SHARD_ATTACK_SPEED;1",
+    "name": "Inferno Demonlord Shard",
+    "xp": 25000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "KELVIN_INVERTER",
+    "name": "Kelvin Inverter",
+    "xp": 20000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "CRUDE_GABAGOOL_DISTILLATE",
+    "name": "Gabagool Distillate",
+    "xp": 10000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "SCORCHED_POWER_CRYSTAL",
+    "name": "Scorched Power Crystal",
+    "xp": 20000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "ARCHFIEND_DICE",
+    "name": "Archfiend Dice",
+    "xp": 50000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "SMOLDERING;6",
+    "name": "Smoldering VI",
+    "xp": 200000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "xp": 500000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "FINE_OPAL_GEM",
+    "name": "\ue027 Fine Opal Gemstone",
+    "xp": 20000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "FIERY_BURST_RUNE;1",
+    "name": "\u25c6 Fiery Burst Rune I",
+    "xp": 200000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "ULTIMATE_REITERATE;1",
+    "name": "Ultimate Reiterate I",
+    "xp": 25000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "HIGH_CLASS_ARCHFIEND_DICE",
+    "name": "High Class Archfiend Dice",
+    "xp": 200000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "WILSON_ENGINEERING_PLANS",
+    "name": "Wilson's Engineering Plans",
+    "xp": 500000
+  },
+  {
+    "boss": "Inferno Demonlord",
+    "id": "SUBZERO_INVERTER",
+    "name": "Subzero Inverter",
+    "xp": 500000
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "DYE_SANGRIA",
+    "name": "Sangria Dye",
+    "xp": 500000
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "ENCHANTED_BOOK_BUNDLE_QUANTUM",
+    "name": "Enchanted Book Bundle",
+    "xp": 2250
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "SOULTWIST_RUNE;1",
+    "name": "\u25c6 Soultwist Rune I",
+    "xp": 2250
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "BUBBA_BLISTER",
+    "name": "Bubba Blister",
+    "xp": 3000
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "CHOCOLATE_CHIP",
+    "name": "Fang-tastic Chocolate Chip",
+    "xp": 3000
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "GUARDIAN_LUCKY_BLOCK",
+    "name": "Guardian Lucky Block",
+    "xp": 4500
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "MCGRUBBER_BURGER",
+    "name": "McGrubber's Burger",
+    "xp": 9000
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "UNFANGED_VAMPIRE_PART",
+    "name": "Unfanged Vampire Part",
+    "xp": 22500
+  },
+  {
+    "boss": "Riftstalker Bloodfiend",
+    "id": "ENCHANTED_BOOK_BUNDLE_THE_ONE",
+    "name": "Enchanted Book Bundle",
+    "xp": 12857
+  }
+]

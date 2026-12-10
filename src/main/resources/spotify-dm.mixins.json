@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "package": "dev.dm.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CommandKeyboardMixin",
+    "CommandMouseMixin",
+    "SelfScaleMixin",
+    "SvenGlowMixin",
+    "SvenColorMixin",
+    "InventoryScaleMixin",
+    "ChatToolsMixin",
+    "ChatTabsMixin",
+    "DragonPacketMixin",
+    "GifChatMixin",
+    "SlayerChatMixin",
+    "SlayerParticleMixin",
+    "RfuRareSettingsMixin",
+    "RfuQueuedTitleMixin",
+    "RfuDisplayingTitleMixin",
+    "FishingUseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

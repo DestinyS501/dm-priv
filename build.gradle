@@ -1,0 +1,135 @@
+plugins { id 'net.fabricmc.fabric-loom' version '1.17.20' }
+version = '0.25.3+26.3'
+group = 'dev.dm'
+base { archivesName = 'dm' }
+repositories { mavenCentral() }
+def parallaxJar = 'parallax-2026.12.1+26.3.jar'
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+    implementation 'net.fabricmc.fabric-api:fabric-api:0.169.0+26.3'
+    // Compile the optional RFU placeholder hook against Kotlin's exact array signature.
+    // Runtime Kotlin is already supplied by Fabric Language Kotlin (nested in friend exports).
+    compileOnly files('libs/kotlin-stdlib-2.5.0.jar')
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand version: project.version } }
+tasks.register('prepareSvenSourceArchive') {
+    inputs.dir('src')
+    inputs.dir('gradle/wrapper')
+    inputs.dir('research/caribou-sven/upstream/src/main/java/fr/siroz/cariboustonks/features/slayers/sven')
+    def buildInputs = ['build.gradle','settings.gradle','gradle.properties','gradlew','gradlew.bat','research/caribou-sven/SOURCE.md','research/caribou-sven/pack-source.py']
+    inputs.files(buildInputs)
+    outputs.file('research/caribou-sven/dm-source.zip')
+    doLast {
+        def files = new TreeSet<File>(Comparator.comparing { it.path })
+        ['src','gradle/wrapper','research/caribou-sven/upstream/src/main/java/fr/siroz/cariboustonks/features/slayers/sven'].each { dir -> files.addAll(fileTree(dir).files) }
+        buildInputs.each { files.add(file(it)) }
+        def destination = file('research/caribou-sven/dm-source.zip')
+        destination.parentFile.mkdirs()
+        new java.util.zip.ZipOutputStream(new FileOutputStream(destination)).withCloseable { zip ->
+            files.each { f ->
+                def entry = new java.util.zip.ZipEntry(projectDir.toPath().relativize(f.toPath()).toString())
+                entry.time = 0
+                zip.putNextEntry(entry); zip.write(f.bytes); zip.closeEntry()
+            }
+        }
+    }
+}
+// Fabric Loader resolves this nested mod by its original ID and version.
+tasks.named('jar') {
+    dependsOn prepareSvenSourceArchive
+    from("libs/${parallaxJar}") { into 'META-INF/jars' }
+    from('research/caribou-sven/dm-source.zip') { into 'META-INF' }
+
+}
+tasks.register('checkBehavior', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.dm.spotify.BehaviorTest'
+}
+check.dependsOn checkBehavior
+// BehaviorTest is a standalone assertion harness executed by checkBehavior.
+tasks.named('test') { enabled = false }
+
+// Mixin reserves its entire package; normal entrypoints/helpers must be outside it.
+tasks.register('checkMixinPackaging') {
+    dependsOn jar
+    doLast {
+        def archive = tasks.jar.archiveFile.get().asFile
+        new java.util.zip.ZipFile(archive).withCloseable { zip ->
+            def parser = new groovy.json.JsonSlurper()
+            def mixin = parser.parse(zip.getInputStream(zip.getEntry('spotify-dm.mixins.json')))
+            def metadata = parser.parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+            def bundledParallax = "META-INF/jars/${parallaxJar}"
+            assert metadata.jars.any { it.file == bundledParallax }
+            assert java.util.Arrays.equals(zip.getInputStream(zip.getEntry(bundledParallax)).bytes, file("libs/${parallaxJar}").bytes)
+            assert zip.getEntry('META-INF/licenses/Parallax.txt') != null
+            assert zip.getEntry('META-INF/licenses/CaribouStonks-LGPL-3.0.txt') != null
+            assert zip.getEntry('META-INF/licenses/CaribouStonks-GPL-3.0.txt') != null
+            assert zip.getEntry('META-INF/dm-source.zip') != null
+            def sourceEntries = new java.util.zip.ZipInputStream(zip.getInputStream(zip.getEntry('META-INF/dm-source.zip')))
+            def sourceMap = [:]
+            sourceEntries.withCloseable { stream ->
+                for (def entry = stream.nextEntry; entry != null; entry = stream.nextEntry) sourceMap[entry.name] = stream.readAllBytes()
+            }
+            ['SvenEvidence','SvenRules','SvenSolver'].each { name ->
+                def path = "src/main/java/dev/dm/spotify/${name}.java".toString()
+                assert java.util.Arrays.equals(sourceMap[path], file(path).bytes) : 'Embedded Sven source must match the binary build'
+            }
+            logger.lifecycle('Bundled Parallax and its license verified.')
+            def prefix = mixin.package.replace('.', '/') + '/'
+            def expected = (mixin.client + (mixin.mixins ?: [])).collect { prefix + it.replace('.', '/') + '.class' }.toSet()
+            metadata.entrypoints.values().flatten().each { entry ->
+                def name = entry instanceof Map ? entry.value : entry
+                assert !name.startsWith(mixin.package + '.') : 'Entrypoint must not be in mixin package'
+                assert zip.getEntry(name.replace('.', '/') + '.class') != null
+            }
+            def actual = zip.entries().findAll { it.name.startsWith(prefix) && it.name.endsWith('.class') }.collect { it.name }.toSet()
+            assert actual == expected : 'Mixin package must contain only configured mixins'
+            logger.lifecycle('Mixin package and entrypoint isolation verified.')
+        }
+    }
+}
+check.dependsOn checkMixinPackaging
+
+// Single-file export. Preserve each dependency as a Fabric nested mod, including its licenses.
+def friendLibraries = ['fabric-api-0.169.0+26.3.jar', 'fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar']
+def friendMetadata = layout.buildDirectory.dir('friend-metadata')
+tasks.register('prepareFriendMetadata') {
+    dependsOn jar
+    inputs.file(tasks.jar.archiveFile)
+    outputs.dir(friendMetadata)
+    doLast {
+        def metadata = new groovy.json.JsonSlurper().parse(file("${buildDir}/resources/main/fabric.mod.json"))
+        friendLibraries.each { metadata.jars.add([file: "META-INF/jars/${it}".toString()]) }
+        def destination = friendMetadata.get().file('fabric.mod.json').asFile
+        destination.parentFile.mkdirs()
+        destination.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata))
+    }
+}
+tasks.register('friendJar', Jar) {
+    dependsOn prepareFriendMetadata
+    archiveClassifier = 'friend'
+    from({ zipTree(tasks.jar.archiveFile.get().asFile) }) { exclude 'fabric.mod.json' }
+    from(friendMetadata)
+    friendLibraries.each { name -> from("libs/${name}") { into 'META-INF/jars' } }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+tasks.register('checkFriendJar') {
+    dependsOn friendJar
+    doLast {
+        new java.util.zip.ZipFile(tasks.friendJar.archiveFile.get().asFile).withCloseable { zip ->
+            def metadata = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+            friendLibraries.each { name ->
+                def path = "META-INF/jars/${name}".toString()
+                assert metadata.jars.any { it.file == path }
+                assert java.util.Arrays.equals(zip.getInputStream(zip.getEntry(path)).bytes, file("libs/${name}").bytes)
+            }
+            assert !zip.entries().any { it.name.startsWith('config/') || it.name.contains('GameCheck') || it.name.contains('BehaviorTest') }
+            logger.lifecycle('Friend jar: nested Fabric API/Kotlin verified; no config or test classes.')
+        }
+    }
+}

@@ -1,0 +1,3 @@
+The lantern_bonk.ogg asset is an original synthesized cartoon bass/metal impact
+created for DM on 2026-12-09. It contains no sampled recording or voice.
+It is released under CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/

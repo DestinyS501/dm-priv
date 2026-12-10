@@ -1,0 +1,8 @@
+{
+  "lantern_bonk": {
+    "subtitle": "subtitles.spotify_dm.lantern_bonk",
+    "sounds": [
+      { "name": "spotify_dm:lantern_bonk", "stream": false }
+    ]
+  }
+}

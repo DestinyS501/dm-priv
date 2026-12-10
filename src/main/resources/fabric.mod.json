@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "spotify_dm",
+  "version": "${version}",
+  "name": "DM",
+  "description": "SkyBlock tools in one DM menu: chat groups, compacting and highlights; inventory and Spotify HUDs; local player scaling; Ragnarok/Rogue reminders; mining, Hollows and Slayer helpers.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.dm.spotify.SpotifyMod"
+    ]
+  },
+  "mixins": [
+    "spotify-dm.mixins.json"
+  ],
+  "jars": [
+    { "file": "META-INF/jars/parallax-2026.12.1+26.3.jar" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*"
+  }
+}

@@ -1,0 +1,10 @@
+DM Fire Veil display
+
+Presentation inspired by IQ Addons by iqaddons/PeHenrii and contributors:
+https://github.com/iqaddons/IQ
+https://github.com/iqaddons/IQ/tree/ver/26.2
+
+IQ Addons is distributed under the Apache License, Version 2.0. A copy is
+included in IQ-Addons-Apache-2.0.txt. DM integrates an independently implemented
+five-second tracker, shared Parallax renderer and plain-text movable HUD;
+IQ Addons itself is not bundled or required.

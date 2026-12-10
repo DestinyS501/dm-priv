@@ -1,0 +1,5 @@
+Chat emoji catalog and original PNG sprites (including animation metadata) from Nopo Mod 2.7.0 for Minecraft 26.2.
+Upstream author: NopoTheGamer. Source: https://github.com/NopoTheGamer/NopoMod
+The unmodified data files are included in their preferred editable form. DM relocates them into its own namespace.
+The NoPo jar identifies the license as LGPL and includes the LGPL 2.1 text reproduced alongside this notice.
+Source jar SHA-256: a2e793cd1ded61c8e44ab957019987438e14686edaa236f46ab8077ad6c7720f
