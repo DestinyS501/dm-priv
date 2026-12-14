@@ -43,7 +43,7 @@ public final class RogueReminder {
     private static boolean checkedIslandApi;
     private static Object endIsland;
     private static java.lang.reflect.Method isInIsland;
-    private static boolean skyHanniEnd(){
+    static boolean skyHanniEnd(){
         try {
             if(!checkedIslandApi){
                 checkedIslandApi=true;
@@ -122,7 +122,7 @@ public final class RogueReminder {
             if(!enabled()||!alert||world!=mc.level||mc.player==null||mc.gui.hud.isHidden())return;
             String text="Use Rogue Sword";
             int color=System.nanoTime()-alertSince<2_000_000_000L?0xFFFFFF55:0xFFE6CC86;
-            g.text(mc.font,text,(g.guiWidth()-mc.font.width(text))/2,g.guiHeight()/2+22,color);
+            g.text(TitleFonts.font(),text,(g.guiWidth()-TitleFonts.font().width(text))/2,g.guiHeight()/2+22,color);
         });
     }
 }

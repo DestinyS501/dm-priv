@@ -103,7 +103,7 @@ public final class WispLantern {
     static void preview(){previewUntil=System.nanoTime()+(long)(settings.duration*1e9);playAlertSound();Minecraft.getInstance().gui.setScreen(null);}
     private record Bounds(int x,int y,int width,int height,double scale,int textWidth) {}
     private static Bounds bounds(int width,int height){
-        var font=Minecraft.getInstance().font;
+        var font=TitleFonts.font();
         int baseWidth=Math.max(font.width(TITLE),settings.subtitle?(int)Math.ceil(font.width(SUBTITLE)*.6):0);
         int baseHeight=font.lineHeight+(settings.subtitle?8:0);
         double scale=Math.min(settings.scale,Math.min(Math.max(1,width-12)/(double)baseWidth,Math.max(1,height-12)/(double)baseHeight));
@@ -113,7 +113,7 @@ public final class WispLantern {
         return new Bounds(x,y,w,h,scale,baseWidth);
     }
     private static void draw(GuiGraphicsExtractor g){
-        var b=bounds(g.guiWidth(),g.guiHeight());var pose=g.pose();var font=Minecraft.getInstance().font;
+        var b=bounds(g.guiWidth(),g.guiHeight());var pose=g.pose();var font=TitleFonts.font();
         pose.pushMatrix();try{
             pose.translate(b.x,b.y);pose.scale((float)b.scale,(float)b.scale);
             g.text(font,TITLE,(b.textWidth-font.width(TITLE))/2,0,0xFF000000|settings.color,true);

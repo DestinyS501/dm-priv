@@ -1,0 +1,31 @@
+# Generated build/runtime files
+.gradle/
+build/
+run/
+logs/
+backups/
+releases/
+.DS_Store
+**/.DS_Store
+*.log
+
+# Personal configuration, credentials, imported media and test worlds
+/config/
+/saves/
+/resourcepacks/
+.env
+.env.*
+local.properties
+
+# Local investigation assets; keep only source required for the reproducible build
+research/*
+!research/caribou-sven/
+research/caribou-sven/*
+!research/caribou-sven/SOURCE.md
+!research/caribou-sven/pack-source.py
+!research/caribou-sven/upstream/
+
+# Editor metadata
+.idea/
+.vscode/
+*.iml

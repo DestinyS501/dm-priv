@@ -24,6 +24,14 @@ final class SlayerTargets {
             if(api!=null)sources.add(new Source(api,base));
         }
     }
+    /** Only the APIs' explicitly owned target. No fallback scan or inference from proximity. */
+    Entity ownedBoss(){
+        initialize();
+        for(var source:sources){var info=SlayerReflect.get(source.api,"getSlayer");
+            if(SlayerReflect.bool(info,"getOwned")&&SlayerReflect.get(info,"getEntity") instanceof Entity e&&live(e))return e;
+        }
+        return null;
+    }
     List<Target> read(){
         var mc=Minecraft.getInstance();if(mc.level==null)return List.of();
         if(cachedWorld==mc.level&&cachedFrame==SlayerContext.frame())return cached;

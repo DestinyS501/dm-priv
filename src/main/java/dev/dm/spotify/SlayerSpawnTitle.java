@@ -91,7 +91,7 @@ public final class SlayerSpawnTitle {
     }
     private record Bounds(int x,int y,int width,int height,double scale,int baseWidth,int titleWidth) {}
     private static Bounds bounds(int width,int height,boolean cocoon){
-        var font=Minecraft.getInstance().font;
+        var font=TitleFonts.font();
         int titleWidth=(int)Math.ceil(font.width(headline(cocoon))*1.5);
         int baseWidth=titleWidth,baseHeight=(int)Math.ceil(font.lineHeight*1.5);
         // Keep the entire title readable even at a large requested size on a small window.
@@ -103,7 +103,7 @@ public final class SlayerSpawnTitle {
     }
     private static void draw(GuiGraphicsExtractor g,double opacity,boolean cocoon){
         int alpha=(int)Math.round(255*opacity);if(alpha<4)return;
-        var b=bounds(g.guiWidth(),g.guiHeight(),cocoon);var font=Minecraft.getInstance().font;var pose=g.pose();
+        var b=bounds(g.guiWidth(),g.guiHeight(),cocoon);var font=TitleFonts.font();var pose=g.pose();
         int color=(alpha<<24)|0x00FFFFFF;
         pose.pushMatrix();pose.translate(b.x,b.y);pose.scale((float)b.scale,(float)b.scale);
         pose.pushMatrix();pose.translate((b.baseWidth-b.titleWidth)/2f,0);pose.scale(1.5f,1.5f);

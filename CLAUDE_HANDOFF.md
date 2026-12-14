@@ -1,19 +1,35 @@
-# DM 0.25.3+26.3 — Lantern meme sound — 2026-12-09
+# DM maintainer handoff
 
-User requested a loud meme sound for the Will-o'-wisp expiry reminder, plus a playable preview. New original 1.18-second cartoon bass/metal bonk, synthesized locally (no sampled audio or voices), previewed in chat. Assets are lantern_bonk.ogg (Minecraft Vorbis, ~7 KB) and lantern_bonk.wav (~52 KB for independent playback). Source audio verification is research/wisp-sound/audio-verification.json, with decoded Ogg peak below clipping. Asset notice is META-INF/licenses/DM-Lantern-Sound.txt (CC0). Build-only encoder was a hash-verified PyPI SoundFile wheel's libsndfile, retained under research/wisp-sound/vendor; it is NOT a runtime dependency or included in exports.
+Current source: DM **0.30.0+26.3**, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.0+26.3. Mod ID stays `spotify_dm`; entrypoint is `dev.dm.spotify.SpotifyMod`.
 
-WispLanternSound.java lazily opens one cached Java Sound Clip off the main thread, with independent 0..100% volume (default 100%), MASTER_GAIN, stop/restart deduplication and shutdown cleanup. It respects system output volume but operates independently of Minecraft's quiet sliders. Can be disabled in the lantern editor. Normal Minecraft-volume fallback uses a non-positional, relative, non-looping sound instance directly in MASTER (26.3 forUI uses UI category, which was corrected during validation). If the JVM cannot open an independent audio device, it falls back to the Minecraft engine. No global game/system volume setting is changed. No mixer is opened until an alert/preview is played; background work has a generation token so cancellation/world changes cannot start an outdated sound.
+## Scope and preferences
 
-The sound plays exactly when the already-deduplicated expiry title is triggered, and on explicit Preview title + sound. Sound toggle, independent-volume toggle, smooth slider and Preview sound are in /dm → Mining → Will-o'-wisp reminder → Edit. Preview sound works while the reminder itself is off. Replacing a lantern stops its active warning; disable/world reset/disconnect stop pending audio. GUI thumbnail drawing never plays audio. Old 0.25.2 configs inherit sound=true, independentSound=true, volume=1 through initialized defaults, preserving every existing preference. Fresh friend installs still need the lantern reminder enabled; optional module defaults remain off.
+- Latest installation is **slayyyy only**. Do not deploy to another instance without a request.
+- Keep DM-Sky separate. Preserve Spotify credentials, NoPo behavior and saved HUD positions.
+- Commands remain `/dm` and `/currentsong`; `/dmsky` belongs to DM-Sky.
+- Do not reintroduce the Slayer notebook or copyable recap.
+- Original local source is not a Git checkout; the publishing checkout is the user's dm-priv repository. Keep build outputs and configs out of Git.
 
-Current target instance is fih and fun (26.3); other instances and DM-Sky are unchanged. Latest full friend export: ~/Downloads/DM-0.25.3-26.3-Friend.jar. Preview: ~/Downloads/DM-Lantern-Bonk.wav. All earlier DM features, nested API/Kotlin/Parallax, corresponding source and license notices are retained. Personal configs and credentials are excluded.
+## RNG milestone alert
 
-Validation artifacts: research/wisp-sound/{build.log,final-build.log,native.log,standalone.log,audio-verification.json,verification.json,screenshots/}. Existing expiry tests were rerun; sound tests exercise old config migration, both playback engines, independent audio with game Master muted, volume, mute, Ogg decoding and editor. See final verification for counts/results; never claim live Hypixel or FPS benchmarks. Source/prior jar backup is in backup-path.txt.
+`RngMilestoneAlerts` integrates the existing pre-filter server-message channel and the shared SlayerHud profile/selection snapshot. `RngMilestoneState` holds per-profile/floor-or-boss/item latches; `RngMeterReading` parses actual selected-item menu lore, excluding player inventory. `RngMeterGoals` contains fallback goals from NEU. `RngMilestoneSound` uses an independent cached audio clip or game fallback.
 
-## Custom audio follow-up
+Band 69.9–70.1%; measured crossing up to70.5%; no initial catch-up outside the band. Genuine drops/resets re-arm; jitter, reopen and restart do not. Name/UUID aliases preserve latches during initial profile resolution. Cached values cannot overwrite an existing saved live reading.
 
-User also requested importing their own music file. WispAudioFiles.java handles bounded local decoding off the game thread: WAV/AIFF via Java Sound, Ogg via Minecraft JOrbisAudioStream, MP3/M4A on macOS via built-in afconvert (45-second timeout, temporary files deleted). Imports copy only the first 5 seconds as portable PCM16 WAV in config/dm-lantern-sounds; source size max20MB, mono/stereo 8–192kHz. Duplicate names get numbered without overwriting. No downloads or external player/software dependency. Custom files never enter source/export jars.
+Raw Slayer stored-XP updates work with saved selections even if the HUD selection cache is absent. Dungeon score increments once per completed result table, with S/S+ rank gating and duplicate protection. It requires a known initial reading and is an estimate between authoritative menu reads. No hidden queries or automatic menu opening.
 
-WispLantern audioFile defaults to blank (Bonk); existing JSON migrates without changing positions. Choose / import audio opens a full page with selection, preview, paste-path Import file, Open sounds folder, Reload files and drag/drop imports. Selection and volume are independent. Cached clip key follows the selected filename and is replaced on selection change; imported custom audio in normal-volume mode follows the game Master setting without changing it. On systems lacking a Java Sound mixer playback falls back to bundled Bonk. On Windows/Linux users should import WAV/OGG/AIFF; MP3/M4A conversion is macOS-only, with a clear error elsewhere. Custom files are personal and not included in friend export. The source backup immediately before this follow-up is backups/wisp-custom-audio-20261209-200022.
+Config: `dm-rng-alert.json`; progress/latches: `dm-rng-progress.json`. Saves are batched/atomic on a worker. No additional scans, mixins, runtime network calls or gameplay actions. Rendering is one cached image plus text/fills, only while alerting; it draws above menus without input hooks. Text sits above the cat's face, with no title backing strip. Existing web meme is used unedited; generated image was discarded. Asset attribution is bundled.
 
-Final verification: build and friend packaging passed 4,430 behavior checks; local native Minecraft passed 45 lantern/audio/import checks; clean single-file friend startup reached title and editor with exit 0. Installed dm-0.25.3+26.3.jar in fih and fun only, preserving all 19 DM/Spotify JSON files byte-for-byte. Downloads contains the friend jar and playable WAV preview. Restart required. No live Hypixel test or FPS measurement. See research/wisp-sound/verification.json for hashes and rollback path.
+## Island command bindings
+
+CommandBinding adds an immutable `islands` set; missing/null means Any for legacy JSON. CommandIsland has 24 server IDs and pure scope/overlap helpers. CommandIslandContext performs a cached input-time lookup using observed locraw, optional SkyBlockAPI/Athen/SkyHanni location, then unambiguous known sidebar areas. No queries, polling or scans. Unknown scope remains restricted. Existing keyboard/mouse engine and typing/hold guards remain. Same key allowed on disjoint islands only; overlapping scopes rejected. Editor uses a multi-select child page; changes remain a draft until Save binding. Module defaults and live keybind configs remain unchanged.
+
+## Eman helper
+
+Preserve 0.29.5 activation gating: wolf-death server sound at the recognized pitch, near the player, main-hand Rag, own active T4 first laser, linked to a charge or recent manual use. No timer success fallback or raw hidden Strength-stat claim; 0.29.6 adds a menu-visible banner/edge pulse/chime; all other prompts remain brief. No automated swapping or shooting.
+
+## Build and release
+
+`./gradlew build checkFriendJar` runs behavior and packaging checks. `friendJar` is the portable export; release assets are renamed to `dm-VERSION.jar`. Preserve nested library licenses and `META-INF/dm-source.zip`; the adapted Sven implementation has corresponding upstream source in `research/caribou-sven/upstream`.
+
+Local verification artifacts and backups are excluded from publishing. Latest private verification is `research/rng70/`; it includes source/jar backup location, build/native logs, screenshots and install report. Do not claim live Hypixel testing or measured FPS from local tests.

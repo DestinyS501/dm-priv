@@ -28,13 +28,15 @@ abstract class DragonPacketMixin {
     @Inject(method="handleMoveEntity",at=@At("TAIL"))
     private void dm$traffic(ClientboundMoveEntityPacket p,CallbackInfo ci){RogueReminder.traffic();}
     @Inject(method="handleSetTime",at=@At("TAIL"))
-    private void dm$clock(ClientboundSetTimePacket p,CallbackInfo ci){RogueReminder.time(p.gameTime());dev.dm.spotify.WispLantern.time(p.gameTime());}
+    private void dm$clock(ClientboundSetTimePacket p,CallbackInfo ci){RogueReminder.time(p.gameTime());dev.dm.spotify.WispLantern.time(p.gameTime());dev.dm.spotify.EmanSkip.time(p.gameTime());}
     @Inject(method="setActionBarText",at=@At("TAIL"))
-    private void dm$abilityBar(ClientboundSetActionBarTextPacket p,CallbackInfo ci){RogueReminder.message(p.text().getString(),true);RagnarokHud.message(p.text().getString(),true);FireVeil.message(p.text().getString(),true);FishingHelper.message(p.text().getString(),true);}
+    private void dm$abilityBar(ClientboundSetActionBarTextPacket p,CallbackInfo ci){RogueReminder.message(p.text().getString(),true);RagnarokHud.message(p.text().getString(),true);dev.dm.spotify.EmanSkip.message(p.text().getString(),true);dev.dm.spotify.KatanaAbility.message(p.text().getString(),true);FireVeil.message(p.text().getString(),true);FishingHelper.message(p.text().getString(),true);}
     @Inject(method="handleSystemChat",at=@At("TAIL"))
     private void dm$abilityChat(ClientboundSystemChatPacket p,CallbackInfo ci){
         RogueReminder.message(p.content().getString(),p.overlay());
         RagnarokHud.message(p.content().getString(),p.overlay());
+        dev.dm.spotify.EmanSkip.message(p.content().getString(),p.overlay());
+        dev.dm.spotify.KatanaAbility.message(p.content().getString(),p.overlay());
         FireVeil.message(p.content().getString(),p.overlay());
         FishingHelper.message(p.content().getString(),p.overlay());
         if(!p.overlay()){String text=p.content().getString();SlayerHud.observe(text);HollowsStructures.chat(text);}
@@ -51,9 +53,9 @@ abstract class DragonPacketMixin {
     @Inject(method="handleAddEntity",at=@At("TAIL"))
     private void dm$spawn(ClientboundAddEntityPacket packet,CallbackInfo ci) { DragonTracker.spawn(packet); }
     @Inject(method="handleSoundEvent",at=@At("TAIL"))
-    private void dm$sound(ClientboundSoundPacket packet,CallbackInfo ci) { DragonTracker.sound(packet); }
+    private void dm$sound(ClientboundSoundPacket packet,CallbackInfo ci) { DragonTracker.sound(packet);dev.dm.spotify.EmanSkip.sound(packet); }
     @Inject(method="handleSetEntityData",at=@At("TAIL"))
-    private void dm$data(ClientboundSetEntityDataPacket packet,CallbackInfo ci) { DragonTracker.metadata(packet);SlayerSpawnMarker.metadata(packet);HollowsStructures.metadata(packet.id()); dev.dm.spotify.SvenSolver.metadata(packet.id());FishingHelper.metadata(packet.id());dev.dm.spotify.WispLantern.metadata(packet.id()); }
+    private void dm$data(ClientboundSetEntityDataPacket packet,CallbackInfo ci) { DragonTracker.metadata(packet);SlayerSpawnMarker.metadata(packet);HollowsStructures.metadata(packet.id()); dev.dm.spotify.SvenSolver.metadata(packet.id());FishingHelper.metadata(packet.id());dev.dm.spotify.WispLantern.metadata(packet.id());dev.dm.spotify.EmanSkip.metadata(packet.id()); }
     @Inject(method="handleSetEquipment",at=@At("TAIL"))
     private void dm$corpseEquipment(ClientboundSetEquipmentPacket packet,CallbackInfo ci) { CorpseEsp.equipment(packet); }
 }

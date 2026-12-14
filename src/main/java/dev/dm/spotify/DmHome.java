@@ -49,7 +49,9 @@ public final class DmHome extends Screen {
 
     private static List<Row> rows(){
         var rows=new ArrayList<Row>();
+        rows.add(both(Category.TOOLS,"RNG 70% meme alert","Slayer and Dungeon meters, automatic progress tracking and preview.",RngMilestoneAlerts::enabled,RngMilestoneAlerts::toggle,"Options",RngMilestoneAlerts::open));
         var M=Category.MINING;
+        rows.add(toggle(M,"Dark End","End-only terrain palette. Requires the DM Dark End resource overlay.",DarkEnd::enabled,DarkEnd::toggle));
         rows.add(both(M,"Corpse labels","Lapis, Tungsten, Umber and Vanguard tags in Mineshafts.",CorpseEsp::enabled,CorpseEsp::toggle,"Options",CorpseEsp::open));
         rows.add(both(M,"Trevor rarity title","Rarity in Trevor's colour with the Focus lock animation.",TrevorTitle::enabled,TrevorTitle::toggle,"Edit",TrevorTitle::open));
         rows.add(both(M,"Hollows landmarks","Loaded terrain scanning with NPC and visited-area backup.",HollowsStructures::enabled,()->HollowsStructures.enabled(!HollowsStructures.enabled()),"Settings",()->open(Category.HOLLOWS)));
@@ -69,6 +71,9 @@ public final class DmHome extends Screen {
 
         rows.add(both(Category.MINING,"Will-o'-wisp reminder","Title when the last nearby wisp expires; server countdown, no placement automation.",WispLantern::enabled,WispLantern::toggle,"Edit",WispLantern::open));
         var S=Category.SLAYER;
+        rows.add(both(S,"Auto katana","Soulcry two ticks after drawing; only your own live Voidgloom.",KatanaAbility::enabled,KatanaAbility::toggle,"Edit",KatanaAbility::open));
+        rows.add(both(S,"Voidgloom lasers","Bright, adjustable colour for your own T4 boss’s lasers.",EmanLasers::enabled,EmanLasers::toggle,"Options",EmanLasers::open));
+        rows.add(both(S,"Eman double-skip helper","Rag → FT → Duplex → Crimson + Gdrag; your own T4 boss.",EmanSkip::enabled,EmanSkip::toggle,"Edit",EmanSkip::open));
         rows.add(both(S,"Boss title","BOSS SPAWNED and COCOON titles.",SlayerSpawnTitle::enabled,SlayerSpawnTitle::toggle,"Edit",SlayerSpawnTitle::openEditor));
         rows.add(slider(S,"Boss title time","How long each new boss's title stays up.",new Slider(.5,10,.1,"s",SlayerSpawnTitle::duration,SlayerSpawnTitle::duration)));
         rows.add(both(S,"Spawn ring and beacon","Marks where your boss spawned.",SlayerSpawnMarker::enabled,SlayerSpawnMarker::toggle,"Options",SlayerSpawnMarker::open));
@@ -76,12 +81,16 @@ public final class DmHome extends Screen {
         rows.add(action(S,"Try the spawn marker","Shows the ring and beacon in front of you for 5 seconds.","Preview",()->{SlayerSpawnMarker.preview();Minecraft.getInstance().gui.setScreen(null);}));
         rows.add(both(S,"Progress HUD","XP, RNG meter, kills per hour and ETA columns.",SlayerHud::hudEnabled,SlayerHud::toggleHud,"Edit",SlayerHud::openEditor));
         rows.add(toggle(S,"Slayer chat filter","Hides the routine Slayer chat lines the HUD replaces.",SlayerHud::chatFilter,SlayerHud::toggleChatFilter));
+        rows.add(both(S,"RNG 70% meme alert","One-time image, title and boom for selected Slayer/Dungeon meters.",RngMilestoneAlerts::enabled,RngMilestoneAlerts::toggle,"Options",RngMilestoneAlerts::open));
         rows.add(action(S,"RNG goal","Remaining XP, bosses left and meter ETA.","Open",SlayerGoalTools::open));
         rows.add(both(S,"T5 Sven solver","Possessed Alpha Chief outline and tracer, adapted from CaribouStonks.",SvenSolver::enabled,SvenSolver::toggle,"Options",SvenSolver::open));
         rows.add(both(S,"Highlights","Boss, miniboss and demon outlines, tracers and boss HUD.",SlayerVisuals::enabled,SlayerVisuals::toggle,"Options",SlayerVisuals::open));
         rows.add(new Row(S,"Ionic Slayer helpers","The installed Ionic helpers and their saved settings.",null,null,"Open",SlayerVisuals::openIonic,null,null,()->FabricLoader.getInstance().isModLoaded("ionic")));
 
+        rows.add(toggle(Category.HUDS,"Refined title lettering","Keeps BDcraft/resource-pack lettering, with lighter synthetic bold and matching spacing on alerts.",TitleFonts::enabled,TitleFonts::toggle));
         rows.add(hud("Spotify song","Font, gradient, background and position.",SpotifyHud::enabled,SpotifyHud::toggle,SpotifyHud::openEditor,SpotifyHud::preview));
+        rows.add(hud("Katana ability status","Confirmed activation, cooldown and pending use.",KatanaAbility::enabled,KatanaAbility::toggle,KatanaAbility::open,KatanaAbility::preview));
+        rows.add(hud("Eman double-skip prompts","Laser-synced instructions, position and timing.",EmanSkip::enabled,EmanSkip::toggle,EmanSkip::open,EmanSkip::preview));
         rows.add(hud("Lantern expiry title","Will-o'-wisp reminder, SCT-style size.",WispLantern::enabled,WispLantern::toggle,WispLantern::open,WispLantern::preview));
         rows.add(hud("Inventory","Grid, hotbar, transparency and image.",InventoryHud::enabled,InventoryHud::toggle,InventoryHud::openEditor,InventoryHud::preview));
         rows.add(hud("Ragnarok Axe cooldown","Confirmed-use countdown, READY status and progress bar.",RagnarokHud::enabled,RagnarokHud::toggle,RagnarokHud::openEditor,RagnarokHud::preview));

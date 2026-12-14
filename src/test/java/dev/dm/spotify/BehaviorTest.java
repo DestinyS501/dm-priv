@@ -87,6 +87,12 @@ public final class BehaviorTest {
         assertions+=FishingChecks.run();
         assertions+=SvenChecks.run();
         assertions+=WispLanternChecks.run();
+        assertions+=EmanSkipChecks.run();
+        assertions+=RngMilestoneChecks.run();
+        assertions+=KatanaChecks.run();
+        assertions+=TitleFontChecks.run();
+        assertions+=DarkEndChecks.run();
+        assertions+=LaserTintChecks.run();
         assertions+=HollowsChecks.run();
         assertions+=HollowsScanChecks.run();
         assertions+=SpawnCycleChecks.run();

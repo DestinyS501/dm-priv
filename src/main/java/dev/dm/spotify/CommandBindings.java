@@ -41,8 +41,8 @@ public final class CommandBindings {
             }
         }catch(IOException|RuntimeException ignored){ /* Invalid files leave the optional module off. */ }
         engine.configure(entries());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->engine.clear());
-        ClientPlayConnectionEvents.JOIN.register((handler,sender,mc)->engine.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{engine.clear();CommandIslandContext.clear();});
+        ClientPlayConnectionEvents.JOIN.register((handler,sender,mc)->{engine.clear();CommandIslandContext.clear();});
         ClientTickEvents.END_CLIENT_TICK.register(mc->{if(engine.held()&&!mc.isWindowActive())engine.clear();});
     }
     private static boolean validKey(String key){
@@ -53,7 +53,7 @@ public final class CommandBindings {
         if(b==null||b.where()==null||b.id()==null||b.id().length()>64||!validKey(b.key()))return null;
         String command=CommandBinding.command(b.command());if(command==null)return null;
         String name=ChatLogic.toolLabel(b.name(),48);if(name.isBlank())name=ChatLogic.toolLabel(command,48);
-        return new CommandBinding(b.id(),name,command,b.key(),b.modifiers()&15,b.where(),b.hypixelOnly(),b.enabled());
+        return new CommandBinding(b.id(),name,command,b.key(),b.modifiers()&15,b.where(),b.hypixelOnly(),b.enabled(),b.islands());
     }
     static boolean enabled(){return settings.enabled;}
     static List<CommandBinding> entries(){return List.copyOf(settings.bindings);}
@@ -64,13 +64,13 @@ public final class CommandBindings {
         for(int i=0;i<list.size();i++)if(list.get(i).id().equals(b.id()))index=i;
         if(index<0&&list.size()>=MAX)return "The list is full (128 bindings).";
         for(var other:list)if(!other.id().equals(b.id())&&other.enabled()&&b.enabled()
-            &&other.key().equals(b.key())&&other.modifiers()==b.modifiers()&&(other.where().mask&b.where().mask)!=0)
+            &&other.key().equals(b.key())&&other.modifiers()==b.modifiers()&&(other.where().mask&b.where().mask)!=0&&CommandIsland.overlap(other.islands(),b.islands()))
             return "That combination is already assigned: "+other.name();
         if(index<0)list.add(b);else list.set(index,b);
         return save(settings.enabled,list)?null:"Could not save command keybinds.";
     }
     static void toggle(CommandBinding b){
-        String error=put(new CommandBinding(b.id(),b.name(),b.command(),b.key(),b.modifiers(),b.where(),b.hypixelOnly(),!b.enabled()));
+        String error=put(new CommandBinding(b.id(),b.name(),b.command(),b.key(),b.modifiers(),b.where(),b.hypixelOnly(),!b.enabled(),b.islands()));
         if(error!=null)DmChat.send(error);
     }
     static boolean remove(String id){return save(settings.enabled,entries().stream().filter(b->!b.id().equals(id)).toList());}
@@ -95,7 +95,8 @@ public final class CommandBindings {
         if(!settings.enabled&&!engine.held())return false;
         var mc=Minecraft.getInstance();if(mc==null||mc.gui==null||window!=mc.getWindow().handle())return false;
         var server=mc.getCurrentServer();boolean hypixel=server!=null&&ChatLogic.hypixel(server.ip);
-        var result=engine.input(key,modifiers,action,settings.enabled,mc.player!=null&&mc.getConnection()!=null&&mc.isWindowActive(),context(mc),hypixel);
+        String island=action==1&&settings.enabled&&hypixel&&engine.needsIsland(key)?CommandIslandContext.current():"";
+        var result=engine.input(key,modifiers,action,settings.enabled,mc.player!=null&&mc.getConnection()!=null&&mc.isWindowActive(),context(mc),hypixel,island);
         if(result.command()!=null){
             // Fabric routes client commands here too; server commands use the ordinary game path.
             mc.getConnection().sendCommand(result.command());

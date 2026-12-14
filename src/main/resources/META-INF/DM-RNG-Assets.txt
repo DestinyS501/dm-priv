@@ -1,0 +1,11 @@
+RNG 70% alert assets
+
+Cat: existing surprised-cat OMG meme, unedited.
+Source page: https://www.lingvolive.com/ru-ru/community/posts/81223
+Image URL: https://api.lingvolive.com/pictures/169465.png?preset=note-detailed-view
+
+Sound: original DM synthesized 0.85-second bass impact, no samples or voice.
+The sound is CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Exact fallback RNG goals: NotEnoughUpdates/NotEnoughUpdates-REPO,
+constants/rngscore.json, retrieved 2026-12-14.

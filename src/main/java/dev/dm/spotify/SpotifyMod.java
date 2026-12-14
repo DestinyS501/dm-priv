@@ -23,11 +23,14 @@ public final class SpotifyMod implements ClientModInitializer {
     private final PartyReplyQueue partyReplies=new PartyReplyQueue();
 
     @Override public void onInitializeClient() {
+        TitleFonts.initialize();
         ModulePreferences.initialize();
         ScaleMe.initialize();
         CommandBindings.initialize();
         ChatTools.initialize();
         SlayerContext.initialize();
+        RngMilestoneAlerts.initialize();
+        DarkEnd.initialize();
         DragonTracker.initialize();
         RogueReminder.initialize();
         RagnarokHud.initialize();
@@ -39,6 +42,9 @@ public final class SpotifyMod implements ClientModInitializer {
         SlayerSpawnTitle.initialize();
         SlayerVisuals.initialize();
         SvenSolver.initialize();
+        EmanSkip.initialize();
+        EmanLasers.initialize();
+        KatanaAbility.initialize();
         SlayerSpawnMarker.initialize();
         SlayerGoalTools.initialize();
         GeneralTools.initialize();
@@ -132,6 +138,8 @@ public final class SpotifyMod implements ClientModInitializer {
     public static void systemMessage(Component message){
         partyMessage(message.getString());
         TrevorTitle.observe(message);
+        CommandIslandContext.message(message.getString());
+        RngMilestoneAlerts.message(message.getString());
         SvenSolver.chat(message.getString());
     }
 

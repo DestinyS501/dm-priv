@@ -64,9 +64,9 @@ public final class TrevorTitle {
         }catch(Exception ignored){DmChat.send("Could not save Trevor title settings.");}
     }
     private record Bounds(int x,int y,int width,int height,float scale) {}
-    private static int textHeight(Component location){return location.getString().isBlank()?Minecraft.getInstance().font.lineHeight:(int)Math.ceil(Minecraft.getInstance().font.lineHeight*1.5+1);}
+    private static int textHeight(Component location){return location.getString().isBlank()?TitleFonts.font().lineHeight:(int)Math.ceil(TitleFonts.font().lineHeight*1.5+1);}
     private static Bounds bounds(int width,int height,Component label,Component location){
-        var font=Minecraft.getInstance().font;int rawWidth=Math.max(1,Math.max(font.width(label),(int)Math.ceil(font.width(location)*0.5))),rawHeight=textHeight(location);
+        var font=TitleFonts.font();int rawWidth=Math.max(1,Math.max(font.width(label),(int)Math.ceil(font.width(location)*0.5))),rawHeight=textHeight(location);
         float size=FocusLockMotion.fit(settings.scale,width,height,rawWidth,rawHeight);
         int w=(int)Math.ceil(rawWidth*size),h=(int)Math.ceil(rawHeight*size);
         int mx=FocusLockMotion.margin(size,rawWidth),my=FocusLockMotion.margin(size,rawHeight);
@@ -74,7 +74,7 @@ public final class TrevorTitle {
             (int)clamp(settings.y*height,my,Math.max(my,height-my-h)),w,h,size);
     }
     private static void draw(GuiGraphicsExtractor g,Component label,Component location,double opacity,double age){
-        var b=bounds(g.guiWidth(),g.guiHeight(),label,location);var font=Minecraft.getInstance().font;
+        var b=bounds(g.guiWidth(),g.guiHeight(),label,location);var font=TitleFonts.font();
         float zoom=(float)FocusLockMotion.zoom(age),lift=(float)(FocusLockMotion.lift(age)*b.scale);
         float cx=b.x+b.width/2f,cy=b.y+b.height/2f-lift;
         var pose=g.pose();pose.pushMatrix();pose.translate(cx,cy);pose.scale(b.scale*zoom,b.scale*zoom);

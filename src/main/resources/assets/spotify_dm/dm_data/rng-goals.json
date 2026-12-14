@@ -1,0 +1,2348 @@
+[
+  {
+    "meter": "dungeon:F1",
+    "id": "BONZO_STAFF",
+    "name": "Bonzo's Staff",
+    "goal": 31800
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "ULTIMATE_JERRY;1",
+    "name": "Ultimate Jerry;1",
+    "goal": 31800
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 15900
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "ULTIMATE_BANK;1",
+    "name": "Ultimate Bank;1",
+    "goal": 15900
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 10599
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "BONZO_MASK",
+    "name": "Bonzo's Mask",
+    "goal": 10599
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "RED_NOSE",
+    "name": "Red Nose",
+    "goal": 10599
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "BALLOON_SNAKE",
+    "name": "Balloon Snake",
+    "goal": 7950
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 6360
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "INFINITE_QUIVER;6",
+    "name": "Infinite Quiver;6",
+    "goal": 3975
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "FEATHER_FALLING;6",
+    "name": "Feather Falling;6",
+    "goal": 3975
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "NECROMANCER_BROOCH",
+    "name": "Necromancer's Brooch",
+    "goal": 3180
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "ULTIMATE_COMBO;1",
+    "name": "Ultimate Combo;1",
+    "goal": 2120
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;1",
+    "name": "Ultimate No Pain No Gain;1",
+    "goal": 2120
+  },
+  {
+    "meter": "dungeon:F1",
+    "id": "REJUVENATE;1",
+    "name": "Rejuvenate;1",
+    "goal": 1272
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "RED_SCARF",
+    "name": "Red Scarf",
+    "goal": 18900
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 9450
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "STONE_BLADE",
+    "name": "Stone Blade",
+    "goal": 9450
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "ULTIMATE_BANK;1",
+    "name": "Ultimate Bank;1",
+    "goal": 9450
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "ADAPTIVE_BELT",
+    "name": "Adaptive Belt",
+    "goal": 6300
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 6300
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "SCARF_STUDIES",
+    "name": "Scarf's Studies",
+    "goal": 4725
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 3780
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "ULTIMATE_COMBO;1",
+    "name": "Ultimate Combo;1",
+    "goal": 3780
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;1",
+    "name": "Ultimate No Pain No Gain;1",
+    "goal": 3780
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "NECROMANCER_BROOCH",
+    "name": "Necromancer's Brooch",
+    "goal": 3780
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "ULTIMATE_WISE;1",
+    "name": "Ultimate Wise;1",
+    "goal": 1890
+  },
+  {
+    "meter": "dungeon:F2",
+    "id": "REJUVENATE;1",
+    "name": "Rejuvenate;1",
+    "goal": 1260
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ADAPTIVE_CHESTPLATE",
+    "name": "Adaptive Chestplate",
+    "goal": 26100
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ADAPTIVE_LEGGINGS",
+    "name": "Adaptive Leggings",
+    "goal": 26100
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ULTIMATE_JERRY;2",
+    "name": "Ultimate Jerry;2",
+    "goal": 26100
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ADAPTIVE_HELMET",
+    "name": "Adaptive Helmet",
+    "goal": 13050
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ADAPTIVE_BOOTS",
+    "name": "Adaptive Boots",
+    "goal": 13050
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 8700
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 6525
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "NECROMANCER_BROOCH",
+    "name": "Necromancer's Brooch",
+    "goal": 6525
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 5220
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "SUSPICIOUS_VIAL",
+    "name": "Suspicious Vial",
+    "goal": 5220
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ULTIMATE_COMBO;1",
+    "name": "Ultimate Combo;1",
+    "goal": 5220
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;1",
+    "name": "Ultimate No Pain No Gain;1",
+    "goal": 5220
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ULTIMATE_WISE;1",
+    "name": "Ultimate Wise;1",
+    "goal": 3262
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ULTIMATE_BANK;2",
+    "name": "Ultimate Bank;2",
+    "goal": 3262
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ULTIMATE_WISDOM;1",
+    "name": "Ultimate Wisdom;1",
+    "goal": 3262
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "ULTIMATE_LAST_STAND;1",
+    "name": "Ultimate Last Stand;1",
+    "goal": 2175
+  },
+  {
+    "meter": "dungeon:F3",
+    "id": "REJUVENATE;2",
+    "name": "Rejuvenate;2",
+    "goal": 2175
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "SPIRIT_SWORD",
+    "name": "Spirit Sword",
+    "goal": 24899
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ITEM_SPIRIT_BOW",
+    "name": "Item Spirit Bow",
+    "goal": 24899
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "THORNS_BOOTS",
+    "name": "Thorns Boots",
+    "goal": 24899
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "SPIRIT;4",
+    "name": "Spirit;4",
+    "goal": 24899
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ULTIMATE_JERRY;2",
+    "name": "Ultimate Jerry;2",
+    "goal": 24899
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "SPIRIT_WING",
+    "name": "Spirit Wing",
+    "goal": 12449
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "SPIRIT_BONE",
+    "name": "Spirit Bone",
+    "goal": 12449
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "SPIRIT_DECOY",
+    "name": "Spirit Decoy",
+    "goal": 12449
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ULTIMATE_REND;2",
+    "name": "Ultimate Rend;2",
+    "goal": 12449
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 8300
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 8300
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 4979
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ULTIMATE_COMBO;1",
+    "name": "Ultimate Combo;1",
+    "goal": 4979
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;1",
+    "name": "Ultimate No Pain No Gain;1",
+    "goal": 4979
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ULTIMATE_WISE;1",
+    "name": "Ultimate Wise;1",
+    "goal": 3112
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ULTIMATE_BANK;2",
+    "name": "Ultimate Bank;2",
+    "goal": 3112
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ULTIMATE_WISDOM;1",
+    "name": "Ultimate Wisdom;1",
+    "goal": 3112
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "ULTIMATE_LAST_STAND;1",
+    "name": "Ultimate Last Stand;1",
+    "goal": 2075
+  },
+  {
+    "meter": "dungeon:F4",
+    "id": "REJUVENATE;2",
+    "name": "Rejuvenate;2",
+    "goal": 2075
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "SHADOW_FURY",
+    "name": "Shadow Fury",
+    "goal": 114300
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "LAST_BREATH",
+    "name": "Last Breath",
+    "goal": 114300
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "SHADOW_ASSASSIN_CHESTPLATE",
+    "name": "Shadow Assassin Chestplate",
+    "goal": 57150
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "AOTE_STONE",
+    "name": "Aote Stone",
+    "goal": 57150
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "LIVID_DAGGER",
+    "name": "Livid Dagger",
+    "goal": 28575
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "ULTIMATE_JERRY;3",
+    "name": "Ultimate Jerry;3",
+    "goal": 28575
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "SHADOW_ASSASSIN_LEGGINGS",
+    "name": "Shadow Assassin Leggings",
+    "goal": 22860
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "SHADOW_ASSASSIN_CLOAK",
+    "name": "Shadow Assassin Cloak",
+    "goal": 22860
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 19050
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "SHADOW_ASSASSIN_HELMET",
+    "name": "Shadow Assassin Helmet",
+    "goal": 11430
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "SHADOW_ASSASSIN_BOOTS",
+    "name": "Shadow Assassin Boots",
+    "goal": 7620
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 5715
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "OVERLOAD;1",
+    "name": "Overload;1",
+    "goal": 5715
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "ULTIMATE_LEGION;1",
+    "name": "Ultimate Legion;1",
+    "goal": 5715
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "LETHALITY;6",
+    "name": "Lethality;6",
+    "goal": 5715
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "ULTIMATE_COMBO;2",
+    "name": "Ultimate Combo;2",
+    "goal": 5715
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;2",
+    "name": "Ultimate No Pain No Gain;2",
+    "goal": 5715
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "ULTIMATE_BANK;3",
+    "name": "Ultimate Bank;3",
+    "goal": 5715
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "ULTIMATE_WISDOM;2",
+    "name": "Ultimate Wisdom;2",
+    "goal": 4572
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "DARK_ORB",
+    "name": "Dark Orb",
+    "goal": 3810
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "ULTIMATE_WISE;2",
+    "name": "Ultimate Wise;2",
+    "goal": 2857
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "REJUVENATE;3",
+    "name": "Rejuvenate;3",
+    "goal": 2540
+  },
+  {
+    "meter": "dungeon:F5",
+    "id": "ULTIMATE_LAST_STAND;2",
+    "name": "Ultimate Last Stand;2",
+    "goal": 2540
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "PRECURSOR_EYE",
+    "name": "Precursor Eye",
+    "goal": 266699
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "GIANTS_SWORD",
+    "name": "Giant's Sword",
+    "goal": 160020
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "NECROMANCER_LORD_CHESTPLATE",
+    "name": "Necromancer Lord Chestplate",
+    "goal": 100012
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "SUMMONING_RING",
+    "name": "Summoning Ring",
+    "goal": 80010
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "FEL_SKULL",
+    "name": "Fel Skull",
+    "goal": 53339
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "NECROMANCER_SWORD",
+    "name": "Necromancer Sword",
+    "goal": 40005
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "NECROMANCER_LORD_LEGGINGS",
+    "name": "Necromancer Lord Leggings",
+    "goal": 26669
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "SOULWEAVER_GLOVES",
+    "name": "Soulweaver Gloves",
+    "goal": 26669
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "NECROMANCER_LORD_HELMET",
+    "name": "Necromancer Lord Helmet",
+    "goal": 20002
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "SADAN_BROOCH",
+    "name": "Sadan's Brooch",
+    "goal": 20002
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "ULTIMATE_JERRY;3",
+    "name": "Ultimate Jerry;3",
+    "goal": 20002
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "GIANT_TOOTH",
+    "name": "Giant Tooth",
+    "goal": 16001
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "NECROMANCER_LORD_BOOTS",
+    "name": "Necromancer Lord Boots",
+    "goal": 13334
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 8000
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "ULTIMATE_SWARM;1",
+    "name": "Ultimate Swarm;1",
+    "goal": 5334
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;2",
+    "name": "Ultimate No Pain No Gain;2",
+    "goal": 4572
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "ULTIMATE_BANK;3",
+    "name": "Ultimate Bank;3",
+    "goal": 4572
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 4000
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "ULTIMATE_COMBO;2",
+    "name": "Ultimate Combo;2",
+    "goal": 4000
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "ULTIMATE_WISDOM;2",
+    "name": "Ultimate Wisdom;2",
+    "goal": 3556
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "ULTIMATE_WISE;2",
+    "name": "Ultimate Wise;2",
+    "goal": 2424
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "REJUVENATE;3",
+    "name": "Rejuvenate;3",
+    "goal": 2105
+  },
+  {
+    "meter": "dungeon:F6",
+    "id": "ULTIMATE_LAST_STAND;2",
+    "name": "Ultimate Last Stand;2",
+    "goal": 2105
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "STORM_THE_FISH",
+    "name": "Storm the Fish",
+    "goal": 411180
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "MAXOR_THE_FISH",
+    "name": "Maxor the Fish",
+    "goal": 411180
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "GOLDOR_THE_FISH",
+    "name": "Goldor the Fish",
+    "goal": 411180
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "NECRON_HANDLE",
+    "name": "Necron's Handle",
+    "goal": 274119
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "SHADOW_WARP_SCROLL",
+    "name": "Shadow Warp",
+    "goal": 205590
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "WITHER_SHIELD_SCROLL",
+    "name": "Wither Shield",
+    "goal": 205590
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "IMPLOSION_SCROLL",
+    "name": "Implosion",
+    "goal": 205590
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "AUTO_RECOMBOBULATOR",
+    "name": "Auto Recombobulator",
+    "goal": 51397
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "WITHER_CHESTPLATE",
+    "name": "Wither Chestplate",
+    "goal": 51397
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_ONE_FOR_ALL;1",
+    "name": "Ultimate One For All;1",
+    "goal": 51397
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "WITHER_LEGGINGS",
+    "name": "Wither Leggings",
+    "goal": 12849
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "FEATHER_FALLING;7",
+    "name": "Feather Falling;7",
+    "goal": 12849
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 10279
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 10279
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "WITHER_CATALYST",
+    "name": "Wither Catalyst",
+    "goal": 10279
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;2",
+    "name": "Ultimate No Pain No Gain;2",
+    "goal": 10279
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "WITHER_CLOAK",
+    "name": "Wither Cloak",
+    "goal": 8566
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "WITHER_HELMET",
+    "name": "Wither Helmet",
+    "goal": 8566
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "WITHER_BLOOD",
+    "name": "Wither Blood",
+    "goal": 8566
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "WITHER_BOOTS",
+    "name": "Wither Boots",
+    "goal": 8566
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_BANK;3",
+    "name": "Ultimate Bank;3",
+    "goal": 8223
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_WISDOM;2",
+    "name": "Ultimate Wisdom;2",
+    "goal": 8223
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_JERRY;3",
+    "name": "Ultimate Jerry;3",
+    "goal": 6853
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_SOUL_EATER;1",
+    "name": "Ultimate Soul Eater;1",
+    "goal": 5139
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 5139
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_WISE;2",
+    "name": "Ultimate Wise;2",
+    "goal": 5139
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_COMBO;2",
+    "name": "Ultimate Combo;2",
+    "goal": 4111
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "REJUVENATE;3",
+    "name": "Rejuvenate;3",
+    "goal": 4111
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "ULTIMATE_LAST_STAND;2",
+    "name": "Ultimate Last Stand;2",
+    "goal": 4111
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "INFINITE_QUIVER;7",
+    "name": "Infinite Quiver;7",
+    "goal": 4111
+  },
+  {
+    "meter": "dungeon:F7",
+    "id": "PRECURSOR_GEAR",
+    "name": "Precursor Gear",
+    "goal": 3426
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "BONZO_STAFF",
+    "name": "Bonzo's Staff",
+    "goal": 25800
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "ULTIMATE_JERRY;1",
+    "name": "Ultimate Jerry;1",
+    "goal": 25800
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 12900
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "ULTIMATE_BANK;1",
+    "name": "Ultimate Bank;1",
+    "goal": 12900
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "MASTER_SKULL_TIER_1",
+    "name": "Master Skull - Tier 1",
+    "goal": 8600
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "BONZO_MASK",
+    "name": "Bonzo's Mask",
+    "goal": 8600
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "BALLOON_SNAKE",
+    "name": "Balloon Snake",
+    "goal": 8600
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 6450
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "RED_NOSE",
+    "name": "Red Nose",
+    "goal": 6450
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 5160
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "INFINITE_QUIVER;6",
+    "name": "Infinite Quiver;6",
+    "goal": 4300
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "FEATHER_FALLING;6",
+    "name": "Feather Falling;6",
+    "goal": 4300
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "ULTIMATE_COMBO;1",
+    "name": "Ultimate Combo;1",
+    "goal": 2580
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;1",
+    "name": "Ultimate No Pain No Gain;1",
+    "goal": 2580
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "NECROMANCER_BROOCH",
+    "name": "Necromancer's Brooch",
+    "goal": 2580
+  },
+  {
+    "meter": "dungeon:M1",
+    "id": "REJUVENATE;1",
+    "name": "Rejuvenate;1",
+    "goal": 1720
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "RED_SCARF",
+    "name": "Red Scarf",
+    "goal": 18600
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "STONE_BLADE",
+    "name": "Stone Blade",
+    "goal": 9300
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "ULTIMATE_BANK;1",
+    "name": "Ultimate Bank;1",
+    "goal": 9300
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 6199
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "MASTER_SKULL_TIER_2",
+    "name": "Master Skull - Tier 2",
+    "goal": 6199
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "ADAPTIVE_BELT",
+    "name": "Adaptive Belt",
+    "goal": 6199
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 6199
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "SCARF_STUDIES",
+    "name": "Scarf's Studies",
+    "goal": 4650
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 3720
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "ULTIMATE_COMBO;1",
+    "name": "Ultimate Combo;1",
+    "goal": 3720
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;1",
+    "name": "Ultimate No Pain No Gain;1",
+    "goal": 3720
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "NECROMANCER_BROOCH",
+    "name": "Necromancer's Brooch",
+    "goal": 3720
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "ULTIMATE_WISE;1",
+    "name": "Ultimate Wise;1",
+    "goal": 1860
+  },
+  {
+    "meter": "dungeon:M2",
+    "id": "REJUVENATE;1",
+    "name": "Rejuvenate;1",
+    "goal": 1860
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ADAPTIVE_CHESTPLATE",
+    "name": "Adaptive Chestplate",
+    "goal": 23700
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ADAPTIVE_LEGGINGS",
+    "name": "Adaptive Leggings",
+    "goal": 23700
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ULTIMATE_JERRY;2",
+    "name": "Ultimate Jerry;2",
+    "goal": 23700
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "FIRST_MASTER_STAR",
+    "name": "First Master Star",
+    "goal": 11850
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ADAPTIVE_HELMET",
+    "name": "Adaptive Helmet",
+    "goal": 11850
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ADAPTIVE_BOOTS",
+    "name": "Adaptive Boots",
+    "goal": 11850
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 7900
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 5925
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "MASTER_SKULL_TIER_3",
+    "name": "Master Skull - Tier 3",
+    "goal": 5925
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "NECROMANCER_BROOCH",
+    "name": "Necromancer's Brooch",
+    "goal": 5925
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 4740
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "SUSPICIOUS_VIAL",
+    "name": "Suspicious Vial",
+    "goal": 4740
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ULTIMATE_COMBO;1",
+    "name": "Ultimate Combo;1",
+    "goal": 4740
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;1",
+    "name": "Ultimate No Pain No Gain;1",
+    "goal": 4740
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ULTIMATE_WISE;1",
+    "name": "Ultimate Wise;1",
+    "goal": 3950
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ULTIMATE_BANK;2",
+    "name": "Ultimate Bank;2",
+    "goal": 3950
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ULTIMATE_WISDOM;1",
+    "name": "Ultimate Wisdom;1",
+    "goal": 3950
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "ULTIMATE_LAST_STAND;1",
+    "name": "Ultimate Last Stand;1",
+    "goal": 2962
+  },
+  {
+    "meter": "dungeon:M3",
+    "id": "REJUVENATE;2",
+    "name": "Rejuvenate;2",
+    "goal": 2962
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ULTIMATE_LAST_STAND;1",
+    "name": "Ultimate Last Stand;1",
+    "goal": 2775
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "REJUVENATE;2",
+    "name": "Rejuvenate;2",
+    "goal": 2775
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ULTIMATE_WISE;1",
+    "name": "Ultimate Wise;1",
+    "goal": 3699
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ULTIMATE_BANK;2",
+    "name": "Ultimate Bank;2",
+    "goal": 3699
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ULTIMATE_WISDOM;1",
+    "name": "Ultimate Wisdom;1",
+    "goal": 3699
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 4440
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ULTIMATE_COMBO;1",
+    "name": "Ultimate Combo;1",
+    "goal": 4440
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;1",
+    "name": "Ultimate No Pain No Gain;1",
+    "goal": 5550
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 7399
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "MASTER_SKULL_TIER_3",
+    "name": "Master Skull - Tier 3",
+    "goal": 7399
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 7399
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "SECOND_MASTER_STAR",
+    "name": "Second Master Star",
+    "goal": 11100
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "SPIRIT_WING",
+    "name": "Spirit Wing",
+    "goal": 11100
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "SPIRIT_BONE",
+    "name": "Spirit Bone",
+    "goal": 11100
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "SPIRIT_DECOY",
+    "name": "Spirit Decoy",
+    "goal": 11100
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ULTIMATE_REND;2",
+    "name": "Ultimate Rend;2",
+    "goal": 11100
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "SPIRIT_SWORD",
+    "name": "Spirit Sword",
+    "goal": 22200
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ITEM_SPIRIT_BOW",
+    "name": "Item Spirit Bow",
+    "goal": 22200
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "THORNS_BOOTS",
+    "name": "Thorns Boots",
+    "goal": 22200
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "SPIRIT;4",
+    "name": "Spirit;4",
+    "goal": 22200
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "SPIRIT_MASK",
+    "name": "Spirit Mask",
+    "goal": 22200
+  },
+  {
+    "meter": "dungeon:M4",
+    "id": "ULTIMATE_JERRY;2",
+    "name": "Ultimate Jerry;2",
+    "goal": 22200
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "REJUVENATE;3",
+    "name": "Rejuvenate;3",
+    "goal": 2794
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "ULTIMATE_LAST_STAND;2",
+    "name": "Ultimate Last Stand;2",
+    "goal": 2794
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "DARK_ORB",
+    "name": "Dark Orb",
+    "goal": 3260
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "ULTIMATE_WISE;2",
+    "name": "Ultimate Wise;2",
+    "goal": 3260
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 4890
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "OVERLOAD;1",
+    "name": "Overload;1",
+    "goal": 4890
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "ULTIMATE_LEGION;1",
+    "name": "Ultimate Legion;1",
+    "goal": 4890
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "LETHALITY;6",
+    "name": "Lethality;6",
+    "goal": 4890
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "SHADOW_ASSASSIN_BOOTS",
+    "name": "Shadow Assassin Boots",
+    "goal": 6520
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "ULTIMATE_COMBO;2",
+    "name": "Ultimate Combo;2",
+    "goal": 6520
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;2",
+    "name": "Ultimate No Pain No Gain;2",
+    "goal": 6520
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "ULTIMATE_WISDOM;2",
+    "name": "Ultimate Wisdom;2",
+    "goal": 8150
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "SHADOW_ASSASSIN_HELMET",
+    "name": "Shadow Assassin Helmet",
+    "goal": 9780
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "ULTIMATE_BANK;3",
+    "name": "Ultimate Bank;3",
+    "goal": 9780
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 16300
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "SHADOW_ASSASSIN_LEGGINGS",
+    "name": "Shadow Assassin Leggings",
+    "goal": 19560
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "SHADOW_ASSASSIN_CLOAK",
+    "name": "Shadow Assassin Cloak",
+    "goal": 19560
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "MASTER_SKULL_TIER_4",
+    "name": "Master Skull - Tier 4",
+    "goal": 19560
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "LIVID_DAGGER",
+    "name": "Livid Dagger",
+    "goal": 24450
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "ULTIMATE_JERRY;3",
+    "name": "Ultimate Jerry;3",
+    "goal": 24450
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "SHADOW_ASSASSIN_CHESTPLATE",
+    "name": "Shadow Assassin Chestplate",
+    "goal": 48900
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "THIRD_MASTER_STAR",
+    "name": "Third Master Star",
+    "goal": 48900
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "AOTE_STONE",
+    "name": "Aote Stone",
+    "goal": 48900
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "SHADOW_FURY",
+    "name": "Shadow Fury",
+    "goal": 97800
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "LAST_BREATH",
+    "name": "Last Breath",
+    "goal": 97800
+  },
+  {
+    "meter": "dungeon:M5",
+    "id": "DYE_LIVID",
+    "name": "Dye Livid",
+    "goal": 1000000
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "PRECURSOR_EYE",
+    "name": "Precursor Eye",
+    "goal": 270800
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "GIANTS_SWORD",
+    "name": "Giant's Sword",
+    "goal": 135400
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "NECROMANCER_LORD_CHESTPLATE",
+    "name": "Necromancer Lord Chestplate",
+    "goal": 101550
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "FOURTH_MASTER_STAR",
+    "name": "Fourth Master Star",
+    "goal": 81240
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "SUMMONING_RING",
+    "name": "Summoning Ring",
+    "goal": 81240
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "MASTER_SKULL_TIER_4",
+    "name": "Master Skull - Tier 4",
+    "goal": 81240
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "FEL_SKULL",
+    "name": "Fel Skull",
+    "goal": 54160
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "NECROMANCER_SWORD",
+    "name": "Necromancer Sword",
+    "goal": 40620
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "NECROMANCER_LORD_LEGGINGS",
+    "name": "Necromancer Lord Leggings",
+    "goal": 27080
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "SOULWEAVER_GLOVES",
+    "name": "Soulweaver Gloves",
+    "goal": 27080
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "NECROMANCER_LORD_HELMET",
+    "name": "Necromancer Lord Helmet",
+    "goal": 20310
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "SADAN_BROOCH",
+    "name": "Sadan's Brooch",
+    "goal": 20310
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "ULTIMATE_JERRY;3",
+    "name": "Ultimate Jerry;3",
+    "goal": 20310
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "GIANT_TOOTH",
+    "name": "Giant Tooth",
+    "goal": 16247
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "NECROMANCER_LORD_BOOTS",
+    "name": "Necromancer Lord Boots",
+    "goal": 13540
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 6770
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "ULTIMATE_SWARM;1",
+    "name": "Ultimate Swarm;1",
+    "goal": 5415
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;2",
+    "name": "Ultimate No Pain No Gain;2",
+    "goal": 4642
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "ULTIMATE_BANK;3",
+    "name": "Ultimate Bank;3",
+    "goal": 4642
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 4061
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "ULTIMATE_COMBO;2",
+    "name": "Ultimate Combo;2",
+    "goal": 4061
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "ULTIMATE_WISDOM;2",
+    "name": "Ultimate Wisdom;2",
+    "goal": 3610
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "ULTIMATE_WISE;2",
+    "name": "Ultimate Wise;2",
+    "goal": 2461
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "REJUVENATE;3",
+    "name": "Rejuvenate;3",
+    "goal": 2137
+  },
+  {
+    "meter": "dungeon:M6",
+    "id": "ULTIMATE_LAST_STAND;2",
+    "name": "Ultimate Last Stand;2",
+    "goal": 2137
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "PRECURSOR_GEAR",
+    "name": "Precursor Gear",
+    "goal": 3473
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_COMBO;2",
+    "name": "Ultimate Combo;2",
+    "goal": 4168
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "REJUVENATE;3",
+    "name": "Rejuvenate;3",
+    "goal": 4168
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_LAST_STAND;2",
+    "name": "Ultimate Last Stand;2",
+    "goal": 4168
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "INFINITE_QUIVER;7",
+    "name": "Infinite Quiver;7",
+    "goal": 4168
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_SOUL_EATER;1",
+    "name": "Ultimate Soul Eater;1",
+    "goal": 5210
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "HOT_POTATO_BOOK",
+    "name": "Hot Potato Book",
+    "goal": 5210
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_WISE;2",
+    "name": "Ultimate Wise;2",
+    "goal": 5210
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_JERRY;3",
+    "name": "Ultimate Jerry;3",
+    "goal": 6947
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "RECOMBOBULATOR_3000",
+    "name": "Recombobulator 3000",
+    "goal": 8336
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_BANK;3",
+    "name": "Ultimate Bank;3",
+    "goal": 8336
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_WISDOM;2",
+    "name": "Ultimate Wisdom;2",
+    "goal": 8336
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "WITHER_CLOAK",
+    "name": "Wither Cloak",
+    "goal": 8683
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "WITHER_HELMET",
+    "name": "Wither Helmet",
+    "goal": 8683
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "WITHER_BLOOD",
+    "name": "Wither Blood",
+    "goal": 8683
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "WITHER_BOOTS",
+    "name": "Wither Boots",
+    "goal": 8683
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "FUMING_POTATO_BOOK",
+    "name": "Fuming Potato Book",
+    "goal": 10420
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "WITHER_CATALYST",
+    "name": "Wither Catalyst",
+    "goal": 10420
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_NO_PAIN_NO_GAIN;2",
+    "name": "Ultimate No Pain No Gain;2",
+    "goal": 10420
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "WITHER_LEGGINGS",
+    "name": "Wither Leggings",
+    "goal": 13025
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "FEATHER_FALLING;7",
+    "name": "Feather Falling;7",
+    "goal": 13025
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "AUTO_RECOMBOBULATOR",
+    "name": "Auto Recombobulator",
+    "goal": 52102
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "WITHER_CHESTPLATE",
+    "name": "Wither Chestplate",
+    "goal": 52102
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "ULTIMATE_ONE_FOR_ALL;1",
+    "name": "Ultimate One For All;1",
+    "goal": 52102
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "FIFTH_MASTER_STAR",
+    "name": "Fifth Master Star",
+    "goal": 138940
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "SHADOW_WARP_SCROLL",
+    "name": "Shadow Warp",
+    "goal": 166728
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "WITHER_SHIELD_SCROLL",
+    "name": "Wither Shield",
+    "goal": 166728
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "IMPLOSION_SCROLL",
+    "name": "Implosion",
+    "goal": 166728
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "MASTER_SKULL_TIER_5",
+    "name": "Master Skull - Tier 5",
+    "goal": 173675
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "THUNDERLORD;7",
+    "name": "Thunderlord;7",
+    "goal": 208410
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "NECRON_HANDLE",
+    "name": "Necron's Handle",
+    "goal": 231566
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "DARK_CLAYMORE",
+    "name": "Dark Claymore",
+    "goal": 416820
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "STORM_THE_FISH",
+    "name": "Storm the Fish",
+    "goal": 833640
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "MAXOR_THE_FISH",
+    "name": "Maxor the Fish",
+    "goal": 833640
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "GOLDOR_THE_FISH",
+    "name": "Goldor the Fish",
+    "goal": 833640
+  },
+  {
+    "meter": "dungeon:M7",
+    "id": "DYE_NECRON",
+    "name": "Dye Necron",
+    "goal": 1000000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "DYE_MATCHA",
+    "name": "Matcha Dye",
+    "goal": 25000000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "FOUL_FLESH",
+    "name": "Foul Flesh",
+    "goal": 5000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "ZOMBIE_SLAYER_RUNE;1",
+    "name": "\u25c6 Pestilence Rune I",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "UNDEAD_CATALYST",
+    "name": "Undead Catalyst",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "ATTRIBUTE_SHARD_UNDEAD_ESSENCE;1",
+    "name": "Revenant Shard",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "SMITE;6",
+    "name": "Smite VI",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "BEHEADED_HORROR",
+    "name": "Beheaded Horror",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "goal": 250000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "REVENANT_CATALYST",
+    "name": "Revenant Catalyst",
+    "goal": 100000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "SNAKE_RUNE;1",
+    "name": "\u25c6 Snake Rune I",
+    "goal": 333333
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "FESTERING_MAGGOT",
+    "name": "Festering Maggot",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "REVENANT_VISCERA",
+    "name": "Revenant Viscera",
+    "goal": 5000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "SCYTHE_BLADE",
+    "name": "Scythe Blade",
+    "goal": 250000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "SEVERED_HAND",
+    "name": "Severed Hand",
+    "goal": 666666
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "SHARD_OF_THE_SHREDDED",
+    "name": "Shredded Sinew",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:ZOMBIE",
+    "id": "WARDEN_HEART",
+    "name": "Warden Heart",
+    "goal": 2500000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "DYE_BRICK_RED",
+    "name": "Brick Red Dye",
+    "goal": 25000000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "TOXIC_ARROW_POISON",
+    "name": "Toxic Arrow Poison",
+    "goal": 10000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "SPIDER_CATALYST",
+    "name": "Spider Catalyst",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "BITE_RUNE;1",
+    "name": "\u25c6 Bite Rune I",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "TARANTULA_CATALYST",
+    "name": "Tarantula Catalyst",
+    "goal": 100000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "BANE_OF_ARTHROPODS;6",
+    "name": "Bane Of Arthropods VI",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "FLY_SWATTER",
+    "name": "Fly Swatter",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "goal": 250000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "TARANTULA_TALISMAN",
+    "name": "Tarantula Talisman",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "DARKNESS_WITHIN_RUNE;1",
+    "name": "\u25c6 Darkness Within Rune I",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "VIAL_OF_VENOM",
+    "name": "Vial of Venom",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "DIGESTED_MOSQUITO",
+    "name": "Digested Mosquito",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "ATTRIBUTE_SHARD_COCOON_CHANCE;1",
+    "name": "Primordial Shard",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "SHRIVELED_WASP",
+    "name": "Shriveled Wasp",
+    "goal": 250000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "ENSNARED_SNAIL",
+    "name": "Ensnared Snail",
+    "goal": 666666
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "TARANTULA_SILK",
+    "name": "Tarantula Silk",
+    "goal": 10000
+  },
+  {
+    "meter": "slayer:SPIDER",
+    "id": "PRIMORDIAL_EYE",
+    "name": "Primordial Eye",
+    "goal": 2500000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "DYE_CELESTE",
+    "name": "Celeste Dye",
+    "goal": 25000000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "HAMSTER_WHEEL",
+    "name": "Hamster Wheel",
+    "goal": 10000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "SPIRIT_RUNE;1",
+    "name": "\u25c6 Spirit Rune I",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "FURBALL",
+    "name": "Furball",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "CRITICAL;6",
+    "name": "Critical VI",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "RED_CLAW_EGG",
+    "name": "Red Claw Egg",
+    "goal": 250000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "goal": 250000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "COUTURE_RUNE;1",
+    "name": "\u25c6 Couture Rune I",
+    "goal": 333333
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "GRIZZLY_BAIT",
+    "name": "Grizzly Salmon",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:WOLF",
+    "id": "OVERFLUX_CAPACITOR",
+    "name": "Overflux Capacitor",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "DYE_BYZANTIUM",
+    "name": "Byzantium Dye",
+    "goal": 25000000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "TWILIGHT_ARROW_POISON",
+    "name": "Twilight Arrow Poison",
+    "goal": 10000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "SUMMONING_EYE",
+    "name": "Summoning Eye",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "ENDERSNAKE_RUNE;1",
+    "name": "\u25c6 Endersnake Rune I",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "MANA_STEAL;1",
+    "name": "Mana Steal I",
+    "goal": 20000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "TRANSMISSION_TUNER",
+    "name": "Transmission Tuner",
+    "goal": 20000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "HAZMAT_ENDERMAN",
+    "name": "Hazmat Enderman",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "NULL_ATOM",
+    "name": "Null Atom",
+    "goal": 10000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "POCKET_ESPRESSO_MACHINE",
+    "name": "Pocket Espresso Machine",
+    "goal": 100000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "SMARTY_PANTS;1",
+    "name": "Smarty Pants I",
+    "goal": 25000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "DRAGON_RUNE;1",
+    "name": "\u25c6 End Rune I",
+    "goal": 100000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "HANDY_BLOOD_CHALICE",
+    "name": "Handy Blood Chalice",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "SINFUL_DICE",
+    "name": "Sinful Dice",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER",
+    "name": "Exceedingly Rare Ender Artifact Upgrade",
+    "goal": 1000000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "ETHERWARP_MERGER",
+    "name": "Etherwarp Merger",
+    "goal": 100000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "PET_SKIN_ENDERMAN_SLAYER",
+    "name": "Void Conqueror Enderman Skin",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "ENCHANT_RUNE;1",
+    "name": "\u25c6 Enchant Rune I",
+    "goal": 666666
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "ENDSTONE_IDOL",
+    "name": "End Stone Idol",
+    "goal": 666666
+  },
+  {
+    "meter": "slayer:ENDERMAN",
+    "id": "JUDGEMENT_CORE",
+    "name": "Judgement Core",
+    "goal": 666666
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "DYE_FLAME",
+    "name": "Flame Dye",
+    "goal": 25000000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "ENCHANTED_BLAZE_POWDER",
+    "name": "Enchanted Blaze Powder",
+    "goal": 10000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "WISP_POTION",
+    "name": "WISP_POTION",
+    "goal": 20000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "ARROW_BUNDLE_MAGMA",
+    "name": "Bundle of Magma Arrows",
+    "goal": 10000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "LAVATEARS_RUNE;1",
+    "name": "\u25c6 Lavatears Rune I",
+    "goal": 20000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "MANA_DISINTEGRATOR",
+    "name": "Mana Disintegrator",
+    "goal": 20000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "SCORCHED_BOOKS",
+    "name": "Scorched Books",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "ATTRIBUTE_SHARD_ATTACK_SPEED;1",
+    "name": "Inferno Demonlord Shard",
+    "goal": 25000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "KELVIN_INVERTER",
+    "name": "Kelvin Inverter",
+    "goal": 20000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "CRUDE_GABAGOOL_DISTILLATE",
+    "name": "Gabagool Distillate",
+    "goal": 10000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "SCORCHED_POWER_CRYSTAL",
+    "name": "Scorched Power Crystal",
+    "goal": 20000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "ARCHFIEND_DICE",
+    "name": "Archfiend Dice",
+    "goal": 50000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "SMOLDERING;6",
+    "name": "Smoldering VI",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "ATTRIBUTE_SHARD_SLAYER_DISCOUNT;1",
+    "name": "Paragon Shard",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "FINE_OPAL_GEM",
+    "name": "\ue027 Fine Opal Gemstone",
+    "goal": 20000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "FIERY_BURST_RUNE;1",
+    "name": "\u25c6 Fiery Burst Rune I",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "ULTIMATE_REITERATE;1",
+    "name": "Ultimate Reiterate I",
+    "goal": 25000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "HIGH_CLASS_ARCHFIEND_DICE",
+    "name": "High Class Archfiend Dice",
+    "goal": 200000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "WILSON_ENGINEERING_PLANS",
+    "name": "Wilson's Engineering Plans",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:BLAZE",
+    "id": "SUBZERO_INVERTER",
+    "name": "Subzero Inverter",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "DYE_SANGRIA",
+    "name": "Sangria Dye",
+    "goal": 500000
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "ENCHANTED_BOOK_BUNDLE_QUANTUM",
+    "name": "Enchanted Book Bundle",
+    "goal": 2250
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "SOULTWIST_RUNE;1",
+    "name": "\u25c6 Soultwist Rune I",
+    "goal": 2250
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "BUBBA_BLISTER",
+    "name": "Bubba Blister",
+    "goal": 3000
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "CHOCOLATE_CHIP",
+    "name": "Fang-tastic Chocolate Chip",
+    "goal": 3000
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "GUARDIAN_LUCKY_BLOCK",
+    "name": "Guardian Lucky Block",
+    "goal": 4500
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "MCGRUBBER_BURGER",
+    "name": "McGrubber's Burger",
+    "goal": 9000
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "UNFANGED_VAMPIRE_PART",
+    "name": "Unfanged Vampire Part",
+    "goal": 22500
+  },
+  {
+    "meter": "slayer:VAMPIRE",
+    "id": "ENCHANTED_BOOK_BUNDLE_THE_ONE",
+    "name": "Enchanted Book Bundle",
+    "goal": 12857
+  }
+]

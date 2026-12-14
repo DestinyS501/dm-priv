@@ -44,7 +44,7 @@ public final class SlayerHud {
         scanLocation();return skyblock;
     }
     private static boolean trackingStats(){
-        return settings.hud||SlayerGoalTools.noticeEnabled()||SlayerGoalTools.pageOpen();
+        return settings.hud||RngMilestoneAlerts.enabled()||SlayerGoalTools.noticeEnabled()||SlayerGoalTools.pageOpen();
     }
     private static boolean tracking(){
         return trackingStats()||SlayerSpawnTitle.enabled()||SlayerSpawnMarker.enabled();
@@ -85,6 +85,7 @@ public final class SlayerHud {
         if(!snapshot.scope().isEmpty()){
             String next=mc.player.getUUID()+":"+snapshot.scope();
             SlayerGoalTools.profile(next);
+            RngMilestoneAlerts.profile(next);
             if(!scope.equals(next)){
                 // The first bridge sync can follow a completion message; preserve that first observation.
                 if(!scope.isEmpty()){data=new SlayerData();recent=0;SlayerSpawnTitle.clear();}
@@ -95,7 +96,7 @@ public final class SlayerHud {
                 var kind=e.getKey();var entry=e.getValue();var v=data.stats(kind);
                 if(entry.xp()!=0||v.level<=0)data.updateXp(kind,entry.xp(),now);
                 Long previous=externalMeters.put(kind,entry.meter());
-                if(entry.meter()>=0&&(v.meter<0||previous!=null&&previous.longValue()!=entry.meter()))v.meter=entry.meter();
+                if(entry.meter()>=0&&(v.meter<0||previous!=null&&previous.longValue()!=entry.meter())){v.meter=entry.meter();if(previous!=null)v.meterAt=now;}
             }
             for(var e:snapshot.targets().entrySet()){
                 var kind=e.getKey();var target=e.getValue();var v=data.stats(kind);
@@ -111,7 +112,7 @@ public final class SlayerHud {
         if(!trackingStats())return;
         if(quest&&snapshot.active()!=null)data.current=snapshot.active();
         readMenu(mc);
-        for(var e:data.values.entrySet())SlayerGoalTools.goal(e.getKey(),e.getValue());
+        for(var e:data.values.entrySet()){SlayerGoalTools.goal(e.getKey(),e.getValue());RngMilestoneAlerts.slayer(e.getKey(),e.getValue());}
     }
     private static void readMenu(Minecraft mc){
         if(!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen))return;

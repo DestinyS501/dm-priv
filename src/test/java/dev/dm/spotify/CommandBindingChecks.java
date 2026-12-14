@@ -46,6 +46,35 @@ final class CommandBindingChecks {
         engine.configure(List.of(plain));check(engine.input("key.keyboard.b",0,1,true,true,1,true).command()==null);
         var persisted=new com.google.gson.Gson().fromJson(new com.google.gson.Gson().toJson(shift),CommandBinding.class);
         check(persisted.equals(shift));
+        islandChecks();
         return checks;
+    }
+    private static void islandChecks(){
+        var gson=new com.google.gson.Gson();
+        var legacy=gson.fromJson("{\"id\":\"legacy\",\"name\":\"legacy\",\"command\":\"hub\",\"key\":\"key.keyboard.v\",\"modifiers\":0,\"where\":\"GAME\",\"hypixelOnly\":true,\"enabled\":true}",CommandBinding.class);
+        check(legacy.islands().isEmpty()&&legacy.matches(0,1,true,"combat_3"));
+        for(var selected:CommandIsland.values()){
+            var restricted=new CommandBinding("restricted","restricted","hub","key.keyboard.v",0,CommandBinding.Where.BOTH,false,true,java.util.Set.of(selected.name()));
+            check(restricted.islands().equals(java.util.Set.of(selected.id)));
+            check(gson.fromJson(gson.toJson(restricted),CommandBinding.class).equals(restricted));
+            for(var actual:CommandIsland.values())check(restricted.matches(0,1,true,actual.id)==(selected==actual));
+            check(!restricted.matches(0,1,true,""));check(!restricted.matches(0,1,false,selected.id));
+        }
+        var end=new CommandBinding("end","End command","warp hub","key.keyboard.v",0,CommandBinding.Where.GAME,true,true,java.util.Set.of("combat_3"));
+        var hub=new CommandBinding("hub","Hub command","warp end","key.keyboard.v",0,CommandBinding.Where.GAME,true,true,java.util.Set.of("hub"));
+        check(!CommandIsland.overlap(end.islands(),hub.islands()));check(CommandIsland.overlap(java.util.Set.of(),end.islands()));check(CommandIsland.overlap(end.islands(),end.islands()));
+        var engine=new CommandBinding.Engine();engine.configure(List.of(end,hub));check(engine.needsIsland("key.keyboard.v"));check(!engine.needsIsland("key.keyboard.b"));
+        check(engine.input("key.keyboard.v",0,1,true,true,1,true,"combat_3").command().equals("warp hub"));
+        check(engine.input("key.keyboard.v",0,2,true,true,1,true,"hub").command()==null); // Holding during a warp never sends another command.
+        engine.clear();check(engine.input("key.keyboard.v",0,1,true,true,1,true,"hub").command().equals("warp end"));
+        engine.clear();check(!engine.input("key.keyboard.v",0,1,true,true,1,true,"mining_3").consume());
+        engine.clear();check(!engine.input("key.keyboard.v",0,1,true,true,1,true,"").consume());
+        var multi=new CommandBinding("multi","multi","hub","key.mouse.4",0,CommandBinding.Where.BOTH,true,true,java.util.Set.of("THE_END","mining_3"));
+        check(multi.matches(0,2,true,"combat_3")&&multi.matches(0,2,true,"mining_3")&&!multi.matches(0,2,true,"mineshaft"));
+        var unknown=new CommandBinding("bad","bad","hub","key.keyboard.v",0,CommandBinding.Where.GAME,true,true,java.util.Set.of("NEW_UNKNOWN_ISLAND"));
+        check(!unknown.islands().isEmpty()&&!unknown.matches(0,1,true,"hub")&&!unknown.matches(0,1,true,""));
+        check(CommandIsland.area(List.of("⏣ Void Sepulture")).equals("combat_3"));check(CommandIsland.area(List.of("⏣ Dwarven Base Camp")).equals("mining_3"));
+        check(CommandIsland.area(List.of("The Catacombs (M7)")).equals("dungeon"));check(CommandIsland.area(List.of("⏣ Dungeon Hub")).equals("dungeon_hub"));
+        check(CommandIsland.area(List.of("⏣ Unknown Area")).isEmpty());
     }
 }

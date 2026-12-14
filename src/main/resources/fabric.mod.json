@@ -3,7 +3,7 @@
   "id": "spotify_dm",
   "version": "${version}",
   "name": "DM",
-  "description": "SkyBlock tools in one DM menu: chat groups, compacting and highlights; inventory and Spotify HUDs; local player scaling; Ragnarok/Rogue reminders; mining, Hollows and Slayer helpers.",
+  "description": "SkyBlock tools in one DM menu: chat groups, compacting and highlights; inventory and Spotify HUDs; local player scaling; Ragnarok/Rogue reminders; mining, Hollows, Slayer helpers and Eman double-skip prompts.",
   "environment": "client",
   "entrypoints": {
     "client": [
