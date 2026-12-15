@@ -46,6 +46,11 @@ public final class BehaviorTest {
         check(!ChatLogic.ownPartyTrigger("Party > Other: Party > Player_1: !cl", "Player_1"));
         check(!ChatLogic.ownPartyTrigger("Party > Player_1: !cl hello", "Player_1"));
         check(!ChatLogic.ownPartyTrigger("Party > Player_1: [DM] Currently Listening to: !cl", "Player_1"));
+        for(String sender:new String[]{"Other","Player_1","mommydestiny"})
+            check(ChatLogic.partyTrigger("§9Party > §b[MVP++] "+sender+" ●: !cL"));
+        for(String invalid:new String[]{"Guild > Other: !cl","Other: !cl","Party > Other: !cl hello","Party > Other: Party > Me: !cl","Party > Other: [DM] Currently Listening to: !cl","Party > Other: !cl\nhello","Party > Other Person: !cl"})
+            check(!ChatLogic.partyTrigger(invalid));
+        check(!ChatLogic.partyTrigger(null));
         check(song("{\"is_playing\":false}").equals("Nothing is playing on Spotify."));
         check(song("{\"is_playing\":true,\"item\":null}").equals("No song information is available."));
         check(song("{\"is_playing\":true,\"currently_playing_type\":\"episode\",\"item\":{}}").contains("other than a song"));
@@ -88,6 +93,7 @@ public final class BehaviorTest {
         assertions+=SvenChecks.run();
         assertions+=WispLanternChecks.run();
         assertions+=EmanSkipChecks.run();
+        assertions+=RareDropChecks.run();
         assertions+=RngMilestoneChecks.run();
         assertions+=KatanaChecks.run();
         assertions+=TitleFontChecks.run();

@@ -35,6 +35,7 @@ public final class SpotifyMod implements ClientModInitializer {
         RogueReminder.initialize();
         RagnarokHud.initialize();
         WispLantern.initialize();
+        RareDropSounds.initialize();
         FireVeil.initialize();
         RareSeaPulse.initialize();
         FishingHelper.initialize();
@@ -119,22 +120,10 @@ public final class SpotifyMod implements ClientModInitializer {
 
     /** Raw server party text, on the client thread before chat filtering/rewriting. */
     public static void partyMessage(String text){
-        var mod=active;var mc=Minecraft.getInstance();
-        if(mod!=null&&partySharing()&&mod.onHypixel()&&ChatLogic.ownPartyTrigger(text,partyIdentity(mc)))mod.request(true);
+        var mod=active;
+        if(mod!=null&&partySharing()&&mod.onHypixel()&&ChatLogic.partyTrigger(text))mod.request(true);
     }
 
-    /** Use the server's own UUID-matched profile after a rename, rather than Prism's cached name. */
-    private static String partyIdentity(Minecraft mc){
-        String serverName=null,playerName=null;
-        if(mc.player!=null){
-            playerName=mc.player.getGameProfile().name();
-            if(mc.getConnection()!=null){
-                var info=mc.getConnection().getPlayerInfo(mc.player.getUUID());
-                if(info!=null)serverName=info.getProfile().name();
-            }
-        }
-        return ChatLogic.partyIdentity(serverName,playerName,mc.getUser().getName());
-    }
     public static void systemMessage(Component message){
         partyMessage(message.getString());
         TrevorTitle.observe(message);

@@ -50,6 +50,7 @@ public final class DmHome extends Screen {
     private static List<Row> rows(){
         var rows=new ArrayList<Row>();
         rows.add(both(Category.TOOLS,"RNG 70% meme alert","Slayer and Dungeon meters, automatic progress tracking and preview.",RngMilestoneAlerts::enabled,RngMilestoneAlerts::toggle,"Options",RngMilestoneAlerts::open));
+        rows.add(both(Category.TOOLS,"Rare drop sounds","Your custom audio for SkyHanni tracker rare-drop titles.",RareDropSounds::enabled,RareDropSounds::toggle,"Options",RareDropSounds::open));
         var M=Category.MINING;
         rows.add(toggle(M,"Dark End","End-only terrain palette. Requires the DM Dark End resource overlay.",DarkEnd::enabled,DarkEnd::toggle));
         rows.add(both(M,"Corpse labels","Lapis, Tungsten, Umber and Vanguard tags in Mineshafts.",CorpseEsp::enabled,CorpseEsp::toggle,"Options",CorpseEsp::open));
@@ -107,7 +108,7 @@ public final class DmHome extends Screen {
             SpotifyMod.menuNextSong();
             Minecraft.getInstance().gui.setScreen(null);
         }));
-        rows.add(toggle(P,"Share in party","Type !cl in Hypixel party chat to share your song.",SpotifyMod::partySharing,SpotifyMod::togglePartySharing));
+        rows.add(toggle(P,"Share in party","Any party member can type !cl; DM users with sharing enabled reply with their own song.",SpotifyMod::partySharing,SpotifyMod::togglePartySharing));
         rows.add(action(P,"Connection status","Checks whether Spotify is linked.","Check",SpotifyMod::menuStatus));
         rows.add(action(P,"Link Spotify","Enter your developer app Client ID and connect your account.","Link",SpotifyMod::menuLink));
         rows.add(action(P,"Unlink Spotify","Removes the saved Spotify connection. Click twice.","Unlink",null));

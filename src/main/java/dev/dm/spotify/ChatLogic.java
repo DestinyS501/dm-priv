@@ -20,6 +20,11 @@ final class ChatLogic {
         return host.equals("hypixel.net") || host.endsWith(".hypixel.net");
     }
 
+    /** Any party member can request songs; anchored to genuine server party-chat formatting. */
+    static boolean partyTrigger(String message){
+        return message!=null&&PARTY_TRIGGER.matcher(LABEL_FORMAT.matcher(message).replaceAll("")).matches();
+    }
+
     static boolean ownPartyTrigger(String message, String username) {
         if(message==null||username==null)return false;
         var match=PARTY_TRIGGER.matcher(LABEL_FORMAT.matcher(message).replaceAll(""));

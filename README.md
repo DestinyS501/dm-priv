@@ -30,6 +30,14 @@ The release jar bundles Fabric API, Fabric Language Kotlin and Parallax. Install
 
 Everything is configured in `/dm`. Feature editors contain the relevant size, position, colour and preview controls. Features that use another installed mod explain that dependency in their settings. The optional Dark End palette requires its separate resource overlay.
 
+## Local update 0.31.0 (Minecraft 26.3)
+
+- **Party song requests:** anyone in party chat can type `!cl`. Each DM user with Spotify linked and **Share in party** enabled replies with their own song. The existing cooldown and outgoing-message queue remain active. `/currentsong` stays local.
+- **Custom rare-drop sounds:** `/dm` → **Tools** → **Rare drop sounds**. Drop a local audio file onto the page or import its path, choose it, and preview. WAV/OGG/AIFF work across systems; MP3/M4A import is available on macOS. Imports retain up to five seconds. Volume can be independent of Minecraft while respecting system volume/mute. Sound files remain local.
+- **Eman action titles:** larger red defaults using the selected BDcraft/resource-pack lettering, also visible over menus. FT, Duplex and Crimson prompts follow the laser clock even when Rag confirmation is missing, late or cancelled. The optional Rag confirmation banner still requires actual server evidence and never controls the action sequence.
+
+Rare-drop playback follows **SkyHanni tracker rare-drop titles** and their minimum-value setting, matching the alert source NoPo uses. NoPo's animation and the RNG 70% cat image are unchanged. The optional hook was checked against SkyHanni 9.8.0 for 26.3; another SkyHanni version may need an updated hook. This update has headless behavior/build checks only; the new UI, sound device and live Hypixel events still need in-game verification.
+
 ## New in 0.30.0
 
 **Island-specific command bindings:** `/dm` → **Tools** → **Command keybinds** → Add/Edit → **Islands**. Select one or more islands, return and Save binding. Empty means **Any island**, which preserves old bindings. Reuse a key across different islands; overlapping assignments are rejected. Unknown islands keep restricted bindings inactive. Dwarven Mines includes Base Camp/Glacite Tunnels; Mineshaft, Dungeon Hub and Catacombs are separate. Location reads reuse installed APIs or known sidebar areas; DM sends no location queries.

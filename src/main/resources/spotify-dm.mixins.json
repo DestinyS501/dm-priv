@@ -22,6 +22,7 @@
     "TitleFontMixin",
     "NativeTitleFontMixin",
     "SkyHanniTitleFontMixin",
+    "SkyHanniRareDropMixin",
     "NoammTitleFontMixin",
     "DarkEndModelMixin",
     "GuardianTintStateMixin",

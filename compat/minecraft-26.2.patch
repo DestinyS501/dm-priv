@@ -2,8 +2,8 @@
 +++ b/build.gradle
 @@ -1,16 +1,16 @@
  plugins { id 'net.fabricmc.fabric-loom' version '1.17.20' }
--version = '0.30.0+26.3'
-+version = '0.30.0+26.2'
+-version = '0.31.0+26.3'
++version = '0.31.0+26.2'
  group = 'dev.dm'
  base { archivesName = 'dm' }
  repositories { mavenCentral() }
@@ -251,3 +251,14 @@
          if(x*x+z*z>25||y< -1||y>3)return false;
          sync();long now=System.nanoTime();timeline.flame(now);
          return settings.hideFlames&&settings.shape!=Shape.NONE&&timeline.active(now);
+--- a/src/main/java/dev/dm/spotify/RareDropSounds.java
++++ b/src/main/java/dev/dm/spotify/RareDropSounds.java
+@@ -57,7 +57,7 @@
+         w.header("Import audio");
+         w.field("File path",()->importPath,2048,s->true,s->importPath=s);
+         w.button("Import file",DmUi.Kind.PRIMARY,()->{try{String path=importPath.strip();if(path.startsWith("\"")&&path.endsWith("\"")&&path.length()>1)path=path.substring(1,path.length()-1);if(path.startsWith("~/"))path=System.getProperty("user.home")+path.substring(1);importAudio(Path.of(path),p);}catch(Exception e){status="Enter a valid audio file path.";p.refresh();}});
+-        w.buttons("Open sounds folder",DmUi.Kind.SECONDARY,()->{try{Files.createDirectories(folder());org.lwjgl.sdl.SDLMisc.SDL_OpenURL(folder().toUri().toString());}catch(Exception e){DmChat.send("Could not open the sounds folder.");}},"Reload files",DmUi.Kind.SECONDARY,p::refresh);
++        w.buttons("Open sounds folder",DmUi.Kind.SECONDARY,()->{try{Files.createDirectories(folder());net.minecraft.Util.getPlatform().openUri(folder().toUri());}catch(Exception e){DmChat.send("Could not open the sounds folder.");}},"Reload files",DmUi.Kind.SECONDARY,p::refresh);
+         w.note("Drop a file onto this page, or paste its path. WAV, OGG and AIFF; MP3/M4A on macOS. Imports keep the first 5 seconds, up to 20 MB. Original files stay unchanged.");
+         i.header("Status");i.note(status);
+         i.note(FabricLoader.getInstance().isModLoaded("skyhanni")?"SkyHanni is installed. Uses its tracker rare-drop titles and minimum-value setting.":"SkyHanni is not installed. Preview works; automatic rare-drop playback needs SkyHanni.");

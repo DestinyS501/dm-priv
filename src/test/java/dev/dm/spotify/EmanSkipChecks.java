@@ -10,13 +10,13 @@ final class EmanSkipChecks {
         s.mount(1,0,0);check(!s.active(),"an unrelated mount cannot start a sequence");
         s.boss(100);s.mount(1,0,0);
         check(s.cue(0,25,PLAN)==EmanSkipState.Cue.RAG,"first laser asks for Rag");
-        s.rag(.5);check(s.cue(1,25,PLAN)==EmanSkipState.Cue.HOLD_RAG,"server-confirmed Rag channel");
+        s.rag(.5);check(s.cue(1,25,PLAN)==EmanSkipState.Cue.RAG,"Rag observation does not change the action clock");
         s.rag(2);s.mount(1,40,2);
         check(s.castRemaining(2.5)<1.11,"duplicate confirmations and mount observations never restart channel");
-        check(s.cue(3.54,25,PLAN)==EmanSkipState.Cue.HOLD_RAG,"one-tick charge margin avoids early weapon swap");
-        check(s.cue(3.7,25,PLAN)==EmanSkipState.Cue.WAIT_RAG&&!s.ragConfirmed(),"elapsed charge time cannot announce buff activation");
+        check(s.cue(3.54,25,PLAN)==EmanSkipState.Cue.RAG,"initial action remains until scheduled loadout preparation");
+        check(s.cue(3.71,25,PLAN)==EmanSkipState.Cue.PREPARE_FT&&!s.ragConfirmed(),"timed preparation does not claim actual buff activation");
         check(s.confirmRag(3.7,false),"pending own channel accepts activation evidence");
-        check(s.cue(3.7,25,PLAN)==EmanSkipState.Cue.RAG_CASTED,"server activation immediately announces Rag casted");
+        check(s.cue(3.71,25,PLAN)==EmanSkipState.Cue.PREPARE_FT,"actual activation leaves action scheduling independent");
         check(s.cue(5.3,25,PLAN)==EmanSkipState.Cue.FT,"FT prompt is near laser exit");
         check(s.cue(6.3,25,PLAN)==EmanSkipState.Cue.DUPLEX,"FT window ends in Duplex prompt");
         check(s.cue(7.6,25,PLAN)==EmanSkipState.Cue.CRIMSON,"Crimson and Gdrag get a return lead");
@@ -29,7 +29,7 @@ final class EmanSkipChecks {
         check(s.cue(19.1,0,PLAN)==EmanSkipState.Cue.NONE,"finish prompt is bounded");
         s.mount(2,0,20);check(s.cue(20,25,PLAN)==EmanSkipState.Cue.NONE,"later laser never repeats Rag on cooldown");
         s.boss(101);s.mount(3,0,30);check(s.cue(30,25,PLAN)==EmanSkipState.Cue.RAG,"next boss has a fresh sequence");
-        s.rag(35);check(s.cue(37.8,25,PLAN)==EmanSkipState.Cue.HOLD_RAG,"a late Rag cast is never interrupted by FT or Crimson timing");
+        s.rag(35);check(s.cue(37.8,25,PLAN)==EmanSkipState.Cue.CRIMSON,"late Rag observation cannot block the scheduled Crimson cue");
         s.cancelRag();check(s.cue(37.8,25,PLAN)==EmanSkipState.Cue.CRIMSON&&s.ragCancelled(),"server cancellation releases hold and remains visible");
         s.boss(102);s.mount(4,13,40);check(!s.active(),"enabling half way through laser avoids late Rag cue");
         s.clear();s.boss(103);s.mount(5,2,50);check(Math.abs(s.remaining(50,PLAN)-8.1)<.001,"fresh mount age compensates one-tick observation delay");
@@ -46,6 +46,21 @@ final class EmanSkipChecks {
             check(Double.isFinite(p.laserSeconds())&&p.laserSeconds()>=6&&p.laserSeconds()<=10,"finite bounded phase estimate");
             check(p.ftLead()>p.swapLead()+p.ftWindow()&&p.ftLead()<p.laserSeconds(),"settings cannot invert the prompt order");
         }
+        // Rag signals can be absent, pending, early, late or cancelled: actions must stay identical.
+        for(int mode=0;mode<5;mode++){
+            var baseline=new EmanSkipState();var observed=new EmanSkipState();
+            baseline.boss(1);observed.boss(1);baseline.mount(2,0,0);observed.mount(2,0,0);
+            if(mode>0)observed.rag(.5);
+            if(mode==2)observed.confirmRag(3.6,false);
+            if(mode==3)observed.cancelRag();
+            if(mode==4){observed.rag(4.5);observed.confirmRag(7.7,false);}
+            for(double t:new double[]{0,1,3.5,3.71,4,5.3,6.3,7.6,9})
+                check(observed.cue(t,25,PLAN)==baseline.cue(t,25,PLAN),"Rag observations cannot gate, advance or restart phase actions");
+            baseline.unmounted(8.3);observed.unmounted(8.3);
+            for(int hit:new int[]{-1,25,0})check(observed.cue(8.5,hit,PLAN)==baseline.cue(8.5,hit,PLAN),"post-laser actions independent of Rag");
+        }
+        var defaults=new EmanSkip.Settings();
+        check(defaults.scale==2.8&&defaults.color==0xFF3333,"larger red title defaults");
         var c=new EmanSkipClock();long sec=1_000_000_000L;
         check(c.stale(0)&&c.at(100*sec)==0,"no server clock cannot run a guessed sequence");
         c.sample(100,0);check(c.at(sec)==1,"one interval interpolation");
@@ -115,17 +130,17 @@ final class EmanSkipChecks {
             check(pulse.alpha(start+3*sec,duration)==0,"configured durations cannot leave persistent titles");
         }
         var early=new EmanSkipState();early.boss(1);early.mount(2,0,0);
-        check(early.cue(6.3,25,PLAN)==EmanSkipState.Cue.NONE,"no pre-Rag timed Duplex reminder");
+        check(early.cue(6.3,25,PLAN)==EmanSkipState.Cue.DUPLEX,"post-FT Duplex works without a Rag observation");
         early.unmounted(6.4);
-        check(early.cue(6.4,25,PLAN)==EmanSkipState.Cue.NONE,"pre-Rag dismount or opening shield cannot flash Duplex");
+        check(early.cue(6.4,25,PLAN)==EmanSkipState.Cue.DUPLEX,"observed laser exit and remaining shield work without Rag");
         var delayed=new EmanSkipState();delayed.boss(1);delayed.mount(2,0,0);delayed.rag(1,2);
         check(delayed.casting(3.04),"reported two-second charge retains one-tick margin");
-        check(delayed.cue(3.06,25,PLAN)==EmanSkipState.Cue.WAIT_RAG,"late first countdown expires without inventing activation");
+        check(delayed.cue(3.06,25,PLAN)==EmanSkipState.Cue.RAG&&!delayed.ragConfirmed(),"charge expiration never invents activation");
         delayed.rag(3.2,3);
-        check(delayed.cue(3.3,25,PLAN)==EmanSkipState.Cue.WAIT_RAG,"delayed duplicate cannot restart an expired charge estimate");
+        check(delayed.cue(3.3,25,PLAN)==EmanSkipState.Cue.RAG&&!delayed.ragConfirmed(),"delayed duplicate leaves action schedule unchanged");
         delayed.rag(4);
-        check(delayed.cue(4,25,PLAN)==EmanSkipState.Cue.WAIT_RAG,"generic use message is not activation evidence");
-        check(delayed.confirmRag(4,false)&&delayed.cue(4,25,PLAN)==EmanSkipState.Cue.RAG_CASTED,"server signal releases waiting state immediately");
+        check(delayed.cue(4,25,PLAN)==EmanSkipState.Cue.PREPARE_FT&&!delayed.ragConfirmed(),"generic use message cannot block timed preparation");
+        check(delayed.confirmRag(4,false)&&delayed.cue(4,25,PLAN)==EmanSkipState.Cue.PREPARE_FT,"independent confirmation does not restart a phase title");
         check(!delayed.confirmRag(4.2,false),"duplicate activation cannot restart a title");
         var progress=new EmanSkipState();progress.boss(1);progress.mount(2,0,0);progress.rag(0,3);progress.rag(1.8,1);
         check(Math.abs(progress.castRemaining(2)-.85)<.001,"server progress shortens the original late estimate");
@@ -148,16 +163,16 @@ final class EmanSkipChecks {
         check(!EmanRagSignal.matches("minecraft:entity.wolf.death",94f/63f,0,false),"must still hold the Rag weapon");
         for(double range:new double[]{Double.NaN,Double.POSITIVE_INFINITY,-1})check(!EmanRagSignal.matches("minecraft:entity.wolf.death",94f/63f,range,true),"invalid sound positions rejected");
         var missing=new EmanSkipState();missing.boss(1);missing.mount(2,0,0);missing.rag(0);
-        check(missing.cue(20,0,PLAN)==EmanSkipState.Cue.RAG_UNCONFIRMED&&!missing.ragConfirmed(),"missing signal never falls back to a success timer or a swap prompt");
+        check(missing.cue(20,0,PLAN)==EmanSkipState.Cue.CRIMSON&&!missing.ragConfirmed(),"missing activation does not block swap or falsely confirm success");
         check(!missing.confirmRag(20,false),"old sounds outside the charge window cannot confirm a buff");
         var signal=new EmanSkipState();signal.boss(1);signal.mount(2,0,0);
         check(!signal.confirmRag(1,false),"holding a Rag without charge evidence cannot confirm a sound");
         check(signal.confirmRag(3,true)&&signal.ragConfirmed(),"recent own use plus activation signal can work without countdown packets");
         signal.clear();check(!signal.confirmRag(3,true),"world or encounter reset disarms old activation evidence");
         var ahead=new EmanSkipState();ahead.boss(1);ahead.mount(2,0,0);ahead.rag(0);
-        check(ahead.confirmRag(2.8,false)&&ahead.cue(2.8,25,PLAN)==EmanSkipState.Cue.RAG_CASTED,"server activation need not wait for the old estimated deadline");
+        check(ahead.confirmRag(2.8,false)&&ahead.cue(2.8,25,PLAN)==EmanSkipState.Cue.RAG,"early real activation does not advance the timed action schedule");
         var late=new EmanSkipState();late.boss(1);late.mount(2,0,0);late.rag(4);
-        check(late.confirmRag(7.7,false)&&late.cue(7.7,25,PLAN)==EmanSkipState.Cue.RAG_CASTED,"late actual activation still produces the completion title");
+        check(late.confirmRag(7.7,false)&&late.cue(7.7,25,PLAN)==EmanSkipState.Cue.CRIMSON,"late real activation cannot obscure the urgent swap action");
         check(late.cue(8.1,25,PLAN)==EmanSkipState.Cue.CRIMSON,"late completion does not hold up the next urgent instruction");
         var menuAlert=new EmanRagAlert();long event=20*sec;
         check(menuAlert.alpha(event,1.35)==0,"menu notification remains inactive before confirmation");

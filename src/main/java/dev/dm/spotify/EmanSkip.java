@@ -28,13 +28,13 @@ public final class EmanSkip {
     static final class Settings {
         boolean enabled=false,centered=true,subtitle=true,sound=false,damageCheck=true,bossDistance=true;
         boolean ragAlert=true,ragSound=true,ragIndependentSound=true;
-        double x=.5,y=.34,scale=1.6,laserSeconds=8.2,ftLead=3,ftWindow=1,swapLead=.65,titleSeconds=1;
+        double x=.5,y=.34,scale=2.8,laserSeconds=8.2,ftLead=3,ftWindow=1,swapLead=.65,titleSeconds=1;
         double ragAlertSeconds=1.35,ragVolume=.7;
-        int color=0x69DCEC,shotTarget=3;
+        int color=0xFF3333,shotTarget=3;
         private transient EmanSkipState.Plan schedule;
         EmanSkipState.Plan plan(){if(schedule==null)schedule=new EmanSkipState.Plan(laserSeconds,ftLead,ftWindow,swapLead);return schedule;}
         void sanitize(){
-            x=finite(x,.5,0,1);y=finite(y,.34,0,1);scale=finite(scale,1.6,.5,4);color&=0xFFFFFF;shotTarget=Math.clamp(shotTarget,1,8);
+            x=finite(x,.5,0,1);y=finite(y,.34,0,1);scale=finite(scale,2.8,.5,4);color&=0xFFFFFF;shotTarget=Math.clamp(shotTarget,1,8);
             titleSeconds=finite(titleSeconds,1,.4,2.5);
             ragAlertSeconds=finite(ragAlertSeconds,1.35,.5,3);ragVolume=EmanRagAlertSound.volume(ragVolume);
             schedule=null;var p=plan();laserSeconds=p.laserSeconds();ftLead=p.ftLead();ftWindow=p.ftWindow();swapLead=p.swapLead();
@@ -46,7 +46,7 @@ public final class EmanSkip {
     private static final EmanSkipPrompt prompt=new EmanSkipPrompt(),previewPrompt=new EmanSkipPrompt();
     static final EmanRagAlert ragAlert=new EmanRagAlert();
     private static boolean ragAlertPreview;
-    private static EmanSkipState.Cue previewLast=EmanSkipState.Cue.NONE;
+    private static boolean previewConfirmed;
     private static final SlayerTargets ownedTargets=new SlayerTargets();
     private static final RagnarokCooldown ragCooldown=new RagnarokCooldown();
     private static final com.google.gson.Gson JSON=new GsonBuilder().setPrettyPrinting().create();
@@ -74,7 +74,7 @@ public final class EmanSkip {
     private static String name(Entity e){return e.hasCustomName()?SlayerData.clean(e.getCustomName().getString()):"";}
     private static boolean own(String s){return s.equals(Minecraft.getInstance().getUser().getName()+"'s SLAYER BOSS");}
     private static boolean live(Entity e){var mc=Minecraft.getInstance();return e!=null&&mc.level!=null&&e.level()==mc.level&&mc.level.getEntity(e.getId())==e&&!e.isRemoved()&&e.isAlive();}
-    private static void clearFight(){boss=null;bossTag=null;shield=-1;distance=Double.NaN;pending.clear();sequence.clear();prompt.clear();previewPrompt.clear();ragAlert.clear();ragAlertPreview=false;previewLast=EmanSkipState.Cue.NONE;seeded=false;attempted=false;previewNs=0;lastCue=EmanSkipState.Cue.NONE;}
+    private static void clearFight(){boss=null;bossTag=null;shield=-1;distance=Double.NaN;pending.clear();sequence.clear();prompt.clear();previewPrompt.clear();ragAlert.clear();ragAlertPreview=false;previewConfirmed=false;seeded=false;attempted=false;previewNs=0;lastCue=EmanSkipState.Cue.NONE;}
     private static void sync(){var level=Minecraft.getInstance().level;if(world!=level){world=level;clearFight();clock.clear();ragCooldown.clear();ended=collecting=false;}}
     public static void time(long tick){
         var mc=Minecraft.getInstance();if(!tracking()||!mc.isSameThread()||mc.level==null)return;
@@ -188,7 +188,7 @@ public final class EmanSkip {
         try{if(Files.exists(file())){var s=JSON.fromJson(Files.readString(file()),Settings.class);if(s!=null)settings=s;}}catch(Exception ignored){}
         settings.sanitize();ClientTickEvents.END_CLIENT_TICK.register(mc->tick());
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc->EmanRagAlertSound.close());
-        ScreenEvents.AFTER_INIT.register((mc,screen,w,h)->ScreenEvents.afterExtract(screen).register((s,g,mx,my,delta)->drawRagAlert(g)));
+        ScreenEvents.AFTER_INIT.register((mc,screen,w,h)->ScreenEvents.afterExtract(screen).register((s,g,mx,my,delta)->{if(settings.enabled||previewNs>0||ragAlertPreview){g.nextStratum();drawOverlay(g);}}));
         ClientEntityEvents.ENTITY_LOAD.register((e,l)->{if(e instanceof ArmorStand)metadata(e.getId());});
         ClientPlayConnectionEvents.DISCONNECT.register((h,mc)->{world=null;clearFight();clock.clear();ragCooldown.clear();});
         UseItemCallback.EVENT.register((player,level,hand)->{
@@ -197,10 +197,15 @@ public final class EmanSkip {
         });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("spotify_dm","eman_skip"),(g,d)->{
             var mc=Minecraft.getInstance();if(mc.player==null||mc.gui.hud.isHidden()||mc.gui.screen()!=null)return;
-            if(previewNs>0&&System.nanoTime()-previewNs<14_000_000_000L){var view=display(true);if(!settings.ragAlert||view.cue!=EmanSkipState.Cue.RAG_CASTED)draw(g,view);drawRagAlert(g);return;}
-            if(settings.enabled&&context()&&SlayerContext.get().tier()==4&&live(boss)){var view=display(false);if(!settings.ragAlert||view.cue!=EmanSkipState.Cue.RAG_CASTED)draw(g,view);}
-            drawRagAlert(g);
+            drawOverlay(g);
         });
+    }
+    private static void drawOverlay(GuiGraphicsExtractor g){
+        var mc=Minecraft.getInstance();
+        if(mc.player==null||mc.gui.hud.isHidden())return;
+        if(previewNs>0&&System.nanoTime()-previewNs<14_000_000_000L)draw(g,display(true));
+        else if(settings.enabled&&context()&&SlayerContext.get().tier()==4&&live(boss))draw(g,display(false));
+        drawRagAlert(g);
     }
     private static void save(){settings.sanitize();try{Files.createDirectories(file().getParent());var t=file().resolveSibling("dm-eman-skip.json.tmp");Files.writeString(t,JSON.toJson(settings));Files.move(t,file(),StandardCopyOption.REPLACE_EXISTING);}catch(Exception e){DmChat.send("Could not save Eman helper settings.");}}
     private record Display(EmanSkipState.Cue cue,String title,String sub,String details,double alpha){}
@@ -212,8 +217,7 @@ public final class EmanSkip {
             var s=new EmanSkipState();s.boss(1);s.mount(2,0,0);if(t>=.8)s.rag(.8);if(t>=3.85)s.confirmRag(3.85,false);if(t>=settings.laserSeconds)s.unmounted(settings.laserSeconds);
             var p=settings.plan();cue=s.cue(t,t>=p.laserSeconds()&&t<p.laserSeconds()+.7?12:0,p);
             previewPrompt.observe(cue,ns);
-            if(cue==EmanSkipState.Cue.RAG_CASTED&&previewLast!=cue)announceRag(ns,true);
-            previewLast=cue;
+            if(t>=3.85&&!previewConfirmed){previewConfirmed=true;announceRag(ns,true);}
         }
         var text=EmanSkipPrompt.text(cue,settings.shotTarget);String title=text.title(),sub=text.subtitle();
         if(!sample&&cue==EmanSkipState.Cue.RAG&&ragCooldown.known()&&ragCooldown.remaining(ns)>0){title="RAG ON COOLDOWN";sub="Prepare your FT setup";}
@@ -224,35 +228,35 @@ public final class EmanSkip {
     private record Bounds(int x,int y,int w,int h,double scale){}
     private static Bounds bounds(int w,int h){
         int linesHeight=(settings.subtitle?22:10)+(settings.damageCheck||settings.bossDistance?10:0);
-        double scale=Math.min(settings.scale,Math.min(Math.max(1,w-12)/240d,Math.max(1,h-12)/(double)linesHeight));int width=(int)Math.ceil(240*scale),height=(int)Math.ceil(linesHeight*scale);
+        double scale=Math.min(settings.scale,Math.min(Math.max(1,w-12)/160d,Math.max(1,h-12)/(double)linesHeight));int width=(int)Math.ceil(160*scale),height=(int)Math.ceil(linesHeight*scale);
         int x=settings.centered?(w-width)/2:(int)Math.clamp(settings.x*w,0,Math.max(0,w-width));int y=(int)Math.clamp(settings.y*h,0,Math.max(0,h-height));return new Bounds(x,y,width,height,scale);
     }
     private static void draw(GuiGraphicsExtractor g,Display view){
         if(view.cue==EmanSkipState.Cue.NONE||view.alpha<.02)return;var b=bounds(g.guiWidth(),g.guiHeight());var pose=g.pose();var font=TitleFonts.font();
         int opacity=(int)Math.round(255*view.alpha)<<24;
         var title=Component.literal(view.title).withStyle(ChatFormatting.BOLD);pose.pushMatrix();try{
-            pose.translate(b.x,b.y);pose.scale((float)b.scale,(float)b.scale);g.text(font,title,(240-font.width(title))/2,0,opacity|settings.color,true);
-            if(settings.subtitle){pose.pushMatrix();try{pose.translate(0,13);pose.scale(.65f,.65f);var line=Component.literal(view.sub);g.text(font,line,(int)((240/.65-font.width(line))/2),0,opacity|0xEAF3F6,true);}finally{pose.popMatrix();}}
-            if(!view.details.isEmpty()){pose.translate(0,settings.subtitle?24:13);pose.scale(.6f,.6f);var line=Component.literal(view.details);g.text(font,line,(int)((240/.6-font.width(line))/2),0,opacity|0xEAF3F6,true);}
+            pose.translate(b.x,b.y);pose.scale((float)b.scale,(float)b.scale);g.text(font,title,(160-font.width(title))/2,0,opacity|settings.color,true);
+            if(settings.subtitle){pose.pushMatrix();try{pose.translate(0,13);pose.scale(.65f,.65f);var line=Component.literal(view.sub);g.text(font,line,(int)((160/.65-font.width(line))/2),0,opacity|0xEAF3F6,true);}finally{pose.popMatrix();}}
+            if(!view.details.isEmpty()){pose.translate(0,settings.subtitle?24:13);pose.scale(.6f,.6f);var line=Component.literal(view.details);g.text(font,line,(int)((160/.6-font.width(line))/2),0,opacity|0xEAF3F6,true);}
         }finally{pose.popMatrix();}
     }
     static void preview(GuiGraphicsExtractor g){var text=EmanSkipPrompt.text(EmanSkipState.Cue.FT,settings.shotTarget);draw(g,new Display(EmanSkipState.Cue.FT,text.title(),text.subtitle(),EmanSkipDetails.line(EmanSkipState.Cue.FT,settings.damageCheck,settings.bossDistance,3.2),1));}
-    static void preview(){previewPrompt.clear();previewLast=EmanSkipState.Cue.NONE;previewNs=System.nanoTime();Minecraft.getInstance().gui.setScreen(null);}
+    static void preview(){previewPrompt.clear();previewConfirmed=false;previewNs=System.nanoTime();Minecraft.getInstance().gui.setScreen(null);}
     static void previewRagAlert(){announceRag(System.nanoTime(),true);}
     private static void drawRagAlert(GuiGraphicsExtractor g){
         if(!settings.ragAlert||(!settings.enabled&&!ragAlertPreview))return;
         var mc=Minecraft.getInstance();if(!ragAlertPreview&&(mc.player==null||!mc.player.isAlive()||mc.level==null))return;
         double a=ragAlert.alpha(System.nanoTime(),settings.ragAlertSeconds);if(a<.02)return;
         g.nextStratum();int w=g.guiWidth(),h=g.guiHeight(),edge=(int)Math.round(200*a)<<24;
-        g.fill(0,0,w,3,edge|0x69DCEC);g.fill(0,h-3,w,h,edge|0xA2EDB0);
-        g.fill(0,3,3,h-3,edge|0x69DCEC);g.fill(w-3,3,w,h-3,edge|0xA2EDB0);
+        g.fill(0,0,w,3,edge|settings.color);g.fill(0,h-3,w,h,edge|settings.color);
+        g.fill(0,3,3,h-3,edge|settings.color);g.fill(w-3,3,w,h-3,edge|settings.color);
         var b=EmanRagAlert.layout(w,h,settings.scale);var pose=g.pose();pose.pushMatrix();try{
             pose.translate(b.x(),b.y());pose.scale((float)b.scale(),(float)b.scale());
             DmUi.round(g,0,0,190,40,((int)Math.round(230*a)<<24)|0x07151D);
-            DmUi.roundOutline(g,0,0,190,40,((int)Math.round(245*a)<<24)|0x69DCEC);
+            DmUi.roundOutline(g,0,0,190,40,((int)Math.round(245*a)<<24)|settings.color);
             int opacity=(int)Math.round(255*a)<<24;var font=TitleFonts.font();
             var title=Component.literal("RAG CASTED").withStyle(ChatFormatting.BOLD);
-            g.text(font,title,(190-font.width(title))/2,7,opacity|0xA2EDB0,true);
+            g.text(font,title,(190-font.width(title))/2,7,opacity|settings.color,true);
             pose.translate(0,24);pose.scale(.75f,.75f);var sub=Component.literal("SWAP LOADOUT NOW").withStyle(ChatFormatting.BOLD);
             g.text(font,sub,(int)((190/.75-font.width(sub))/2),0,opacity|0xFFFFFF,true);
         }finally{pose.popMatrix();}
@@ -262,9 +266,9 @@ public final class EmanSkip {
         public String title(){return "Eman double-skip helper";}
         public int[] bounds(int w,int h){var b=EmanSkip.bounds(w,h);return new int[]{b.x,b.y,b.w,b.h};}
         public void moveTo(double x,double y,int w,int h){var b=EmanSkip.bounds(w,h);settings.centered=false;settings.x=Math.clamp(x,0,Math.max(0,w-b.w))/Math.max(1,w);settings.y=Math.clamp(y,0,Math.max(0,h-b.h))/Math.max(1,h);}
-        public double scale(){return settings.scale;}public void scale(double v){settings.scale=finite(v,1.6,.5,4);}public double maxScale(){return 4;}
+        public double scale(){return settings.scale;}public void scale(double v){settings.scale=finite(v,2.8,.5,4);}public double maxScale(){return 4;}
         public boolean centerX(){return settings.centered;}public void centerX(boolean v,int w,int h){settings.x=EmanSkip.bounds(w,h).x/(double)Math.max(1,w);settings.centered=v;}
-        public void reset(){settings.x=.5;settings.y=.34;settings.scale=1.6;settings.centered=true;}
+        public void reset(){settings.x=.5;settings.y=.34;settings.scale=2.8;settings.centered=true;}
         public void draw(GuiGraphicsExtractor g){EmanSkip.preview(g);}public void save(){EmanSkip.save();}
         public java.util.function.BooleanSupplier enabled(){return EmanSkip::enabled;}public Runnable toggle(){return EmanSkip::toggle;}
         public void controls(DmStudio.Form f,HudStudio page){
@@ -286,7 +290,7 @@ public final class EmanSkip {
             f.link("Timing","Adjust the FT window and return-to-Crimson lead",null,()->page.open(EmanSkip::timingPage));
             f.button("Preview full sequence",DmUi.Kind.SECONDARY,EmanSkip::preview);
         }
-        public String note(){return "Brief action titles for your own T4 Voidgloom, first laser per boss. No on-screen countdowns. Cue scheduling follows server time and waits for the observed laser exit. Check damage ticks is a reminder, not ferocity confirmation. Boss distance is between player and boss positions, not attack reach or a safe range. Confirm your active pet. No actions are automated.";}
+        public String note(){return "Brief action titles for your own T4 Voidgloom, first laser per boss. No on-screen countdowns. Cue scheduling follows server time independently of Rag detection and waits for the observed laser exit. All action titles also appear over menus. Check damage ticks is a reminder, not ferocity confirmation. Boss distance is between player and boss positions, not attack reach or a safe range. Confirm your active pet. No actions are automated.";}
     };}
     private static FormPage timingPage(){return new FormPage("Double-skip timing","Tune these timings against your own runs.",DmHome.Category.SLAYER,(p,w,i)->{
         w.header("Laser sequence");
@@ -295,8 +299,8 @@ public final class EmanSkip {
         w.slider("Time for FT shots",.25,1.25,.05,()->settings.ftWindow,v->{settings.ftWindow=v;save();},v->String.format(Locale.ROOT,"%.2fs",v));
         w.slider("Crimson + Gdrag lead",0,1,.05,()->settings.swapLead,v->{settings.swapLead=v;save();},v->String.format(Locale.ROOT,"%.2fs",v));
         w.button("Reset timing",DmUi.Kind.SECONDARY,()->{settings.laserSeconds=8.2;settings.ftLead=3;settings.ftWindow=1;settings.swapLead=.65;save();p.refresh();});
-        i.header("Sequence");i.note("First laser starts → Rag. Hold until the server activation sound, then RAG CASTED → Thermo + Tiger. FT window → Duplex. Return to Crimson + Gdrag before the predicted end. Laser exit → clear any remaining shield, then katana DPS.");
+        i.header("Sequence");i.note("First laser starts → Rag. Timed loadout preparation → Thermo + Tiger. FT window → Duplex. Return to Crimson + Gdrag before the predicted end. Laser exit → clear any remaining shield, then katana DPS.");
         i.note("Later lasers do not restart the Rag sequence. The shot target is a reminder; confirm your hits and active pet yourself.");
-        i.note("RAG CASTED requires the server's activation sound at your position while holding Rag, tied to your charge or recent use. No timer fallback. This observes activation, not a raw Strength stat; network delivery still adds latency. Missing signals show WAIT FOR RAG / RAG UNCONFIRMED. Duplex reminders stay off before Rag is detected.");
+        i.note("RAG CASTED requires the server's activation sound at your position while holding Rag, tied to your charge or recent use. No timer fallback. This observes activation, not a raw Strength stat; network delivery still adds latency. This optional banner never delays or changes the timed action sequence. Missing, delayed or cancelled Rag signals do not block FT, Duplex or Crimson prompts.");
     });}
 }

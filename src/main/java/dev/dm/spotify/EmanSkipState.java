@@ -13,7 +13,7 @@ final class EmanSkipState {
     }
     private int boss=-1,mount=-1;
     private boolean started,finished,exited,cast,cancelled,confirmed;
-    private double start,exit,castEnd,confirmedAt;
+    private double start,exit,castEnd;
     static double finite(double n,double fallback,double lo,double hi){return Math.clamp(Double.isFinite(n)?n:fallback,lo,hi);}
     void boss(int id){if(boss!=id){clear();boss=id;}}
     void mount(int id,int clientAge,double now){
@@ -36,7 +36,7 @@ final class EmanSkipState {
     boolean confirmRag(double now,boolean recentUse){
         if(!active()||cancelled||confirmed||(!cast&&!recentUse)||!Double.isFinite(now)||(exited&&now-exit>4))return false;
         if(cast&&now>castEnd+5)return false;
-        cast=confirmed=true;confirmedAt=now;return true;
+        cast=confirmed=true;return true;
     }
     void cancelRag(){if(cast&&!confirmed){cancelled=true;}}
     boolean active(){return started&&!finished;}
@@ -49,19 +49,17 @@ final class EmanSkipState {
     double castRemaining(double now){return Math.max(0,castEnd-now);}
     Cue cue(double now,int hits,Plan p){
         if(!active())return Cue.NONE;
-        // Time can tell us a charge may be done; only the server activation signal can confirm it.
-        if(cast&&!cancelled&&!confirmed){
-            if(now>castEnd+5)return Cue.RAG_UNCONFIRMED;
-            return now<castEnd?Cue.HOLD_RAG:Cue.WAIT_RAG;
-        }
-        // Even a late activation gets a brief completion cue before urgent phase instructions resume.
-        if(confirmed&&now-confirmedAt<.35)return Cue.RAG_CASTED;
-        if(exited){if(now-exit>4)return Cue.NONE;return hits!=0?(cast?Cue.DUPLEX:Cue.NONE):Cue.KATANA;}
+        // Action prompts follow the observed laser clock, never a Rag chat/sound confirmation.
+        // The independent activation banner still requires actual server evidence.
+        if(exited){if(now-exit>4)return Cue.NONE;return hits!=0?Cue.DUPLEX:Cue.KATANA;}
         double remaining=remaining(now,p);
         if(remaining<=p.swapLead)return Cue.CRIMSON;
-        if(remaining<=p.ftLead-p.ftWindow)return cast?Cue.DUPLEX:Cue.NONE;
+        if(remaining<=p.ftLead-p.ftWindow)return Cue.DUPLEX;
         if(remaining<=p.ftLead)return Cue.FT;
-        return confirmed?Cue.RAG_CASTED:cast?Cue.PREPARE_FT:Cue.RAG;
+        double ftAt=p.laserSeconds-p.ftLead;
+        double prepareAt=Math.min(ftAt,Math.max(3.2,ftAt-1.5));
+        return now-start>=prepareAt?Cue.PREPARE_FT:Cue.RAG;
     }
-    void clear(){boss=mount=-1;started=finished=exited=cast=cancelled=confirmed=false;start=exit=castEnd=confirmedAt=0;}
+
+    void clear(){boss=mount=-1;started=finished=exited=cast=cancelled=confirmed=false;start=exit=castEnd=0;}
 }

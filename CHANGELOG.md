@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.31.0 — Party song requests, drop audio and Eman titles
+
+- Accept `!cl` from any party member, retaining opt-in sharing, duplicate suppression and the shared reply queue.
+- Add local custom audio for SkyHanni tracker rare-drop titles, with drag/drop, path import, preview and independent volume. Follow SkyHanni’s title/value filter and leave NoPo untouched.
+- Enlarge Eman action titles with red defaults and selected BDcraft lettering; display them over open menus. Keep action scheduling independent of Rag signals while retaining the separately confirmed banner.
+- Preserve the existing RNG 70% image and settings.
+
+Validation: 7,659 headless behavior checks and jar/dependency packaging checks pass. The optional hook signature matches installed SkyHanni 9.8.0. No Minecraft client was launched; new rendering, audio playback and live Hypixel behavior remain unverified. This local update targets 26.3 slayyyy only.
+
 ## 0.30.0 — RNG milestones and island keybinds
 
 - Add a multi-island selector to command bindings, matching Athen's empty-selection-means-any approach. Existing bindings stay unrestricted. Allow the same key on disjoint islands, reject overlapping scopes and remain inactive when a restricted island is unknown.

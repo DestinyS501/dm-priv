@@ -18,8 +18,9 @@ final class WispAudioFiles {
         try{var p=Path.of(name);return !p.isAbsolute()&&p.getNameCount()==1&&!name.equals(".")&&!name.equals("..")&&!name.contains("/")&&!name.contains("\\")?name:"";}catch(InvalidPathException e){return "";}
     }
     static boolean supported(String name){return name.toLowerCase(Locale.ROOT).matches(".*\\.(wav|wave|aif|aiff|ogg|mp3|m4a)");}
-    static List<String> files(){
-        try{Files.createDirectories(folder());try(var paths=Files.list(folder())){return paths.filter(p->Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)&&supported(p.getFileName().toString())).map(p->p.getFileName().toString()).sorted(String.CASE_INSENSITIVE_ORDER).limit(100).toList();}}catch(IOException e){return List.of();}
+    static List<String> files(){return files(folder());}
+    static List<String> files(Path directory){
+        try{Files.createDirectories(directory);try(var paths=Files.list(directory)){return paths.filter(p->Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)&&supported(p.getFileName().toString())).map(p->p.getFileName().toString()).sorted(String.CASE_INSENSITIVE_ORDER).limit(100).toList();}}catch(IOException e){return List.of();}
     }
     static AudioInputStream decode(Path path)throws Exception{
         if(!Files.isRegularFile(path)||Files.size(path)>MAX_BYTES)throw new IOException("Choose a regular audio file smaller than 20 MB.");
@@ -52,11 +53,12 @@ final class WispAudioFiles {
     private static void validate(AudioFormat f)throws IOException{if(!Float.isFinite(f.getSampleRate())||f.getSampleRate()<8000||f.getSampleRate()>192000||f.getChannels()<1||f.getChannels()>2)throw new IOException("Use mono/stereo audio between 8 and 192 kHz.");}
     private static int bytes(AudioFormat f){return (int)(f.getSampleRate()*f.getFrameSize()*SECONDS);}
     private static AudioInputStream memory(AudioFormat f,byte[] data)throws IOException{int length=data.length-data.length%f.getFrameSize();if(length==0)throw new IOException("The audio file has no playable samples.");return new AudioInputStream(new ByteArrayInputStream(data,0,length),f,length/f.getFrameSize());}
-    static String importFile(Path source)throws Exception{
+    static String importFile(Path source)throws Exception{return importFile(source,folder());}
+    static String importFile(Path source,Path directory)throws Exception{
         try(var audio=decode(source)){
-            Files.createDirectories(folder());String stem=source.getFileName().toString().replaceFirst("\\.[^.]+$","").replaceAll("[^\\p{L}\\p{N} _-]","_");if(stem.isBlank())stem="Custom alert";if(stem.length()>80)stem=stem.substring(0,80);
-            Path destination=folder().resolve(stem+".wav");for(int n=2;Files.exists(destination);n++)destination=folder().resolve(stem+" ("+n+").wav");
-            Path temp=Files.createTempFile(folder(),"import-",".tmp");try{AudioSystem.write(audio,AudioFileFormat.Type.WAVE,temp.toFile());Files.move(temp,destination);}finally{Files.deleteIfExists(temp);}return destination.getFileName().toString();
+            Files.createDirectories(directory);String stem=source.getFileName().toString().replaceFirst("\\.[^.]+$","").replaceAll("[^\\p{L}\\p{N} _-]","_");if(stem.isBlank())stem="Custom alert";if(stem.length()>80)stem=stem.substring(0,80);
+            Path destination=directory.resolve(stem+".wav");for(int n=2;Files.exists(destination);n++)destination=directory.resolve(stem+" ("+n+").wav");
+            Path temp=Files.createTempFile(directory,"import-",".tmp");try{AudioSystem.write(audio,AudioFileFormat.Type.WAVE,temp.toFile());Files.move(temp,destination);}finally{Files.deleteIfExists(temp);}return destination.getFileName().toString();
         }
     }
 }
