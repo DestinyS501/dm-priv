@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.32.0 — Feature Library and HUD placement
+
+- Replace the settings list with a native Feature Library: violet/cyan panels, original cached icons, full-card activation, independent toggles, global search and responsive scrolling.
+- Remove HUDs and Other mods navigation and duplicated entries. Keep all HUD editors, image options, chat controls and optional Ionic Slayer settings in their feature sections. No stars/favourites.
+- Add a prominent Move & resize action, full-screen grid, smooth scroll sizing and centre buttons. Return to the originating feature page; keep Spotify’s Apply/Revert workflow.
+- Preserve horizontal/vertical centre locks when dragging along the other axis. Support manual centre snaps for HUDs without a persistent centre setting.
+- Fix Spotify’s full-size editor being laid out as a miniature. Guard very small preview areas against an inverted transform.
+- Preserve existing settings and use only simple drawing while menus are open. No new gameplay scans or postprocessing.
+
+Validation: build, 23,759 headless behavior assertions (including layout, click routing, search and placement regressions), mixin packaging and portable dependency checks. No Minecraft window or live Hypixel/FPS test has been run for this UI. Matching 26.2/26.3 release builds pass the same checks; local installation remains slayyyy only.
+
 ## 0.31.0 — Party song requests, drop audio and Eman titles
 
 - Accept `!cl` from any party member, retaining opt-in sharing, duplicate suppression and the shared reply queue.

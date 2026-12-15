@@ -20,6 +20,7 @@ final class DmStage {
     /** Fits a screenW×screenH view into the area, centred, keeping the game's aspect ratio. */
     void layout(int areaX,int areaY,int areaW,int areaH,int screenW,int screenH){
         this.screenW=Math.max(1,screenW);this.screenH=Math.max(1,screenH);
+        areaW=Math.max(1,areaW);areaH=Math.max(1,areaH);
         k=Math.min(areaW/(float)this.screenW,areaH/(float)this.screenH);
         w=Math.max(1,Math.round(this.screenW*k));h=Math.max(1,Math.round(this.screenH*k));
         x=areaX+(areaW-w)/2;y=areaY+(areaH-h)/2;
@@ -57,6 +58,13 @@ final class DmStage {
     void box(GuiGraphicsExtractor g,int[] r,int color){
         int ax=x+Math.round(r[0]*k),ay=y+Math.round(r[1]*k),bx=x+Math.round((r[0]+r[2])*k),by=y+Math.round((r[1]+r[3])*k);
         g.fill(ax-2,ay-2,bx+2,ay-1,color);g.fill(ax-2,by+1,bx+2,by+2,color);g.fill(ax-2,ay-1,ax-1,by+1,color);g.fill(bx+1,ay-1,bx+2,by+1,color);
+    }
+    /** Placement-only reference grid, with a bounded number of simple fills. */
+    void grid(GuiGraphicsExtractor g){
+        int step=Math.max(24,Math.max(w,h)/20);
+        for(int xx=x+step;xx<x+w;xx+=step)g.fill(xx,y,xx+1,y+h,0x24FFFFFF);
+        for(int yy=y+step;yy<y+h;yy+=step)g.fill(x,yy,x+w,yy+1,0x24FFFFFF);
+        guideX(g,0x556CE1D0);guideY(g,0x556CE1D0);
     }
     void guideX(GuiGraphicsExtractor g,int color){int cx=x+w/2;g.fill(cx,y,cx+1,y+h,color);}
     void guideY(GuiGraphicsExtractor g,int color){int cy=y+h/2;g.fill(x,cy,x+w,cy+1,color);}

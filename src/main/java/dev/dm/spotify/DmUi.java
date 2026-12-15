@@ -15,25 +15,37 @@ import java.util.List;
 import java.util.function.*;
 
 /**
- * DM's interface look: charcoal surfaces, a hot pink (#FF2EB2) accent and plain fills.
+ * DM's Feature Library look: charcoal panels, violet/cyan accents and simple cached drawing.
  * Widgets keep vanilla focus, keyboard and narration behaviour; only drawing differs.
  * The accent belongs to the interface only; HUD colours always come from each HUD's settings.
  */
 final class DmUi {
     private DmUi(){}
-    static final int BG=0xF2111217,SIDE=0xFA0C0D11,PANEL=0xFF17181E,RAISED=0xFF1F2128,RAISED_HI=0xFF282A33,LINE=0xFF2C2E37,LINE_SOFT=0x18FFFFFF;
-    static final int TEXT=0xFFF4F4F7,MUTED=0xFFA9ABB6,FAINT=0xFF6F7280;
-    static final int PINK=0xFFFF2EB2,PINK_DIM=0xFF8A1E63,PINK_WASH=0x33FF2EB2,PINK_SOFT=0x55FF2EB2;
+    static final int BG=0xFF0E1015,SIDE=0xFF12151C,PANEL=0xFF171A22,RAISED=0xFF202430,RAISED_HI=0xFF292E3C,LINE=0xFF2A3040,LINE_SOFT=0x182A3040;
+    static final int TEXT=0xFFEEF0FA,MUTED=0xFFA2ABC1,FAINT=0xFF838C9F;
+    static final int ACCENT=0xFFB8A1FF,ACCENT_HI=0xFFD1C1FF,CYAN=0xFF6CE1D0,ACCENT_LINE=0xFF57516F;
+    // Compatibility names used by existing feature controls; HUD colours keep their own settings.
+    static final int PINK=ACCENT,PINK_DIM=0xFF685C91,PINK_WASH=0xFF242230,PINK_SOFT=0x889C87DD;
     static final int OK=0xFF6EE7A8,WARN=0xFFFFC15E;
 
     static Font font(){return Minecraft.getInstance().font;}
-    /** Small-radius rounded rectangle from three fills; crisp at any GUI scale. */
+    private static final int[][] CORNERS={{0},{0},{1,0},{2,1,0},{2,1,0,0},{3,1,1,0,0}};
+    /** Small rounded panels made from a bounded number of fills; no blur or tessellation. */
     static void round(GuiGraphicsExtractor g,int x,int y,int w,int h,int color){
-        if(w<=2||h<=2){g.fill(x,y,x+w,y+h,color);return;}
-        g.fill(x+1,y,x+w-1,y+h,color);g.fill(x,y+1,x+1,y+h-1,color);g.fill(x+w-1,y+1,x+w,y+h-1,color);
+        if(w<=0||h<=0)return;int r=Math.min(5,Math.min(w,h)/3);
+        if(r<2){g.fill(x,y,x+w,y+h,color);return;}
+        for(int row=0;row<r;row++){int inset=CORNERS[r][row];g.fill(x+inset,y+row,x+w-inset,y+row+1,color);g.fill(x+inset,y+h-row-1,x+w-inset,y+h-row,color);}
+        if(h>2*r)g.fill(x,y+r,x+w,y+h-r,color);
     }
     static void roundOutline(GuiGraphicsExtractor g,int x,int y,int w,int h,int color){
-        g.fill(x+1,y,x+w-1,y+1,color);g.fill(x+1,y+h-1,x+w-1,y+h,color);g.fill(x,y+1,x+1,y+h-1,color);g.fill(x+w-1,y+1,x+w,y+h-1,color);
+        if(w<=0||h<=0)return;int r=Math.min(5,Math.min(w,h)/3);
+        if(r<2){g.fill(x,y,x+w,y+1,color);g.fill(x,y+h-1,x+w,y+h,color);g.fill(x,y+1,x+1,y+h-1,color);g.fill(x+w-1,y+1,x+w,y+h-1,color);return;}
+        for(int row=0;row<r;row++){
+            int inset=CORNERS[r][row],next=row==0?inset+1:CORNERS[r][row-1];
+            if(row==0){g.fill(x+inset,y,x+w-inset,y+1,color);g.fill(x+inset,y+h-1,x+w-inset,y+h,color);}
+            else{int edge=Math.max(1,next-inset);g.fill(x+inset,y+row,x+inset+edge,y+row+1,color);g.fill(x+w-inset-edge,y+row,x+w-inset,y+row+1,color);g.fill(x+inset,y+h-row-1,x+inset+edge,y+h-row,color);g.fill(x+w-inset-edge,y+h-row-1,x+w-inset,y+h-row,color);}
+        }
+        g.fill(x,y+r,x+1,y+h-r,color);g.fill(x+w-1,y+r,x+w,y+h-r,color);
     }
     static String fit(String text,int width){
         var f=font();if(width<=0)return "";if(f.width(text)<=width)return text;
@@ -70,12 +82,12 @@ final class DmUi {
         static int width(String label){return font().width(label)+16;}
         @Override void press(){if(action!=null)action.run();}
         @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float d){
-            int fill=switch(kind){case PRIMARY->hot()?0xFFFF4FC0:PINK;case SECONDARY->hot()?RAISED_HI:RAISED;case GHOST->hot()?0x14FFFFFF:0;};
+            int fill=switch(kind){case PRIMARY->hot()?ACCENT_HI:PINK;case SECONDARY->hot()?RAISED_HI:RAISED;case GHOST->hot()?0x14FFFFFF:0;};
             if(!active)fill=kind==Kind.GHOST?0:0xFF1A1B20;
             if(fill!=0)round(g,getX(),getY(),getWidth(),getHeight(),fill);
             if(kind==Kind.SECONDARY)roundOutline(g,getX(),getY(),getWidth(),getHeight(),isFocused()?PINK:LINE);
             else if(isFocused()&&kind==Kind.GHOST)roundOutline(g,getX(),getY(),getWidth(),getHeight(),PINK_SOFT);
-            String label=iconOnly?"":getMessage().getString();int color=!active?FAINT:kind==Kind.PRIMARY?0xFF1A0612:TEXT;
+            String label=iconOnly?"":getMessage().getString();int color=!active?FAINT:kind==Kind.PRIMARY?0xFF181321:TEXT;
             int textW=font().width(label)+(icon==null?0:font().width(icon)+(label.isEmpty()?0:4));
             int tx=getX()+(getWidth()-textW)/2,ty=getY()+(getHeight()-8)/2;
             if(icon!=null){g.text(font(),icon,tx,ty,kind==Kind.PRIMARY?color:PINK,false);tx+=font().width(icon)+4;}
@@ -84,7 +96,7 @@ final class DmUi {
         }
     }
 
-    /** Pill switch. Off = charcoal, On = pink with a white knob. */
+    /** Pill switch. Off = charcoal, On = violet with a white knob. */
     static final class Toggle extends Control {
         private final BooleanSupplier state;private final Runnable flip;
         Toggle(int x,int y,BooleanSupplier state,Runnable flip,String label){super(x,y,28,14,Component.literal(label));this.state=state;this.flip=flip;}
@@ -94,7 +106,7 @@ final class DmUi {
         }
         @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float d){
             boolean on=state.getAsBoolean();int x=getX(),y=getY(),w=getWidth(),h=getHeight();
-            int track=!active?0xFF24252C:on?(hot()?0xFFFF4FC0:PINK):(hot()?0xFF3A3C46:0xFF30323B);
+            int track=!active?0xFF24252C:on?(hot()?ACCENT_HI:PINK):(hot()?0xFF3A3C46:0xFF30323B);
             g.fill(x+2,y,x+w-2,y+h,track);g.fill(x+1,y+1,x+2,y+h-1,track);g.fill(x+w-2,y+1,x+w-1,y+h-1,track);
             g.fill(x,y+2,x+1,y+h-2,track);g.fill(x+w-1,y+2,x+w,y+h-2,track);
             int k=h-4,kx=on?x+w-2-k:x+2;
@@ -103,7 +115,7 @@ final class DmUi {
         }
     }
 
-    /** Pink-track slider with value text; vanilla drag and arrow-key behaviour. */
+    /** Accent-track slider with value text; vanilla drag and arrow-key behaviour. */
     static final class Slider extends AbstractSliderButton {
         private final double min,max,step;private final DoubleSupplier get;private final DoubleConsumer set;private final DoubleFunction<String> format;
         Slider(int x,int y,int w,double min,double max,double step,DoubleSupplier get,DoubleConsumer set,DoubleFunction<String> format,String label){
@@ -161,7 +173,7 @@ final class DmUi {
             for(int i=0;i<n;i++){
                 int a=x+i*w/n,b=x+(i+1)*w/n;boolean on=i==get.getAsInt();
                 if(on)round(g,a+1,y+1,b-a-2,h-2,PINK);else if(i==hover)round(g,a+1,y+1,b-a-2,h-2,0x14FFFFFF);
-                centered(g,names.get(i),(a+b)/2,y+(h-8)/2,on?0xFF1A0612:MUTED);
+                centered(g,names.get(i),(a+b)/2,y+(h-8)/2,on?0xFF181321:MUTED);
             }
             if(isFocused())roundOutline(g,x-1,y-1,w+2,h+2,PINK_SOFT);
         }
@@ -184,7 +196,7 @@ final class DmUi {
         }
     }
 
-    /** Colour swatch button; outlined in pink when it is the current colour. */
+    /** Colour swatch button; outlined in the accent when it is the current colour. */
     static final class Swatch extends Control {
         private final int rgb;private final IntSupplier current;private final IntConsumer pick;
         Swatch(int x,int y,int size,int rgb,IntSupplier current,IntConsumer pick){super(x,y,size,size,Component.literal(hex(rgb)));this.rgb=rgb;this.current=current;this.pick=pick;}

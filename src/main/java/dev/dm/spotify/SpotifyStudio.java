@@ -58,13 +58,15 @@ final class SpotifyStudio extends HudStudio {
     // ---- layout ---------------------------------------------------------------------------------
     private boolean presetStrip(){return workH>=170;}
     private int stripH(){return presetStrip()?62:0;}
-    @Override int[] stageArea(){int top=workY+18;return new int[]{workX,top,workW,workY+workH-top-stripH()-(presetStrip()?6:0)};}
+    private int toolbarH(){return workW<180?40:20;}
+    @Override int[] stageArea(){int top=workY+toolbarH()+4;return new int[]{workX,top,workW,Math.max(1,workY+workH-top-stripH()-(presetStrip()?6:0))};}
     private final DmStage before=new DmStage();
     private static final int COMPARE_GAP=12;
     /** Compare shows two complete previews: saved HUD (Before) and draft (After); the edit side is draggable. */
     private void layoutStages(){
+        if(fullSize){stage.layout(0,0,width,height,width,height);return;}
         int[] a=stageArea();
-        if(!compare||fullSize){stage.layout(a[0],a[1],a[2],a[3],width,height);return;}
+        if(!compare){stage.layout(a[0],a[1],a[2],a[3],width,height);return;}
         int left=(int)Math.round((a[2]-COMPARE_GAP)*split);
         before.layout(a[0],a[1],left,a[3],width,height);
         stage.layout(a[0]+left+COMPARE_GAP,a[1],a[2]-left-COMPARE_GAP,a[3],width,height);
@@ -81,8 +83,9 @@ final class SpotifyStudio extends HudStudio {
             return;
         }
         if(fullSize){super.build();return;}
-        // Workspace toolbar: compare toggle.
-        widget(new DmUi.Button(workX,workY,74,15,compare?"Comparing":"Compare",compare?"◧":"◨",compare?DmUi.Kind.PRIMARY:DmUi.Kind.SECONDARY,()->{compare=!compare;refresh();}));
+        placementButton(workX,workY,Math.min(workW,104));
+        // Comparison stays beside placement, or moves to a second row in narrow windows.
+        widget(new DmUi.Button(workW<180?workX:workX+110,workY+(workW<180?20:0),Math.min(64,workW),18,compare?"Comparing":"Compare",compare?"◧":"◨",compare?DmUi.Kind.PRIMARY:DmUi.Kind.SECONDARY,()->{compare=!compare;refresh();}));
         if(presetStrip()){
             int n=SpotifyLook.Preset.values().length,gap=6,w=(workW-gap*(n-1))/n,y=workY+workH-stripH();
             for(int i=0;i<n;i++){var p=SpotifyLook.Preset.values()[i];widget(new PresetCard(workX+i*(w+gap),y,w,stripH()-12,p));}
@@ -132,7 +135,7 @@ final class SpotifyStudio extends HudStudio {
     @Override void drawWorkspace(GuiGraphicsExtractor g,int mx,int my,float delta){
         var content=SpotifyHud.content(h.look,true);
         String state=content.sample()?"Sample song · start Spotify to preview your track":"Live: "+content.title();
-        DmUi.text(g,DmUi.fit(state,workW-90),workX+82,workY+4,DmUi.FAINT);
+        if(workW>290)DmUi.text(g,DmUi.fit(state,workW-188),workX+184,workY+5,DmUi.FAINT);
         if(!compare){super.drawWorkspace(g,mx,my,delta);}
         else{
             var saved=SpotifyHud.saved();

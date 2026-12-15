@@ -94,6 +94,7 @@ public final class BehaviorTest {
         assertions+=WispLanternChecks.run();
         assertions+=EmanSkipChecks.run();
         assertions+=RareDropChecks.run();
+        assertions+=LibraryChecks.run();
         assertions+=RngMilestoneChecks.run();
         assertions+=KatanaChecks.run();
         assertions+=TitleFontChecks.run();

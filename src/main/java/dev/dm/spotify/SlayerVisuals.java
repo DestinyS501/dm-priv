@@ -149,7 +149,7 @@ final class SlayerVisuals {
                 toggle(w,"Server timer",null,()->settings.timer,v->settings.timer=v);
                 toggle(w,"Phase",null,()->settings.phase,v->settings.phase=v);
                 toggle(w,"Distance",null,()->settings.distance,v->settings.distance=v);
-                w.link("Move and resize","Drag the boss HUD on the preview.",null,()->p.open(()->new HudStudio(hudModel(),p.section)));
+                w.link("Move & resize","Drag the boss HUD on the preview.",null,()->p.open(()->HudStudio.placement(hudModel(),p.section)));
             }else{
                 w.header("Ionic Slayer helpers");
                 for(var feature:IonicSlayerControls.FEATURES){

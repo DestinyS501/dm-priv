@@ -52,7 +52,7 @@ final class InventoryHud {
         draw(g,empty?previewItems:null);
     }
     static void open(){DmStudio.show(InventoryHud::optionsPage);}
-    static void openEditor(){HudStudio.open(model(),DmHome.Category.HUDS);}
+    static void openEditor(){HudStudio.open(model(),DmHome.Category.TOOLS);}
     static void openImage(){DmStudio.show(InventoryHud::imagePage);}
     static void imageFolder(){try{InventoryImageLayer.ensureFolder();org.lwjgl.sdl.SDLMisc.SDL_OpenURL(InventoryImageLayer.FOLDER.toUri().toString());}catch(Exception e){DmChat.send("Could not open the inventory image folder.");}}
     static void initialize(){
@@ -128,6 +128,7 @@ final class InventoryHud {
     }
     private static FormPage optionsPage(){
         return new FormPage("Inventory HUD","Live, read-only inventory grid; hidden while menus are open.",DmHome.Category.TOOLS,(p,w,i)->{
+            w.button("Move & resize",DmUi.Kind.PRIMARY,()->p.open(()->HudStudio.placement(model(),p.section)));
             w.header("Layout");
             w.choice("Orientation",java.util.List.of(false,true),()->settings.vertical,v->{settings.vertical=v;save();},v->v?"Vertical (3 columns)":"Horizontal (9 columns)");
             w.choice("Spacing",java.util.List.of(false,true),()->settings.compact,v->{settings.compact=v;save();},v->v?"Compact":"Normal");
@@ -135,14 +136,14 @@ final class InventoryHud {
             w.toggle("Item details","Stack counts, durability bars and cooldowns.",()->settings.details,()->{settings.details=!settings.details;save();});
             w.header("Panel");
             w.slider("Background opacity",0,1,.01,()->settings.opacity,v->{settings.opacity=v;save();},v->v<=0?"Clear":Math.round(v*100)+"%");
-            i.header("Edit");
-            i.link("Move and resize",null,null,()->p.open(()->new HudStudio(model(),p.section)));
-            i.link("Image overlay",null,null,()->p.open(InventoryHud::imagePage));
+            w.link("Image overlay","Choose an image, fit and transparency",null,()->p.open(InventoryHud::imagePage));
+            i.header("Image");i.note(settings.imageEnabled&&!settings.image.isEmpty()?settings.image:"No image selected.");
         }).feature(()->settings.enabled,InventoryHud::toggle);
     }
     private static FormPage imagePage(){
         return new FormPage("Image overlay","PNG / JPG / JPEG behind the items and grid lines.",DmHome.Category.TOOLS,(p,w,i)->{
             var files=InventoryImageLayer.files();
+            w.button("Move & resize",DmUi.Kind.PRIMARY,()->p.open(()->HudStudio.placement(model(),p.section)));
             w.header("Image");
             w.custom(16,(g,x,y,width,mx,my)->DmUi.text(g,DmUi.fit(settings.image.isEmpty()?"No image selected":settings.image,width),x,y+3,DmUi.TEXT));
             if(!files.isEmpty())w.buttons("Previous",DmUi.Kind.SECONDARY,()->{choose(files,-1);p.refresh();},"Next",DmUi.Kind.SECONDARY,()->{choose(files,1);p.refresh();});
@@ -153,7 +154,6 @@ final class InventoryHud {
             w.button("Clear image",DmUi.Kind.GHOST,()->{settings.image="";save();p.refresh();});
             i.header("Status");
             i.custom(24,(g,x,y,width,mx,my)->g.textWithWordWrap(DmUi.font(),Component.literal(!settings.imageEnabled?"Image overlay is off.":files.isEmpty()?"Put images in the folder, then Reload files.":InventoryImageLayer.status()),x,y+2,width,DmUi.MUTED,false));
-            i.link("Preview on the HUD",null,null,()->p.open(()->new HudStudio(model(),p.section)));
         }).feature(()->settings.imageEnabled,()->{settings.imageEnabled=!settings.imageEnabled;save();});
     }
     private static void choose(java.util.List<String> files,int direction){

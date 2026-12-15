@@ -2,8 +2,8 @@
 +++ b/build.gradle
 @@ -1,16 +1,16 @@
  plugins { id 'net.fabricmc.fabric-loom' version '1.17.20' }
--version = '0.31.0+26.3'
-+version = '0.31.0+26.2'
+-version = '0.32.0+26.3'
++version = '0.32.0+26.2'
  group = 'dev.dm'
  base { archivesName = 'dm' }
  repositories { mavenCentral() }
@@ -52,8 +52,8 @@
 --- a/research/caribou-sven/SOURCE.md
 +++ b/research/caribou-sven/SOURCE.md
 @@ -1,5 +1,5 @@
--DM 0.30.0 / Minecraft 26.3 source
-+DM 0.30.0 / Minecraft 26.2 source
+-DM 0.32.0 / Minecraft 26.3 source
++DM 0.32.0 / Minecraft 26.2 source
  
  The META-INF/dm-source.zip archive contains all DM main source and resources, tests, the Gradle wrapper and build files. The Sven adaptations are LGPL-3.0-only, derived from Siroz555/CaribouStonks at commit 1bb30d19c096c302ec8bb5b83d599d497c78079c. Upstream originals and licenses are included.
  
@@ -184,7 +184,7 @@
 +++ b/src/main/java/dev/dm/spotify/InventoryHud.java
 @@ -54,7 +54,7 @@
      static void open(){DmStudio.show(InventoryHud::optionsPage);}
-     static void openEditor(){HudStudio.open(model(),DmHome.Category.HUDS);}
+     static void openEditor(){HudStudio.open(model(),DmHome.Category.TOOLS);}
      static void openImage(){DmStudio.show(InventoryHud::imagePage);}
 -    static void imageFolder(){try{InventoryImageLayer.ensureFolder();org.lwjgl.sdl.SDLMisc.SDL_OpenURL(InventoryImageLayer.FOLDER.toUri().toString());}catch(Exception e){DmChat.send("Could not open the inventory image folder.");}}
 +    static void imageFolder(){try{InventoryImageLayer.ensureFolder();net.minecraft.util.Util.getPlatform().openUri(InventoryImageLayer.FOLDER.toUri());}catch(Exception e){DmChat.send("Could not open the inventory image folder.");}}
@@ -258,7 +258,7 @@
          w.field("File path",()->importPath,2048,s->true,s->importPath=s);
          w.button("Import file",DmUi.Kind.PRIMARY,()->{try{String path=importPath.strip();if(path.startsWith("\"")&&path.endsWith("\"")&&path.length()>1)path=path.substring(1,path.length()-1);if(path.startsWith("~/"))path=System.getProperty("user.home")+path.substring(1);importAudio(Path.of(path),p);}catch(Exception e){status="Enter a valid audio file path.";p.refresh();}});
 -        w.buttons("Open sounds folder",DmUi.Kind.SECONDARY,()->{try{Files.createDirectories(folder());org.lwjgl.sdl.SDLMisc.SDL_OpenURL(folder().toUri().toString());}catch(Exception e){DmChat.send("Could not open the sounds folder.");}},"Reload files",DmUi.Kind.SECONDARY,p::refresh);
-+        w.buttons("Open sounds folder",DmUi.Kind.SECONDARY,()->{try{Files.createDirectories(folder());net.minecraft.Util.getPlatform().openUri(folder().toUri());}catch(Exception e){DmChat.send("Could not open the sounds folder.");}},"Reload files",DmUi.Kind.SECONDARY,p::refresh);
++        w.buttons("Open sounds folder",DmUi.Kind.SECONDARY,()->{try{Files.createDirectories(folder());net.minecraft.util.Util.getPlatform().openUri(folder().toUri());}catch(Exception e){DmChat.send("Could not open the sounds folder.");}},"Reload files",DmUi.Kind.SECONDARY,p::refresh);
          w.note("Drop a file onto this page, or paste its path. WAV, OGG and AIFF; MP3/M4A on macOS. Imports keep the first 5 seconds, up to 20 MB. Original files stay unchanged.");
          i.header("Status");i.note(status);
          i.note(FabricLoader.getInstance().isModLoaded("skyhanni")?"SkyHanni is installed. Uses its tracker rare-drop titles and minimum-value setting.":"SkyHanni is not installed. Preview works; automatic rare-drop playback needs SkyHanni.");

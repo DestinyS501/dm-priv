@@ -1,4 +1,4 @@
-DM 0.30.0 / Minecraft 26.3 source
+DM 0.32.0 / Minecraft 26.3 source
 
 The META-INF/dm-source.zip archive contains all DM main source and resources, tests, the Gradle wrapper and build files. The Sven adaptations are LGPL-3.0-only, derived from Siroz555/CaribouStonks at commit 1bb30d19c096c302ec8bb5b83d599d497c78079c. Upstream originals and licenses are included.
 

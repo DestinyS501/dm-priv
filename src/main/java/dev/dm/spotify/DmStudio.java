@@ -13,21 +13,21 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * "Docked studio" page used by every screen below /dm: persistent category navigation on the
- * left, Back + breadcrumb, a workspace in the middle and contextual controls on the right.
+ * Feature Library page used by every screen below /dm: category tabs across the top,
+ * Back + breadcrumb, a workspace and optional contextual controls on the right.
  * Back (button or Escape) returns to the exact screen instance that opened the page, so its
- * category, scroll position and selection are preserved. Narrow windows collapse the navigation
- * into a menu and turn the inspector into a drawer. Flat fills only; widgets are rebuilt only on
+ * category, scroll position and selection are preserved. Narrow windows wrap the tabs
+ * and let the inspector be hidden. Flat fills only; widgets are rebuilt only on
  * layout or scroll changes, never per frame.
  */
 abstract class DmStudio extends Screen {
-    static final int NAV_W=104,HEADER_H=26,GAP=6;
+    static final int HEADER_H=26,GAP=8;
     protected final Screen parent;
     protected final DmHome.Category section;
-    private boolean navOpen;
     protected boolean inspectorOpen=true;
     private boolean inspectorTouched;
-    protected int navX,navW,workX,workY,workW,workH,inspX,inspY,inspW,inspH;
+    private String breadcrumbLabel="";
+    protected int contentTop,workX,workY,workW,workH,inspX,inspY,inspW,inspH;
     protected final Form work=new Form(),inspector=new Form();
     private final List<AbstractWidget> chrome=new ArrayList<>();
 
@@ -35,7 +35,7 @@ abstract class DmStudio extends Screen {
         super(Component.literal(title));
         var current=Minecraft.getInstance().gui.screen();
         this.parent=current instanceof DmHome||current instanceof DmStudio?current:null;
-        // Highlight where the user came from (e.g. HUDs), falling back to the feature's own section.
+        // Keep the originating feature category when opening a nested page.
         this.section=current instanceof DmHome h&&h.category()!=null?h.category():current instanceof DmStudio s?s.section:section;
     }
     /** Opens a DM page on the next tick, after any chat screen closes; its parent is the current DM screen. */
@@ -65,22 +65,22 @@ abstract class DmStudio extends Screen {
         chrome.clear();
         boolean compact=compact();
         if(compact&&!inspectorTouched)inspectorOpen=compactDrawerDefaultOpen();
-        navW=compact?0:NAV_W;navX=0;
-        int top=HEADER_H;
+        var categories=DmHome.Category.values();
+        var tabs=DmLibraryLayout.tabs(width,HEADER_H+3,java.util.Arrays.stream(categories).mapToInt(c->DmUi.font().width(c.title)).toArray());
+        int top=tabs.bottom()+6;contentTop=top;
         int iw=inspectorWidth();
         // The inspector always docks (never overlaps the workspace); Hide gives the workspace its width.
         boolean roomy=!compact;
-        workX=navW+GAP;workY=top+titleHeight();
-        workW=width-workX-GAP-(inspectorOpen?iw+GAP:0);workH=height-workY-GAP;
-        inspW=iw;inspX=width-iw-(roomy?GAP:0);inspY=roomy?top+4:top;inspH=height-inspY-(roomy?GAP:0);
+        workX=GAP;workY=top+titleHeight();
+        workW=Math.max(24,width-workX-GAP-(inspectorOpen?iw+GAP:0));workH=Math.max(1,height-workY-GAP);
+        inspW=iw;inspX=width-iw-(roomy?GAP:0);inspY=top+4;inspH=Math.max(1,height-inspY-GAP);
         work.clear();inspector.clear();work.width=workW;inspector.width=inspW-16;
+        breadcrumbLabel=DmUi.fit(String.join(" / ",crumbs()),Math.max(1,width-GAP-154));
         if(chromeless()){build();afterBuild();return;}
-        // Header: Back, breadcrumb (drawn), menu/inspector toggles and close.
-        int x=navW+GAP;
-        if(compact)widget(DmUi.Button.icon(4,4,18,18,"≡","Menu",DmUi.Kind.GHOST,()->{navOpen=!navOpen;rebuildWidgets();}));
-        widget(new DmUi.Button(compact?26:x,4,44,18,"Back","‹",DmUi.Kind.SECONDARY,this::back));
-        widget(DmUi.Button.icon(width-22,4,18,18,"✕","Close",DmUi.Kind.GHOST,this::closeAll));
-        widget(new DmUi.Button(width-26-62,4,60,18,inspectorOpen?"Hide":"Controls",inspectorOpen?"»":"«",DmUi.Kind.GHOST,()->{inspectorOpen=!inspectorOpen;inspectorTouched=true;rebuildWidgets();}));
+        widget(new DmUi.Button(GAP,4,42,18,"Back","<",DmUi.Kind.SECONDARY,this::back));
+        widget(DmUi.Button.icon(width-24,4,18,18,"x","Close",DmUi.Kind.GHOST,this::closeAll));
+        widget(new DmUi.Button(width-90,4,60,18,inspectorOpen?"Hide panel":"Settings",DmUi.Kind.GHOST,()->{inspectorOpen=!inspectorOpen;inspectorTouched=true;rebuildWidgets();}));
+        for(int i=0;i<categories.length;i++){var c=categories[i];widget(new DmHome.CategoryTab(tabs.items().get(i),c,()->c==section,()->navigate(c)));}
         var state=enabledState();var toggle=enabledToggle();
         if(state!=null&&toggle!=null){
             int tx=workX+workW-30;
@@ -89,15 +89,6 @@ abstract class DmStudio extends Screen {
         build();
         work.place(this,workX,workY+workTop(),workW,workH-workTop());
         if(inspectorOpen)inspector.place(this,inspX+8,inspY+24,inspW-16,inspH-30-inspectorFooter());
-        if(compact&&navOpen){
-            int y=HEADER_H+4;
-            for(var c:DmHome.Category.values()){
-                var cat=c;chrome.add(addRenderableWidget(new DmUi.Button(4,y,NAV_W-8,16,c.title,DmUi.Kind.GHOST,()->navigate(cat))));y+=17;
-            }
-        }else if(!compact){
-            int y=HEADER_H+22;
-            for(var c:DmHome.Category.values()){var cat=c;chrome.add(addRenderableWidget(new NavItem(4,y,NAV_W-8,c,()->navigate(cat))));y+=18;}
-        }
         afterBuild();
     }
     /** Height reserved for always-visible buttons at the bottom of the inspector (Apply/Revert). */
@@ -108,18 +99,6 @@ abstract class DmStudio extends Screen {
     int workTop(){return 0;}
     void afterBuild(){}
     protected <T extends AbstractWidget> T widget(T w){chrome.add(addRenderableWidget(w));return w;}
-
-    private final class NavItem extends DmUi.Control {
-        private final DmHome.Category category;private final Runnable action;
-        NavItem(int x,int y,int w,DmHome.Category category,Runnable action){super(x,y,w,16,Component.literal(category.title));this.category=category;this.action=action;}
-        @Override void press(){action.run();}
-        @Override protected void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float d){
-            boolean on=category==section;
-            if(on){DmUi.round(g,getX(),getY(),getWidth(),getHeight(),DmUi.PINK_WASH);g.fill(getX(),getY()+2,getX()+2,getY()+getHeight()-2,DmUi.PINK);}
-            else if(hot())DmUi.round(g,getX(),getY(),getWidth(),getHeight(),0x12FFFFFF);
-            DmUi.text(g,category.title,getX()+8,getY()+4,on?DmUi.TEXT:DmUi.MUTED);
-        }
-    }
 
     // ---- navigation -----------------------------------------------------------------------------
     List<String> crumbs(){
@@ -162,27 +141,14 @@ abstract class DmStudio extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
         if(chromeless()){drawChromeless(g,mx,my,delta);super.extractRenderState(g,mx,my,delta);return;}
         g.fill(0,0,width,height,DmUi.BG);
-        boolean compact=compact();
-        if(!compact){
-            g.fill(0,0,navW,height,DmUi.SIDE);g.fill(navW-1,0,navW,height,DmUi.LINE_SOFT);
-            DmUi.bold(g,"DM",10,9,DmUi.TEXT);
-        }
+        g.fill(14,0,width/2,1,DmUi.ACCENT);g.fill(width/2,0,width-14,1,DmUi.CYAN);
+        g.fill(0,contentTop-3,width,contentTop-2,DmUi.LINE);
         // Header with breadcrumb.
-        g.fill(navW,HEADER_H-1,width,HEADER_H,DmUi.LINE_SOFT);
-        int bx=(compact?26:navW+GAP)+50;
-        var crumbs=crumbs();var text=new StringBuilder();
-        int room=width-bx-100;
-        int cx=bx;
-        for(int i=0;i<crumbs.size();i++){
-            boolean last=i==crumbs.size()-1;String c=crumbs.get(i);
-            String piece=DmUi.fit(c,Math.max(20,room/Math.max(1,crumbs.size())));
-            if(i==0&&c.equals("DM")){DmUi.bold(g,"DM",cx,9,DmUi.PINK);cx+=DmUi.boldWidth("DM");}
-            else if(last){DmUi.bold(g,piece,cx,9,DmUi.TEXT);cx+=DmUi.boldWidth(piece);}
-            else{DmUi.text(g,piece,cx,9,DmUi.MUTED);cx+=DmUi.font().width(piece);}
-            if(!last){DmUi.text(g," › ",cx,9,DmUi.FAINT);cx+=DmUi.font().width(" › ");}
-        }
+        g.fill(0,HEADER_H-1,width,HEADER_H,DmUi.LINE_SOFT);
+        int bx=GAP+50;
+        DmUi.text(g,breadcrumbLabel,bx,9,DmUi.MUTED);
         // Page title row.
-        int ty=HEADER_H+6;
+        int ty=contentTop+6;
         DmUi.bold(g,DmUi.fit(getTitle().getString(),workW-40),workX,ty,DmUi.TEXT);
         String sub=subtitle();if(!sub.isEmpty())DmUi.text(g,DmUi.fit(sub,workW-40),workX,ty+12,DmUi.FAINT);
         drawWorkspace(g,mx,my,delta);
@@ -193,7 +159,6 @@ abstract class DmStudio extends Screen {
             inspector.draw(g,mx,my);
             if(inspectorFooter()>0)g.fill(inspX+8,inspY+inspH-inspectorFooter()-4,inspX+inspW-8,inspY+inspH-inspectorFooter()-3,DmUi.LINE_SOFT);
         }
-        if(compact&&navOpen){g.fill(0,HEADER_H,NAV_W,height,DmUi.SIDE);g.fill(NAV_W,HEADER_H,NAV_W+1,height,DmUi.LINE);}
         super.extractRenderState(g,mx,my,delta);
         drawOverlay(g,mx,my,delta);
     }
@@ -225,7 +190,7 @@ abstract class DmStudio extends Screen {
         private final List<AbstractWidget> widgets=new ArrayList<>();
         private int x,y,w,h,scroll,total;
         private DmStudio owner;
-        void clear(){items.clear();}
+        void clear(){items.clear();widgets.clear();}
         boolean isEmpty(){return items.isEmpty();}
         Form add(int height,Painter painter,Factory factory,int controlOffset,boolean fullWidth){items.add(new Item(height,painter,factory,controlOffset,fullWidth));return this;}
         Form header(String text){
