@@ -2,11 +2,16 @@
 
 A client mod for Hypixel SkyBlock, with one settings menu: **`/dm`**.
 
-Current release: **0.30.0 for Minecraft 26.3**, Fabric Loader **0.20.1+**, Java **25+**.
+Current release: **0.30.0**, with separate builds for **Minecraft 26.2 and 26.3**. Both require **Java 25+**.
+
+| Minecraft | Minimum Fabric Loader | Release file |
+| --- | --- | --- |
+|26.2|0.19.5|`dm-0.30.0+26.2.jar`|
+|26.3|0.20.1|`dm-0.30.0+26.3.jar`|
 
 ## Install
 
-1. Download `dm-0.30.0+26.3.jar` from the [latest release](https://github.com/DestinyS501/dm-priv/releases/latest).
+1. Download the jar matching your Minecraft version from the [latest release](https://github.com/DestinyS501/dm-priv/releases/latest).
 2. Close Minecraft, remove the previous DM jar from `mods`, and put the new jar there.
 3. Restart and open `/dm`.
 
@@ -44,7 +49,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release details.
 
 ## Build
 
-Use a Java 25 JDK:
+The default source target is Minecraft 26.3. For 26.2, see [compat/README.md](compat/README.md), or extract the matching source bundled in its release jar. Use a Java 25 JDK:
 
 ```sh
 ./gradlew build checkFriendJar

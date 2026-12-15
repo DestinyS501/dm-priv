@@ -1,0 +1,253 @@
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,16 +1,16 @@
+ plugins { id 'net.fabricmc.fabric-loom' version '1.17.20' }
+-version = '0.30.0+26.3'
++version = '0.30.0+26.2'
+ group = 'dev.dm'
+ base { archivesName = 'dm' }
+ repositories { mavenCentral() }
+-def parallaxJar = 'parallax-2026.12.1+26.3.jar'
++def parallaxJar = 'parallax-2026.11.1+26.2.jar'
+ dependencies {
+-    minecraft 'com.mojang:minecraft:26.3'
+-    implementation 'net.fabricmc:fabric-loader:0.20.1'
+-    implementation 'net.fabricmc.fabric-api:fabric-api:0.169.0+26.3'
++    minecraft 'com.mojang:minecraft:26.2'
++    implementation 'net.fabricmc:fabric-loader:0.19.5'
++    implementation 'net.fabricmc.fabric-api:fabric-api:0.161.0+26.2'
+     // Compile the optional RFU placeholder hook against Kotlin's exact array signature.
+     // Runtime Kotlin is already supplied by Fabric Language Kotlin (nested in friend exports).
+-    compileOnly files('libs/kotlin-stdlib-2.5.0.jar')
++    compileOnly files('libs/kotlin-stdlib-2.4.21.jar')
+ }
+ java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
+ tasks.withType(JavaCompile).configureEach { options.release = 25 }
+@@ -95,7 +95,7 @@
+ check.dependsOn checkMixinPackaging
+ 
+ // Single-file export. Preserve each dependency as a Fabric nested mod, including its licenses.
+-def friendLibraries = ['fabric-api-0.169.0+26.3.jar', 'fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar']
++def friendLibraries = ['fabric-api-0.161.0+26.2.jar', 'fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar']
+ def friendMetadata = layout.buildDirectory.dir('friend-metadata')
+ tasks.register('prepareFriendMetadata') {
+     dependsOn jar
+--- a/src/main/resources/fabric.mod.json
++++ b/src/main/resources/fabric.mod.json
+@@ -14,11 +14,11 @@
+     "spotify-dm.mixins.json"
+   ],
+   "jars": [
+-    { "file": "META-INF/jars/parallax-2026.12.1+26.3.jar" }
++    { "file": "META-INF/jars/parallax-2026.11.1+26.2.jar" }
+   ],
+   "depends": {
+-    "fabricloader": ">=0.20.1",
+-    "minecraft": "26.3",
++    "fabricloader": ">=0.19.5",
++    "minecraft": "26.2",
+     "java": ">=25",
+     "fabric-api": "*",
+     "fabric-language-kotlin": "*"
+--- a/research/caribou-sven/SOURCE.md
++++ b/research/caribou-sven/SOURCE.md
+@@ -1,5 +1,5 @@
+-DM 0.30.0 / Minecraft 26.3 source
++DM 0.30.0 / Minecraft 26.2 source
+ 
+ The META-INF/dm-source.zip archive contains all DM main source and resources, tests, the Gradle wrapper and build files. The Sven adaptations are LGPL-3.0-only, derived from Siroz555/CaribouStonks at commit 1bb30d19c096c302ec8bb5b83d599d497c78079c. Upstream originals and licenses are included.
+ 
+-To rebuild: extract this archive to a new folder; use Java 25. Extract META-INF/jars/parallax-2026.12.1+26.3.jar from the original DM jar into libs/. For friendJar also extract the nested Fabric API and Fabric Language Kotlin jars there. Extract META-INF/jars/kotlin-stdlib-2.5.0.jar from the Fabric Language Kotlin jar into libs/kotlin-stdlib-2.5.0.jar (or obtain that exact standard library from Maven). Run python3 research/caribou-sven/pack-source.py, then ./gradlew build checkFriendJar. Gradle downloads the Minecraft and Fabric build dependencies if not already cached. No private config or credentials are included.
++To rebuild: extract this archive to a new folder; use Java 25. Extract META-INF/jars/parallax-2026.11.1+26.2.jar from the original DM jar into libs/. For friendJar also extract the nested Fabric API and Fabric Language Kotlin jars there. Extract META-INF/jars/kotlin-stdlib-2.4.21.jar from the Fabric Language Kotlin jar into libs/kotlin-stdlib-2.4.21.jar (or obtain that exact standard library from Maven). Run python3 research/caribou-sven/pack-source.py, then ./gradlew build checkFriendJar. Gradle downloads the Minecraft and Fabric build dependencies if not already cached. No private config or credentials are included.
+--- a/src/main/java/dev/dm/spotify/SpotifyArtwork.java
++++ b/src/main/java/dev/dm/spotify/SpotifyArtwork.java
+@@ -2,7 +2,7 @@
+ 
+ import com.mojang.blaze3d.platform.NativeImage;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.textures.FilterMode;
++import com.mojang.blaze3d.textures.FilterMode;
+ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+--- a/src/main/java/dev/dm/spotify/InventoryImageLayer.java
++++ b/src/main/java/dev/dm/spotify/InventoryImageLayer.java
+@@ -2,7 +2,7 @@
+ 
+ import com.mojang.blaze3d.platform.NativeImage;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.textures.FilterMode;
++import com.mojang.blaze3d.textures.FilterMode;
+ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+ import net.fabricmc.loader.api.FabricLoader;
+ import net.minecraft.client.Minecraft;
+--- a/src/main/java/dev/dm/spotify/CommandKeybindEditor.java
++++ b/src/main/java/dev/dm/spotify/CommandKeybindEditor.java
+@@ -53,7 +53,7 @@
+         int code=event.key();
+         if(code==InputConstants.KEY_ESCAPE){capturing=false;status="";refresh();return true;}
+         if(code==InputConstants.KEY_BACKSPACE||code==InputConstants.KEY_DELETE){key="";modifiers=0;capturing=false;status="";refresh();return true;}
+-        if(code>=InputConstants.KEY_LCONTROL&&code<=InputConstants.KEY_RGUI)return true;
++        if(code>=org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT&&code<=org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SUPER)return true;
+         key=InputConstants.getKey(event).getName();modifiers=CommandBindings.modifiers(event.modifiers());capturing=false;status="";refresh();return true;
+     }
+     @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
+--- a/src/main/java/dev/dm/spotify/DarkEnd.java
++++ b/src/main/java/dev/dm/spotify/DarkEnd.java
+@@ -13,7 +13,7 @@
+ 
+ /** End-only model palette. Never changes client/server block states or physics. */
+ public final class DarkEnd {
+-    static final String PACK="file/DM-Dark-End-26.3.zip";
++    static final String PACK="file/DM-Dark-End-26.2.zip";
+     public static final Identifier MARKER=Identifier.fromNamespaceAndPath("dm_dark_end","block/end_stone");
+     public static final BlockState STONE_MODEL=Blocks.TEST_BLOCK.defaultBlockState().setValue(TestBlock.MODE,TestBlockMode.START);
+     private static final BlockState OBSIDIAN_MODEL=Blocks.TEST_BLOCK.defaultBlockState().setValue(TestBlock.MODE,TestBlockMode.LOG);
+--- a/src/main/java/dev/dm/spotify/EmanSkip.java
++++ b/src/main/java/dev/dm/spotify/EmanSkip.java
+@@ -18,7 +18,7 @@
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.*;
+ import net.minecraft.world.entity.decoration.ArmorStand;
+-import net.minecraft.world.entity.monster.Enderman;
++import net.minecraft.world.entity.monster.EnderMan;
+ import java.nio.file.*;
+ import java.util.*;
+ import java.util.regex.Pattern;
+@@ -54,7 +54,7 @@
+     private static final Pattern HEALTH=Pattern.compile("(?:^|\\s)[\\d,.]+[kKmMbBtT]?(?:/[\\d,.]+[kKmMbBtT]?)?%?\\s*[❤♥]");
+     private static final Map<Integer,Integer> pending=new LinkedHashMap<>();
+     private static Object world;
+-    private static Enderman boss;
++    private static EnderMan boss;
+     private static ArmorStand bossTag;
+     private static boolean seeded,collecting,ended;
+     private static int ticks;
+@@ -102,10 +102,10 @@
+             if(!own(name(e)))continue;
+             for(var label:mc.level.getEntities(e,e.getBoundingBox().inflate(.4,3,.4),v->v instanceof ArmorStand&&v.hasCustomName())){
+                 if(!name(label).contains("Voidgloom Seraph"))continue;
+-                var bodies=mc.level.getEntities(label,label.getBoundingBox().inflate(.4,3,.4),v->v instanceof Enderman&&v.isAlive()&&!v.isRemoved());
++                var bodies=mc.level.getEntities(label,label.getBoundingBox().inflate(.4,3,.4),v->v instanceof EnderMan&&v.isAlive()&&!v.isRemoved());
+                 var found=bodies.stream().filter(v->Math.abs(v.getX()-e.getX())<=.65&&Math.abs(v.getZ()-e.getZ())<=.65)
+                     .min(Comparator.comparingDouble(label::distanceToSqr)).orElse(null);
+-                if(found!=null){boss=(Enderman)found;bossTag=(ArmorStand)label;readTag();sequence.boss(boss.getId());pending.clear();return;}
++                if(found!=null){boss=(EnderMan)found;bossTag=(ArmorStand)label;readTag();sequence.boss(boss.getId());pending.clear();return;}
+             }
+         }
+     }
+@@ -150,7 +150,7 @@
+         if(!seeded){seeded=true;for(var e:mc.level.getEntities(mc.player,mc.player.getBoundingBox().inflate(64),e->e instanceof ArmorStand&&e.hasCustomName()))metadata(e.getId());}
+         if(!live(boss)){if(boss!=null){clearFight();ended=true;return;}if(ticks%5==0){
+                 discover();
+-                if(!live(boss)&&ownedTargets.ownedBoss() instanceof Enderman found&&found.distanceToSqr(mc.player)<=64*64){boss=found;sequence.boss(boss.getId());pending.clear();}
++                if(!live(boss)&&ownedTargets.ownedBoss() instanceof EnderMan found&&found.distanceToSqr(mc.player)<=64*64){boss=found;sequence.boss(boss.getId());pending.clear();}
+             }}
+         if(!live(boss))return;
+         double squaredDistance=boss.distanceToSqr(mc.player);
+--- a/src/main/java/dev/dm/spotify/SvenSolver.java
++++ b/src/main/java/dev/dm/spotify/SvenSolver.java
+@@ -111,8 +111,8 @@
+         }
+     }
+     public static void particle(ClientboundLevelParticlesPacket p){
+-        var mc=Minecraft.getInstance();if(!settings.enabled||!active||ended||!mc.isSameThread()||world!=mc.level||!live(boss)||!boss.isInvisible()||p.particle().getType()!=ParticleTypes.SOUL)return;
+-        scores.soul(p.count(),p.x(),p.y(),p.z());
++        var mc=Minecraft.getInstance();if(!settings.enabled||!active||ended||!mc.isSameThread()||world!=mc.level||!live(boss)||!boss.isInvisible()||p.getParticle().getType()!=ParticleTypes.SOUL)return;
++        scores.soul(p.getCount(),p.getX(),p.getY(),p.getZ());
+     }
+     /** Read-only render hooks: never change entity flags or send packets. */
+     public static boolean highlighted(Entity e){return settings.enabled&&settings.outline&&active&&!ended&&e==target&&live(e)&&!Minecraft.getInstance().gui.hud.isHidden();}
+--- a/src/main/java/dev/dm/spotify/CommandBindings.java
++++ b/src/main/java/dev/dm/spotify/CommandBindings.java
+@@ -105,7 +105,7 @@
+     }
+     public static boolean keyboard(long window,int action,KeyEvent event){return input(window,InputConstants.getKey(event).getName(),modifiers(event.modifiers()),action);}
+     public static boolean mouse(long window,MouseButtonInfo event,int action){return input(window,InputConstants.Type.MOUSE.getOrCreate(event.button()).getName(),modifiers(event.modifiers()),action);}
+-    // Persist the existing four-bit DM format while SDL uses separate left/right modifier bits.
++    // Normalize the native GLFW modifier bits to the existing four-bit DM format.
+     static int modifiers(int nativeMask){
+         return ((nativeMask&InputConstants.MOD_SHIFT)!=0?1:0)|((nativeMask&InputConstants.MOD_CONTROL)!=0?2:0)
+             |((nativeMask&InputConstants.MOD_ALT)!=0?4:0)|((nativeMask&InputConstants.MOD_SUPER)!=0?8:0);
+--- a/src/main/java/dev/dm/spotify/DragonTracker.java
++++ b/src/main/java/dev/dm/spotify/DragonTracker.java
+@@ -101,7 +101,7 @@
+     }
+     public static void removed(ClientboundRemoveEntitiesPacket p) {
+         if (!enabled()) return;
+-        for(int id:p.entityIds()) {
++        for(int id:p.getEntityIds()) {
+             Tracked tracked=dragons.remove(id);
+             if(tracked==null)continue;
+             if(Objects.equals(locked,id))locked=null;
+--- a/src/main/java/dev/dm/spotify/InventoryHud.java
++++ b/src/main/java/dev/dm/spotify/InventoryHud.java
+@@ -54,7 +54,7 @@
+     static void open(){DmStudio.show(InventoryHud::optionsPage);}
+     static void openEditor(){HudStudio.open(model(),DmHome.Category.HUDS);}
+     static void openImage(){DmStudio.show(InventoryHud::imagePage);}
+-    static void imageFolder(){try{InventoryImageLayer.ensureFolder();org.lwjgl.sdl.SDLMisc.SDL_OpenURL(InventoryImageLayer.FOLDER.toUri().toString());}catch(Exception e){DmChat.send("Could not open the inventory image folder.");}}
++    static void imageFolder(){try{InventoryImageLayer.ensureFolder();net.minecraft.util.Util.getPlatform().openUri(InventoryImageLayer.FOLDER.toUri());}catch(Exception e){DmChat.send("Could not open the inventory image folder.");}}
+     static void initialize(){
+         try{if(Files.exists(FILE)){var loaded=JSON.fromJson(Files.readString(FILE),Settings.class);if(loaded!=null)settings=loaded;}}catch(Exception ignored){}
+         settings.sanitize();refreshGrid();
+--- a/src/main/java/dev/dm/spotify/SpotifyKeys.java
++++ b/src/main/java/dev/dm/spotify/SpotifyKeys.java
+@@ -14,7 +14,7 @@
+     static void initialize() {
+         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("spotify_dm", "spotify"));
+         var key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.spotify_dm.next_song",
+-            InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
++            InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+         var presses = new SpotifyKeys();
+         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+             boolean clicked = key.consumeClick();
+--- a/src/main/java/dev/dm/spotify/RareSeaPulse.java
++++ b/src/main/java/dev/dm/spotify/RareSeaPulse.java
+@@ -3,7 +3,7 @@
+ import com.google.gson.GsonBuilder;
+ import com.mojang.blaze3d.platform.NativeImage;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.textures.FilterMode;
++import com.mojang.blaze3d.textures.FilterMode;
+ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+--- a/src/main/java/dev/dm/spotify/SlayerSpawnMarker.java
++++ b/src/main/java/dev/dm/spotify/SlayerSpawnMarker.java
+@@ -55,9 +55,9 @@
+     public static void particle(ClientboundLevelParticlesPacket packet){
+         var mc=Minecraft.getInstance();if(!mc.isSameThread())return;
+         sync();if(!settings.enabled||!quest||mc.player==null)return;
+-        var type=packet.particle().getType();int kind=type==ParticleTypes.ENCHANT?1:type==ParticleTypes.WITCH?2:type==ParticleTypes.ENTITY_EFFECT?4:0;
++        var type=packet.getParticle().getType();int kind=type==ParticleTypes.ENCHANT?1:type==ParticleTypes.WITCH?2:type==ParticleTypes.ENTITY_EFFECT?4:0;
+         if(kind==0)return;
+-        Vec3 pos=new Vec3(packet.x(),packet.y(),packet.z());if(mc.player.position().distanceToSqr(pos)>32*32)return;
++        Vec3 pos=new Vec3(packet.getX(),packet.getY(),packet.getZ());if(mc.player.position().distanceToSqr(pos)>32*32)return;
+         state.particle(point(pos),kind,System.nanoTime());
+     }
+     public static void damage(ClientboundDamageEventPacket p){
+--- a/src/main/java/dev/dm/spotify/WispLantern.java
++++ b/src/main/java/dev/dm/spotify/WispLantern.java
+@@ -133,7 +133,7 @@
+         w.header("Import music");
+         w.field("File path",()->importPath,2048,s->true,s->importPath=s);
+         w.button("Import file",DmUi.Kind.PRIMARY,()->{try{String path=importPath.strip();if(path.startsWith("\"")&&path.endsWith("\"")&&path.length()>1)path=path.substring(1,path.length()-1);if(path.startsWith("~/"))path=System.getProperty("user.home")+path.substring(1);importAudio(Path.of(path),p);}catch(Exception e){audioStatus="Enter a valid audio file path.";p.refresh();}});
+-        w.buttons("Open sounds folder",DmUi.Kind.SECONDARY,()->{try{Files.createDirectories(WispAudioFiles.folder());org.lwjgl.sdl.SDLMisc.SDL_OpenURL(WispAudioFiles.folder().toUri().toString());}catch(Exception e){DmChat.send("Could not open the sounds folder.");}},"Reload files",DmUi.Kind.SECONDARY,p::refresh);
++        w.buttons("Open sounds folder",DmUi.Kind.SECONDARY,()->{try{Files.createDirectories(WispAudioFiles.folder());net.minecraft.util.Util.getPlatform().openUri(WispAudioFiles.folder().toUri());}catch(Exception e){DmChat.send("Could not open the sounds folder.");}},"Reload files",DmUi.Kind.SECONDARY,p::refresh);
+         w.note("WAV, OGG and AIFF; MP3/M4A on macOS. Imports keep the first 5 seconds. Maximum source size: 20 MB. Your original file stays unchanged.");
+         i.header("Status");i.note(audioStatus);i.note("Audio stays on your computer. Custom files are not included when exporting the DM jar. Use the same volume and mute controls as Bonk.");
+     }){@Override public void onFilesDrop(java.util.List<Path> paths){if(!paths.isEmpty())importAudio(paths.getFirst(),this);}};}
+--- a/src/main/java/dev/dm/spotify/FireVeil.java
++++ b/src/main/java/dev/dm/spotify/FireVeil.java
+@@ -58,8 +58,8 @@
+     /** Runs before particle rendering filters, even when the particle setting is minimal. */
+     public static boolean particle(ClientboundLevelParticlesPacket packet){
+         var mc=Minecraft.getInstance();if(!enabled()||!mc.isSameThread()||mc.player==null||!hypixel())return false;
+-        if(packet.particle().getType()!=ParticleTypes.FLAME||Math.abs(packet.xMaxSpeed()-.55f)>.0001f)return false;
+-        var pos=mc.player.position();double x=packet.x()-pos.x,y=packet.y()-pos.y,z=packet.z()-pos.z;
++        if(packet.getParticle().getType()!=ParticleTypes.FLAME||Math.abs(packet.getMaxSpeed()-.55f)>.0001f)return false;
++        var pos=mc.player.position();double x=packet.getX()-pos.x,y=packet.getY()-pos.y,z=packet.getZ()-pos.z;
+         if(x*x+z*z>25||y< -1||y>3)return false;
+         sync();long now=System.nanoTime();timeline.flame(now);
+         return settings.hideFlames&&settings.shape!=Shape.NONE&&timeline.active(now);
