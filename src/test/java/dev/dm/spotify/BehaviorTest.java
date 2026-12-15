@@ -103,6 +103,7 @@ public final class BehaviorTest {
         assertions+=HollowsChecks.run();
         assertions+=HollowsScanChecks.run();
         assertions+=SpawnCycleChecks.run();
+        assertions+=MixinSelectorChecks.run();
         assertions+=MigrationChecks.run();
         check(!new InventoryHud.Settings().enabled && !new InventoryHud.Settings().imageEnabled);
         check(!new CorpseEsp.Settings().enabled && !new SlayerSpawnMarker.Settings().enabled);
