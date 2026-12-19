@@ -20,9 +20,9 @@ abstract class TooltipScrollMixin {
     @WrapMethod(method="tooltip")
     private void dm$transform(Font font,List<ClientTooltipComponent> lines,int x,int y,ClientTooltipPositioner positioner,Identifier background,boolean focused,Operation<Void> original){
         var g=(GuiGraphicsExtractor)(Object)this;
-        if(!TooltipScroll.begin(font,lines,x,y,g.guiWidth(),g.guiHeight())){original.call(font,lines,x,y,positioner,background,focused);return;}
+        if(!TooltipScroll.begin(font,lines,x,y,g.guiWidth(),g.guiHeight(),positioner)){original.call(font,lines,x,y,positioner,background,focused);return;}
         var pose=g.pose();pose.pushMatrix();
-        try{TooltipScroll.transform(pose,x,y);original.call(font,lines,x,y,positioner,background,focused);}
+        try{TooltipScroll.transform(pose);original.call(font,lines,x,y,positioner,background,focused);}
         finally{pose.popMatrix();}
     }
 }

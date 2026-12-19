@@ -172,7 +172,7 @@ public final class DmHome extends Screen {
         f.add(feature(t,"fire-veil","Fire Veil display","Circle or wall effect, plus a plain-text timer.",DmIcons.SPARK,FireVeil::enabled,FireVeil::toggle,FireVeil::open));
         f.add(feature(t,"player-scale","Scale Me","Your own model size and matching name height.",DmIcons.CUBE,ScaleMe::enabled,ScaleMe::toggle,ScaleMe::open));
         f.add(feature(t,"cursor","No cursor reset","Keeps your cursor where it was when SkyBlock swaps one menu for another.",DmIcons.TARGET,CursorKeep::enabled,CursorKeep::toggle,CursorKeep::open));
-        f.add(feature(t,"tooltip-scroll","Scrollable tooltips","Wheel moves any tooltip, Shift + wheel sideways, Ctrl + wheel zooms.",DmIcons.EYE,TooltipScroll::enabled,TooltipScroll::toggle,TooltipScroll::open));
+        f.add(feature(t,"tooltip-scroll","Scrollable tooltips","Wheel moves item tooltips up and down, Ctrl + wheel zooms them.",DmIcons.EYE,TooltipScroll::enabled,TooltipScroll::toggle,TooltipScroll::open));
         f.add(feature(t,"keybinds","Command keybinds","Keyboard and mouse shortcuts scoped by island.",DmIcons.TOOLS,CommandBindings::enabled,CommandBindings::toggle,CommandBindings::open));
         f.add(page(t,"reminders","Personal reminders","Real-time reminders, up to six at once.",DmIcons.CLOCK,GeneralTools::open));
         f.add(page(t,"coordinates","Copy coordinates","Copy your current block coordinates locally.",DmIcons.COMPASS,DmFeatureMenus::coordinates));
@@ -274,7 +274,6 @@ public final class DmHome extends Screen {
             super(r.x(),r.y(),r.w(),r.h(),Component.literal("Open "+f.title+" settings"));this.index=index;rect=r;this.toggle=toggle;this.f=f;active=f.usable();
             title=font.split(Component.literal(f.title).withStyle(s->s.withBold(true)),Math.max(20,r.w()-22));
             description=font.split(Component.literal(active?f.description:"Required mod is not installed."),Math.max(20,r.w()-22));
-            setTooltip(Tooltip.create(Component.literal(f.title+"\n"+f.description)));
         }
         @Override public boolean isMouseOver(double x,double y){return super.isMouseOver(x,y)&&DmLibraryLayout.hit(grid.area(),rect,toggle,x,y)==DmLibraryLayout.Hit.CARD;}
         @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice){return grid.area().contains(e.x(),e.y())&&super.mouseClicked(e,twice);}
