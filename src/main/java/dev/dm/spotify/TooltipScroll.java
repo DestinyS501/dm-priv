@@ -38,7 +38,10 @@ public final class TooltipScroll {
         offset=next;return true;
     }
     static boolean test=false;
-    private static boolean enabled(){return test||ProfitTrackers.settings().tooltipScroll;}
+    /** SkyHanni has its own "Scrollable Tooltips"; when it is installed DM leaves the wheel to it. */
+    private static final boolean SKYHANNI=net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("skyhanni");
+    private static boolean enabled(){return test||ProfitTrackers.settings().tooltipScroll&&!SKYHANNI;}
+    static boolean deferred(){return SKYHANNI;}
     /** For tests. */
     static void reset(){offset=0;lastW=lastH=lastScreenH=0;lastDrawn=0;min=max=0;}
 }
