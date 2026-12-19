@@ -23,17 +23,23 @@ If you use NoammAddons, **1.3.7 for your Minecraft version is recommended**. Noa
 
 Click anywhere on a card to open its settings. The on/off switch works independently. Search finds features across sections.
 
+Scrollable categories and settings panels show a bright cyan scrollbar and **Scroll for more ↓**. At the bottom, the hint changes to **Scroll back ↑**. The hint stays clear of settings and fixed Apply/Revert buttons.
+
+The local 26.3 Feature Library scrolls continuously, showing partial cards at the top and bottom. Use the wheel/trackpad or drag the cyan scrollbar. Card switches stay independent; clipped portions cannot receive clicks.
+
 | Section | Features |
 | --- | --- |
-| Slayer | Boss/cocoon titles, spawn markers, progress HUD, highlights, T5 Sven and Eman helpers, held-katana controls, RNG goals, 70% meter alert and rare-drop audio. |
+| Slayer | Boss/cocoon titles, spawn markers, progress HUD, highlights, T5 Sven, Voidgloom laser colour/thickness and countdown, held-katana controls, RNG goals, 70% meter alert and rare-drop audio. |
 | Mining | Corpse labels, Trevor rarity title, Will-o'-wisp and Rogue Sword reminders, Dark End controls. |
 | Hollows | Structure detection, landmark visibility, label choices and survey records. |
 | Fishing | Fishing helper and rare sea-creature effects. |
-| Spotify | Song display, fonts, gradients, background, party sharing and account controls. |
+| Spotify | Song display, fonts, gradients, background, optional synced lyric line, party sharing and account controls. |
 | Chat | Channel groups, compacting, highlights, emoji and GIF tools. |
-| Tools | Inventory HUD/image, Ragnarok cooldown, Fire Veil display, player scaling, island command keybinds, reminders, coordinates and M7 arrow summaries. |
+| Tools | Mob damage-flash colour/strength, loadout-change title, inventory HUD/image, Ragnarok cooldown, Fire Veil display, player scaling, island command keybinds, reminders, coordinates and M7 arrow summaries. |
 
 The duplicate **HUDs** and **Other mods** sections are removed. Each HUD stays with its feature. There are no UI stars or favourites. The optional Dark End palette needs its separate resource overlay.
+
+**Mob damage flash** is under Tools. Toggle it, choose a colour and adjust strength from 0–100%. It changes the normal hurt/death flash for mobs; players and armour stands retain their normal overlay. Turning it off restores vanilla red. The feature is off by default for new installations.
 
 ## Move a HUD
 
@@ -42,6 +48,8 @@ Open its feature and choose **Move & resize**. Drag the HUD on the full-screen g
 ## Song requests and custom drop sounds
 
 Anyone in Hypixel party chat can type `!cl`. Each DM user with Spotify linked and **Party song sharing** enabled replies with their own song. The outgoing queue and request cooldown remain active. `/currentsong` shows the song locally.
+
+In the local 26.3 build, **Spotify → Song display → Style → Lyrics** adds one lyric line below the song, with karaoke highlighting. Choose **Apply** to save. Matching timed lyrics come from [LRCLIB](https://lrclib.net/docs); songs without them keep the normal display. Adjust **Lyric timing offset** if needed. The existing Spotify poll observes manual skips/seeks, normally within about 5 seconds; word timings are used when available. **Karaoke highlighting** keeps upcoming words neutral and fills sung words with the HUD accent. **Estimate missing word timing** adds an approximate sweep to line-only songs, marked `~`; turn it off to keep those words neutral. There is no audio recognition.
 
 For custom audio, open `/dm` → **Slayer** → **Rare drop sounds**. Drop an audio file onto the page or import its path, choose it, and preview. WAV, OGG and AIFF work across systems; MP3/M4A import is available on macOS. Imports keep up to five seconds from a source smaller than 20 MB. Files stay local and are not bundled in exported jars.
 
@@ -70,3 +78,5 @@ The library caches visible-card layout, wrapped text and small icon textures. It
 ## Sources and notices
 
 Each release jar includes corresponding DM/Sven source and third-party license notices under `META-INF/`. RNG image attribution and goal-data sources are in [DM-RNG-Assets.txt](src/main/resources/META-INF/DM-RNG-Assets.txt). Custom user audio and personal configs are excluded.
+
+The [third-party inventory](THIRD-PARTY-NOTICES.md) distinguishes adapted code/data, bundled libraries and optional integrations. **The current bundle is not fully cleared for redistribution:** DM's own source/relink terms and permissions for the Apple font, cat photograph and 33 custom emoji images remain unresolved. See the [license audit](LICENSE-AUDIT.md) before preparing another release. Notice/source packaging checks do not constitute permission clearance.

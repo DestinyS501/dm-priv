@@ -32,7 +32,8 @@ final class SpotifyService {
     private record HudSong(String title,long validUntil) {}
     private volatile HudSong hudSong=new HudSong("",0);
     /** HUD metadata from the same currently-playing response; nothing extra is requested. */
-    record Track(String title,String artist,String artUrl,long progressMs,long durationMs,boolean playing,long fetchedNanos,long validUntil) {
+    record Track(String title,String artist,String artUrl,long progressMs,long durationMs,boolean playing,long fetchedNanos,long validUntil,String id,String album,String lyricArtist) {
+        Track(String title,String artist,String artUrl,long progressMs,long durationMs,boolean playing,long fetchedNanos,long validUntil){this(title,artist,artUrl,progressMs,durationMs,playing,fetchedNanos,validUntil,"","",artist);}
         static final Track NONE=new Track("","","",0,0,false,0,0);
         boolean fresh(long now){return !title.isEmpty()&&now<validUntil;}
         /** Estimated position: the reported progress plus elapsed time while playing, clamped to the track. */

@@ -28,7 +28,10 @@ final class SpotifyStudio extends HudStudio {
     boolean dirty(){return !h.look.equals(SpotifyHud.saved());}
     boolean comparing(){return compare;}
 
-    private static Model model(Holder h){
+    /** A model that saves straight away, for the all-HUD editor. */
+    static Model live(){return model(new Holder(SpotifyHud.saved()),true);}
+    private static Model model(Holder h){return model(h,false);}
+    private static Model model(Holder h,boolean live){
         return new Model(){
             public String title(){return "Spotify HUD";}
             public String subtitle(){return "Classic is your original HUD; Compact and Detailed are optional.";}
@@ -51,7 +54,7 @@ final class SpotifyStudio extends HudStudio {
             public void centerY(boolean on,int w,int hh){var b=bounds(w,hh);h.look=h.look.position((double)b[0]/Math.max(1,w),(double)b[1]/Math.max(1,hh)).centered(h.look.centerX(),on);}
             public void reset(){h.look=h.look.position(null,null).scale(1).centered(false,false);}
             public void draw(GuiGraphicsExtractor g){SpotifyHud.draw(g,h.look,c());}
-            public void save(){} // Draft only: Apply saves.
+            public void save(){if(live&&!h.look.equals(SpotifyHud.saved()))SpotifyHud.apply(h.look);} // Studio: draft only, Apply saves.
         };
     }
 
@@ -106,6 +109,15 @@ final class SpotifyStudio extends HudStudio {
             boolean card=h.look.preset()!=SpotifyLook.Preset.CLASSIC;
             f.toggle("Album artwork",card?"Square cover, or a tile if none.":"Compact and Detailed only.",()->h.look.art(),()->{h.look=h.look.art(!h.look.art());});
             f.toggle("Progress bar",card?"Shown when Spotify reports a length.":"Compact and Detailed only.",()->h.look.progress(),()->{h.look=h.look.progress(!h.look.progress());});
+            f.header("Lyrics");
+            f.toggle("Synced lyrics","One timed line beneath the song.",()->h.look.lyrics(),()->{h.look=h.look.lyrics(!h.look.lyrics());});
+            f.toggle("Karaoke highlighting","Highlight the words as they are sung.",()->h.look.karaoke(),()->{h.look=h.look.karaoke(!h.look.karaoke());});
+            f.toggle("Estimate missing word timing","~ marks an approximate line sweep.",()->h.look.estimateWords(),()->{h.look=h.look.estimateWords(!h.look.estimateWords());});
+            f.toggle("Animate line changes","Fade/slide when karaoke is off.",()->h.look.lyricAnimation(),()->{h.look=h.look.lyricAnimation(!h.look.lyricAnimation());});
+            f.slider("Lyric timing offset",-3000,3000,50,()->h.look.lyricOffsetMs(),v->h.look=h.look.lyricOffset(v),v->String.format(Locale.ROOT,"%+.0f ms",v));
+            f.note("Real word timings are preferred. ~ marks estimated highlighting for line-only lyrics. Turn estimation off to keep untimed words neutral. Positive offset advances lyrics.");
+            f.note("The editor uses a sample line when lyrics are unavailable. Apply to enable live lookup.");
+            f.custom(14,(g,x,y,w,mx,my)->DmUi.text(g,DmUi.fit(SpotifyLyrics.status(),w),x,y+2,DmUi.FAINT));
             f.header("Tag colours");
             f.choice("Mode",List.of(SpotifyLook.Mode.values()),()->h.look.mode(),m->{
                 var cols=h.look.colors();

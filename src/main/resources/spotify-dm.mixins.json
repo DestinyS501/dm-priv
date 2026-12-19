@@ -5,6 +5,7 @@
   "client": [
     "CommandKeyboardMixin",
     "CommandMouseMixin",
+    "CursorKeepMixin",
     "SelfScaleMixin",
     "SvenGlowMixin",
     "SvenColorMixin",
@@ -26,7 +27,12 @@
     "NoammTitleFontMixin",
     "DarkEndModelMixin",
     "GuardianTintStateMixin",
-    "GuardianLaserMixin"
+    "GuardianLaserMixin",
+    "HurtFlashStateMixin",
+    "HurtFlashRendererMixin",
+    "HurtFlashTextureMixin",
+    "TooltipScrollMixin",
+    "ContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -9,7 +9,7 @@ final class ReminderScreen {
     private static boolean valid(String s){try{PersonalTimers.parse(s);return true;}catch(IllegalArgumentException e){return false;}}
     static FormPage page(){
         int[] shown={-1};
-        return new FormPage("Personal reminders","Real time · 30s / 5m / 1h30m · up to six at once.",DmHome.Category.TOOLS,(p,w,i)->{
+        return new FormPage("Personal reminders","Real time · 30s / 5m / 1h30m · up to six at once.",DmHome.Category.GENERAL,(p,w,i)->{
             List<PersonalTimers.Timer> active=GeneralTools.timers();shown[0]=active.size();
             w.header("New reminder");
             w.field("Duration",()->duration,20,ReminderScreen::valid,s->duration=s);

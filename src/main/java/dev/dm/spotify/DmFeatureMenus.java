@@ -35,18 +35,18 @@ final class DmFeatureMenus {
         w.toggle("Enabled",null,RogueReminder::enabled,RogueReminder::toggle);
         w.note(RogueReminder.status());w.button("Refresh status",DmUi.Kind.SECONDARY,p::refresh);
     });}
-    static void darkEnd(){FormPage.open("Dark End","End-only block palette.",DmHome.Category.MINING,DarkEnd::enabled,DarkEnd::toggle,(p,w,i)->{
+    static void darkEnd(){FormPage.open("Dark End","End-only block palette.",DmHome.Category.SLAYER,DarkEnd::enabled,DarkEnd::toggle,(p,w,i)->{
         w.toggle("Enabled",null,DarkEnd::enabled,DarkEnd::toggle);
         w.note("Uses the separate DM Dark End resource overlay. Your resource-pack order is preserved.");
     });}
-    static void coordinates(){FormPage.open("Copy coordinates","Copies coordinates locally; sends no chat.",DmHome.Category.TOOLS,(p,w,i)->{
+    static void coordinates(){FormPage.open("Copy coordinates","Copies coordinates locally; sends no chat.",DmHome.Category.GENERAL,(p,w,i)->{
         w.button("Copy current coordinates",DmUi.Kind.PRIMARY,GeneralTools::copyCoordinates);
     });}
-    static void titleFont(){FormPage.open("Title lettering","Keep your selected BDcraft/resource-pack font.",DmHome.Category.TOOLS,TitleFonts::enabled,TitleFonts::toggle,(p,w,i)->{
+    static void titleFont(){FormPage.open("Title lettering","Keep your selected BDcraft/resource-pack font.",DmHome.Category.GENERAL,TitleFonts::enabled,TitleFonts::toggle,(p,w,i)->{
         w.toggle("Refined lettering","Lighter synthetic bold and matching spacing on alerts.",TitleFonts::enabled,TitleFonts::toggle);
         w.note("Your selected resource-pack typeface stays active. This changes alert lettering, not your HUD positions or chat preferences.");
     });}
-    static void hollows(){FormPage.open("Hollows landmarks","Detection, visibility and label settings for this lobby.",DmHome.Category.HOLLOWS,HollowsStructures::enabled,()->HollowsStructures.enabled(!HollowsStructures.enabled()),(p,w,i)->{
+    static void hollows(){FormPage.open("Hollows landmarks","Detection, visibility and label settings for this lobby.",DmHome.Category.MINING,HollowsStructures::enabled,()->HollowsStructures.enabled(!HollowsStructures.enabled()),(p,w,i)->{
         w.header("Detection");
         w.toggle("Enabled",null,HollowsStructures::enabled,()->HollowsStructures.enabled(!HollowsStructures.enabled()));
         w.toggle("Loaded terrain scan","NPC and visited-area backup stay active.",HollowsStructures::blockScan,()->HollowsStructures.blockScan(!HollowsStructures.blockScan()));
@@ -59,13 +59,13 @@ final class DmFeatureMenus {
         w.toggle("Dark label backing",null,HollowsStructures::background,()->HollowsStructures.background(!HollowsStructures.background()));
         i.link("Landmark labels",null,null,DmFeatureMenus::landmarkTypes);i.link("Survey records",null,null,DmFeatureMenus::survey);
     });}
-    static void landmarkTypes(){FormPage.open("Landmark labels","Choose which landmarks are recorded and labelled.",DmHome.Category.HOLLOWS,(p,w,i)->{
+    static void landmarkTypes(){FormPage.open("Landmark labels","Choose which landmarks are recorded and labelled.",DmHome.Category.MINING,(p,w,i)->{
         for(var kind:HollowsLandmark.values())w.toggle(kind.title,kind==HollowsLandmark.NUCLEUS?"Fixed, publicly known position.":null,()->HollowsStructures.shown(kind),()->HollowsStructures.shown(kind,!HollowsStructures.shown(kind)));
         i.note("Terrain patterns, NPC sightings and visited areas provide the records. A region visit is not a precise structure waypoint.");
     });}
     static void survey(){
         var previous=new ArrayList<>(HollowsStructures.records());
-        DmStudio.show(()->new FormPage("Survey records","Landmarks discovered in this Crystal Hollows lobby.",DmHome.Category.HOLLOWS,(p,w,i)->{
+        DmStudio.show(()->new FormPage("Survey records","Landmarks discovered in this Crystal Hollows lobby.",DmHome.Category.MINING,(p,w,i)->{
             var records=HollowsStructures.records();
             if(records.isEmpty())w.note("Nothing recorded yet. Discovered landmarks appear here.");
             for(var r:records){w.header(r.label());w.note(r.where()+" · "+r.how());}

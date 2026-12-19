@@ -68,6 +68,8 @@ class HudStudio extends DmStudio {
     @Override String inspectorTitle(){return "Editor";}
     @Override boolean chromeless(){return fullSize;}
     @Override boolean compactDrawerDefaultOpen(){return width>=420;}
+    /** HUD placement uses the whole game area so a HUD can go anywhere on screen. */
+    @Override boolean windowed(){return false;}
 
     @Override void build(){
         if(fullSize){

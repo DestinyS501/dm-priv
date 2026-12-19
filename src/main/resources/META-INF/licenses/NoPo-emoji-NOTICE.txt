@@ -1,5 +1,11 @@
 Chat emoji catalog and original PNG sprites (including animation metadata) from Nopo Mod 2.7.0 for Minecraft 26.2.
 Upstream author: NopoTheGamer. Source: https://github.com/NopoTheGamer/NopoMod
-The unmodified data files are included in their preferred editable form. DM relocates them into its own namespace.
-The NoPo jar identifies the license as LGPL and includes the LGPL 2.1 text reproduced alongside this notice.
+The PNG/JSON/animation files are included in their editable formats. DM relocates them into its own namespace.
+The NoPo jar metadata says LGPL-2.0, but its bundled license is the LGPL 2.1 text reproduced alongside this notice; this mismatch is disclosed rather than silently reinterpreted.
 Source jar SHA-256: a2e793cd1ded61c8e44ab957019987438e14686edaa236f46ab8077ad6c7720f
+
+Original standard artwork: Pixel Twemoji 18x by AmberW, based on Twemoji by
+Twitter and contributors, CC-BY-4.0. See Pixel-Twemoji-NOTICE.txt and the full
+CC-BY-4.0 text. All 3,534 standard 18x18 sprites were compared with the original
+source sheets. The extra 33 custom/meme sprites have unresolved original rights;
+they are not cleared merely by this NoPo notice. See third-party-components.json.

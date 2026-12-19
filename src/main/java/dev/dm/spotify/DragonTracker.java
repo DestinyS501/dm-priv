@@ -40,7 +40,7 @@ public final class DragonTracker {
     }
     static void openTargets(){DmStudio.show(DragonTracker::targetPage);}
     private static FormPage targetPage(){
-        return new FormPage("M7 arrow target","Which dragon the next arrow summary follows.",DmHome.Category.TOOLS,(p,w,i)->{
+        return new FormPage("M7 arrow target","Which dragon the next arrow summary follows.",DmHome.Category.COMBAT,(p,w,i)->{
             w.header("Target");
             w.link("Automatic aim selection","Follows the dragon you are aiming at.",()->manual==null?"Active":"",()->{manual=null;locked=null;message("Automatic dragon targeting enabled.");p.back();});
             for(var colour:Colour.values()){

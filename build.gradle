@@ -1,5 +1,5 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.17.20' }
-version = '0.32.1+26.3'
+version = '0.37.1+26.3'
 group = 'dev.dm'
 base { archivesName = 'dm' }
 repositories { mavenCentral() }
@@ -8,6 +8,8 @@ dependencies {
     minecraft 'com.mojang:minecraft:26.3'
     implementation 'net.fabricmc:fabric-loader:0.20.1'
     implementation 'net.fabricmc.fabric-api:fabric-api:0.169.0+26.3'
+    // Safe YAML 1.2 loading for public Lyricsfile word timestamps; nested in every DM jar.
+    include(implementation('org.snakeyaml:snakeyaml-engine:3.2'))
     // Compile the optional RFU placeholder hook against Kotlin's exact array signature.
     // Runtime Kotlin is already supplied by Fabric Language Kotlin (nested in friend exports).
     compileOnly files('libs/kotlin-stdlib-2.5.0.jar')
@@ -19,7 +21,7 @@ tasks.register('prepareSvenSourceArchive') {
     inputs.dir('src')
     inputs.dir('gradle/wrapper')
     inputs.dir('research/caribou-sven/upstream/src/main/java/fr/siroz/cariboustonks/features/slayers/sven')
-    def buildInputs = ['build.gradle','settings.gradle','gradle.properties','gradlew','gradlew.bat','research/caribou-sven/SOURCE.md','research/caribou-sven/pack-source.py']
+    def buildInputs = ['build.gradle','settings.gradle','gradle.properties','gradlew','gradlew.bat','README.md','THIRD-PARTY-NOTICES.md','LICENSE-AUDIT.md','research/caribou-sven/SOURCE.md','research/caribou-sven/pack-source.py','research/caribou-sven/upstream/LICENSE']
     inputs.files(buildInputs)
     outputs.file('research/caribou-sven/dm-source.zip')
     doLast {
@@ -42,6 +44,7 @@ tasks.named('jar') {
     dependsOn prepareSvenSourceArchive
     from("libs/${parallaxJar}") { into 'META-INF/jars' }
     from('research/caribou-sven/dm-source.zip') { into 'META-INF' }
+    from(['THIRD-PARTY-NOTICES.md','LICENSE-AUDIT.md']) { into 'META-INF' }
 
 }
 tasks.register('checkBehavior', JavaExec) {
@@ -69,6 +72,13 @@ tasks.register('checkMixinPackaging') {
             assert zip.getEntry('META-INF/licenses/CaribouStonks-LGPL-3.0.txt') != null
             assert zip.getEntry('META-INF/licenses/CaribouStonks-GPL-3.0.txt') != null
             assert zip.getEntry('META-INF/dm-source.zip') != null
+            def yamlPath = metadata.jars.find { it.file.contains('snakeyaml-engine') }?.file
+            assert yamlPath != null : 'Word-timing parser must be declared as a nested dependency'
+            def yaml = new java.util.zip.ZipInputStream(zip.getInputStream(zip.getEntry(yamlPath)))
+            def yamlEntries = []
+            yaml.withCloseable { stream -> for (def entry=stream.nextEntry; entry!=null; entry=stream.nextEntry) yamlEntries.add(entry.name) }
+            assert yamlEntries.contains('org/snakeyaml/engine/v2/api/Load.class')
+            assert zip.getEntry('META-INF/licenses/SnakeYAML-Engine-Apache-2.0.txt') != null : 'Parser license must be bundled'
             def sourceEntries = new java.util.zip.ZipInputStream(zip.getInputStream(zip.getEntry('META-INF/dm-source.zip')))
             def sourceMap = [:]
             sourceEntries.withCloseable { stream ->
@@ -94,6 +104,46 @@ tasks.register('checkMixinPackaging') {
 }
 check.dependsOn checkMixinPackaging
 
+// Verify preservation, not legal clearance: unresolved rights remain explicit in the manifest.
+def verifyThirdPartyPackaging = { File archive ->
+    new java.util.zip.ZipFile(archive).withCloseable { zip ->
+        def parser = new groovy.json.JsonSlurper()
+        def inventoryEntry = zip.getEntry('META-INF/third-party-components.json')
+        assert inventoryEntry != null : 'Third-party component inventory must be bundled'
+        def inventory = parser.parse(zip.getInputStream(inventoryEntry))
+        inventory.noticeFiles.each { path ->
+            def entry = zip.getEntry(path)
+            assert entry != null : "Missing third-party notice: ${path}"
+            assert java.util.Arrays.equals(zip.getInputStream(entry).bytes, file("src/main/resources/${path}").bytes) : "Changed third-party notice: ${path}"
+        }
+        ['THIRD-PARTY-NOTICES.md','LICENSE-AUDIT.md'].each { name ->
+            def entry = zip.getEntry("META-INF/${name}")
+            assert entry != null && java.util.Arrays.equals(zip.getInputStream(entry).bytes, file(name).bytes) : "Recipient-facing notice missing or stale: ${name}"
+        }
+        def source = zip.getEntry('META-INF/dm-source.zip')
+        assert source != null
+        def archived = [:]
+        new java.util.zip.ZipInputStream(zip.getInputStream(source)).withCloseable { stream ->
+            for (def entry = stream.nextEntry; entry != null; entry = stream.nextEntry) archived[entry.name] = stream.readAllBytes()
+        }
+        def required = new TreeSet<File>(Comparator.comparing { it.path })
+        ['src','gradle/wrapper','research/caribou-sven/upstream/src/main/java/fr/siroz/cariboustonks/features/slayers/sven'].each { dir -> required.addAll(fileTree(dir).files) }
+        ['build.gradle','settings.gradle','gradle.properties','gradlew','gradlew.bat','README.md','THIRD-PARTY-NOTICES.md','LICENSE-AUDIT.md','research/caribou-sven/SOURCE.md','research/caribou-sven/pack-source.py','research/caribou-sven/upstream/LICENSE'].each { required.add(file(it)) }
+        required.each { f ->
+            def name = projectDir.toPath().relativize(f.toPath()).toString()
+            assert archived.containsKey(name) && java.util.Arrays.equals(archived[name], f.bytes) : "Corresponding source missing or stale: ${name}"
+        }
+    }
+}
+tasks.register('checkThirdPartyPackaging') {
+    dependsOn jar
+    doLast {
+        verifyThirdPartyPackaging(tasks.jar.archiveFile.get().asFile)
+        logger.lifecycle('Third-party notices and complete corresponding-source bytes verified; permission clearance is separate (LICENSE-AUDIT.md).')
+    }
+}
+check.dependsOn checkThirdPartyPackaging
+
 // Single-file export. Preserve each dependency as a Fabric nested mod, including its licenses.
 def friendLibraries = ['fabric-api-0.169.0+26.3.jar', 'fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar']
 def friendMetadata = layout.buildDirectory.dir('friend-metadata')
@@ -102,7 +152,11 @@ tasks.register('prepareFriendMetadata') {
     inputs.file(tasks.jar.archiveFile)
     outputs.dir(friendMetadata)
     doLast {
-        def metadata = new groovy.json.JsonSlurper().parse(file("${buildDir}/resources/main/fabric.mod.json"))
+        // Read the finished jar so Loom-generated nested dependencies survive portable export.
+        def metadata
+        new java.util.zip.ZipFile(tasks.jar.archiveFile.get().asFile).withCloseable { zip ->
+            metadata = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+        }
         friendLibraries.each { metadata.jars.add([file: "META-INF/jars/${it}".toString()]) }
         def destination = friendMetadata.get().file('fabric.mod.json').asFile
         destination.parentFile.mkdirs()
@@ -121,8 +175,11 @@ tasks.register('friendJar', Jar) {
 tasks.register('checkFriendJar') {
     dependsOn friendJar
     doLast {
+        verifyThirdPartyPackaging(tasks.friendJar.archiveFile.get().asFile)
         new java.util.zip.ZipFile(tasks.friendJar.archiveFile.get().asFile).withCloseable { zip ->
             def metadata = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+            def yamlPath = metadata.jars.find { it.file.contains('snakeyaml-engine') }?.file
+            assert yamlPath != null && zip.getEntry(yamlPath) != null : 'Portable export must retain the lyrics parser'
             friendLibraries.each { name ->
                 def path = "META-INF/jars/${name}".toString()
                 assert metadata.jars.any { it.file == path }

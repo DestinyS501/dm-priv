@@ -18,8 +18,8 @@ import java.nio.file.StandardCopyOption;
  * Spotify HUD. Classic is the original "[Spotify] title" line and stays the default for existing
  * users. Compact and Detailed are opt-in cards with square artwork, separate song and artist
  * lines and a slim progress bar. The whole appearance is one immutable {@link Look}, so the
- * editor can draw the saved HUD and the edit side by side. Networking stays on
- * SpotifyService's existing worker; artwork loads through {@link SpotifyArtwork}.
+ * editor can draw the saved HUD and the edit side by side. Timed lyrics and artwork
+ * use separate bounded workers, so neither can delay Spotify command replies.
  */
 final class SpotifyHud {
     private static final Path FILE=FabricLoader.getInstance().getConfigDir().resolve("spotify-dm-hud.json");
@@ -40,7 +40,12 @@ final class SpotifyHud {
         legacyEnabled=spotify.linked();
         saved=load();
         SpotifyArtwork.initialize();
-        ClientTickEvents.END_CLIENT_TICK.register(mc->service.setHudActive(enabled()&&mc.level!=null&&mc.player!=null));
+        SpotifyLyrics.initialize();
+        ClientTickEvents.END_CLIENT_TICK.register(mc->{
+            boolean active=enabled()&&mc.level!=null&&mc.player!=null;
+            service.setHudActive(active);
+            SpotifyLyrics.update(active&&saved.lyrics(),active?service.track():SpotifyService.Track.NONE);
+        });
         service.startHud();
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("spotify_dm","spotify"),(g,delta)-> {
             var mc=Minecraft.getInstance();
@@ -75,17 +80,19 @@ final class SpotifyHud {
 
     // ---- content ----------------------------------------------------------------------------------
     /** What to show: the live track, or a clearly marked sample when nothing is playing. */
-    record Content(String title,String artist,String art,long position,long duration,boolean sample) {}
-    static final Content SAMPLE=new Content("Song title","Artist","",83_000,210_000,true);
+    record Content(String title,String artist,String art,long position,long duration,boolean sample,SpotifyLyrics.Frame lyric) {}
+    static final Content SAMPLE=new Content("Song title","Artist","",83_000,210_000,true,null);
     static Content content(Look look,boolean allowSample){
         var t=service==null?SpotifyService.Track.NONE:service.track();long now=System.nanoTime();
         if(t.fresh(now)){
             if(look.preset()!=Preset.CLASSIC&&look.art())SpotifyArtwork.request(t.artUrl());
-            return new Content(t.title(),t.artist(),t.artUrl(),t.positionMs(now),t.durationMs(),false);
+            var line=look.lyrics()?SpotifyLyrics.frame(t,now,look.lyricOffsetMs()):null;
+            if(line==null&&look.lyrics()&&allowSample)line=SpotifyLyrics.sample(now);
+            return new Content(t.title(),t.artist(),t.artUrl(),t.positionMs(now),t.durationMs(),false,line);
         }
         String title=service==null?"":service.hudTitle();
-        if(!title.isBlank())return new Content(title,"","",0,0,false);
-        return allowSample?SAMPLE:null;
+        if(!title.isBlank())return new Content(title,"","",0,0,false,look.lyrics()&&allowSample?SpotifyLyrics.sample(now):null);
+        return allowSample?new Content(SAMPLE.title,SAMPLE.artist,SAMPLE.art,SAMPLE.position,SAMPLE.duration,true,look.lyrics()?SpotifyLyrics.sample(now):null):null;
     }
     private static void drawLive(GuiGraphicsExtractor g,Look look){
         var c=content(look,false);
@@ -132,6 +139,12 @@ final class SpotifyHud {
     }
     /** Unscaled size of the HUD content: {width, height}. */
     static int[] size(Look look,Content c,int screenW){
+        int[] size=baseSize(look,c,screenW);
+        if(look.lyrics())size[1]+=3+(int)Math.ceil(textHeight(look.cursive())*lyricScale(look))+4;
+        return size;
+    }
+    private static double lyricScale(Look look){return Math.max(1,Math.round(pixelStep(look)*.75))/(double)pixelStep(look);}
+    private static int[] baseSize(Look look,Content c,int screenW){
         boolean cur=look.cursive();int th=textHeight(cur);
         return switch(look.preset()){
             case CLASSIC->new int[]{textWidth(TAG+" "+classicTitle(look,c.title,screenW),cur),th};
@@ -171,6 +184,7 @@ final class SpotifyHud {
                 case COMPACT->card(g,look,c,false,screenW);
                 case DETAILED->card(g,look,c,true,screenW);
             }
+            if(look.lyrics()&&c.lyric!=null)lyric(g,look,c,screenW);
         }finally{pose.popMatrix();}
     }
     private static void shade(GuiGraphicsExtractor g,Look look,int left,int top,int right,int bottom){
@@ -197,7 +211,7 @@ final class SpotifyHud {
     }
     private static void card(GuiGraphicsExtractor g,Look look,Content c,boolean detailed,int screenW){
         var font=Minecraft.getInstance().font;boolean cur=look.cursive();int th=textHeight(cur);
-        int[] s=size(look,c,screenW);int pad=detailed?6:4;
+        int[] s=baseSize(look,c,screenW);int pad=detailed?6:4;
         shade(g,look,0,0,s[0],s[1]);
         boolean bar=look.progress()&&c.duration>0;
         int content=s[1]-pad*2,art=look.art()?(detailed?Math.max(content,cur?44:36):content):0;
@@ -221,6 +235,46 @@ final class SpotifyHud {
                 g.text(font,a,0,0,0xFF9CA0AC,false);g.text(font,b,(int)(textW/.75f)-font.width(b),0,0xFF9CA0AC,false);pose.popMatrix();
             }
         }
+    }
+    private record LyricText(String text,int width,boolean cursive,boolean estimated,String fitted,String marker,Component component,int[] advances){
+        int advance(int rawIndex){
+            int index=Math.clamp(rawIndex,0,fitted.length());
+            if(advances[index]<0)advances[index]=textWidth(marker+fitted.substring(0,index),cursive);
+            return advances[index];
+        }
+    }
+    private static LyricText lyricText;
+    private static void lyric(GuiGraphicsExtractor g,Look look,Content c,int screenW){
+        var line=c.lyric;int[] base=baseSize(look,c,screenW);double k=lyricScale(look);
+        int width=Math.max(1,(int)(base[0]/k)-8);boolean cur=look.cursive();
+        var highlight=look.karaoke()?LyricHighlight.at(line,look.estimateWords()):null;
+        boolean estimated=highlight!=null&&highlight.estimated();
+        if(lyricText==null||!lyricText.text.equals(line.text())||lyricText.width!=width||lyricText.cursive!=cur||lyricText.estimated!=estimated){
+            String marker=estimated?"~ ":"",fitted=fit(line.text(),Math.max(1,width-textWidth(marker,cur)),cur);
+            int[] advances=new int[fitted.length()+1];java.util.Arrays.fill(advances,-1);
+            lyricText=new LyricText(line.text(),width,cur,estimated,fitted,marker,styled(marker+fitted,cur),advances);
+        }
+        // Karaoke holds one stable line; the accent advances inside it instead of fading it all in.
+        double t=LyricsTimeline.entrance(line.position(),line.at(),!look.karaoke()&&look.lyricAnimation()),ease=1-Math.pow(1-t,3);
+        int alpha=(int)Math.round(ease*255);if(alpha<4)return;
+        var pose=g.pose();pose.pushMatrix();
+        try{
+            // Snap the final physical-pixel scale, with only a short entrance translation.
+            pose.translate(0,base[1]+3+(float)((1-ease)*3));pose.scale((float)k,(float)k);
+            shade(g,look,0,0,(int)Math.ceil(base[0]/k),textHeight(cur)+4);
+            if(look.karaoke()){
+                g.text(Minecraft.getInstance().font,lyricText.component,4,2,0xFFAAB2BF,!cur);
+                if(highlight!=null){
+                    int from=lyricText.advance(highlight.from()),to=lyricText.advance(highlight.to());
+                    int edge=4+(int)Math.round(from+(to-from)*highlight.fraction()),left=4+lyricText.advance(0);
+                    if(edge>left){
+                        g.enableScissor(left,2,edge,textHeight(cur)+3);
+                        try{g.text(Minecraft.getInstance().font,lyricText.component,4,2,color(look,0),!cur);}
+                        finally{g.disableScissor();}
+                    }
+                }
+            }else g.text(Minecraft.getInstance().font,lyricText.component,4,2,(alpha<<24)|(color(look,0)&0xFFFFFF),!cur);
+        }finally{pose.popMatrix();}
     }
     static String time(long ms){long s=Math.max(0,ms/1000);return (s/60)+":"+String.format(java.util.Locale.ROOT,"%02d",s%60);}
 }

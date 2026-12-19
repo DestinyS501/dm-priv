@@ -59,7 +59,7 @@ public final class RagnarokHud {
         settings.sanitize();try{Files.createDirectories(file().getParent());var tmp=file().resolveSibling("dm-ragnarok.json.tmp");Files.writeString(tmp,JSON.toJson(settings));Files.move(tmp,file(),StandardCopyOption.REPLACE_EXISTING);}
         catch(Exception e){DmChat.send("Could not save Ragnarok timer settings.");}
     }
-    static void openEditor(){HudStudio.open(model(),DmHome.Category.TOOLS);}
+    static void openEditor(){HudStudio.open(model(),DmHome.Category.COMBAT);}
     static void preview(GuiGraphicsExtractor g){draw(g,true);}
     private static int left(int w){return (int)Math.clamp(settings.centered?(w-WIDTH*settings.scale)/2:settings.x*w,0,Math.max(0,w-WIDTH*settings.scale));}
     private static int top(int h){return (int)Math.clamp(settings.y*h,0,Math.max(0,h-HEIGHT*settings.scale));}

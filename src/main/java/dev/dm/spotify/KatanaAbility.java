@@ -50,8 +50,8 @@ public final class KatanaAbility {
         ClientLifecycleEvents.CLIENT_STARTED.register(mc->{if(settings.enabled)claim();});
         ClientTickEvents.END_CLIENT_TICK.register(mc->tick());
         UseItemCallback.EVENT.register((player,level,hand)->{
-            if(settings.enabled&&player==Minecraft.getInstance().player&&hand==InteractionHand.MAIN_HAND&&ionicOff()&&EmanSkip.ownedBossId()>=0&&katana(player.getMainHandItem())){
-                long now=System.nanoTime();cycle.attempt(EmanSkip.clock.at(now),now/1e9);
+            if(settings.enabled&&player==Minecraft.getInstance().player&&hand==InteractionHand.MAIN_HAND&&ionicOff()&&VoidgloomBoss.ownedBossId()>=0&&katana(player.getMainHandItem())){
+                long now=System.nanoTime();cycle.attempt(VoidgloomBoss.clock.at(now),now/1e9);
             }
             return InteractionResult.PASS;
         });
@@ -63,22 +63,22 @@ public final class KatanaAbility {
     private static boolean ready(){var mc=Minecraft.getInstance();return settings.enabled&&mc.level!=null&&mc.player!=null&&mc.player.isAlive()&&mc.gameMode!=null&&mc.getConnection()!=null&&mc.gui.screen()==null&&mc.isWindowActive()&&ionicOff()&&ownQuest();}
     private static boolean canUse(){var mc=Minecraft.getInstance();return !mc.player.isUsingItem()&&((FishingUseMixin)mc).dm$rightClickDelay()<=0&&!mc.player.getCooldowns().isOnCooldown(mc.player.getMainHandItem());}
     private static boolean use(){
-        var mc=Minecraft.getInstance();if(!ready()||EmanSkip.ownedBossId()<0||!katana(mc.player.getMainHandItem())||!canUse())return false;
+        var mc=Minecraft.getInstance();if(!ready()||VoidgloomBoss.ownedBossId()<0||!katana(mc.player.getMainHandItem())||!canUse())return false;
         ((FishingUseMixin)mc).dm$useItem();return true;
     }
     private static void tick(){
         var mc=Minecraft.getInstance();if(world!=mc.level){world=mc.level;cycle.reset();}
         if(!settings.enabled)return;
-        int own=EmanSkip.ownedBossId();double server=EmanSkip.clock.at(System.nanoTime()),wall=System.nanoTime()/1e9;
-        reason=!ionicOff()?"Paused: turn off Ionic Soulcry":!ownQuest()?"":own<0?"Waiting for your boss":EmanSkip.clock.stale(System.nanoTime())?"Waiting for server time":"";
+        int own=VoidgloomBoss.ownedBossId();double server=VoidgloomBoss.clock.at(System.nanoTime()),wall=System.nanoTime()/1e9;
+        reason=!ionicOff()?"Paused: turn off Ionic Soulcry":!ownQuest()?"":own<0?"Waiting for your boss":VoidgloomBoss.clock.stale(System.nanoTime())?"Waiting for server time":"";
         boolean active=ready()&&reason.isEmpty();
         String key=mc.player!=null&&katana(mc.player.getMainHandItem())?mc.player.getInventory().getSelectedSlot()+":"+FishingHelper.identity(mc.player.getMainHandItem()):null;
         cycle.step(own,key,active,active&&canUse(),settings.delay,server,wall,KatanaAbility::use);
     }
     static boolean confirms(String text,boolean overlay){String s=SlayerData.clean(text);return overlay?MANA.matcher(s).find():USED.matcher(s).matches();}
     public static void message(String text,boolean overlay){
-        var mc=Minecraft.getInstance();if(!settings.enabled||!mc.isSameThread()||mc.player==null||!ownQuest()||EmanSkip.ownedBossId()<0||!katana(mc.player.getMainHandItem()))return;
-        double wall=System.nanoTime()/1e9,server=EmanSkip.clock.at(System.nanoTime());String plain=SlayerData.clean(text);
+        var mc=Minecraft.getInstance();if(!settings.enabled||!mc.isSameThread()||mc.player==null||!ownQuest()||VoidgloomBoss.ownedBossId()<0||!katana(mc.player.getMainHandItem()))return;
+        double wall=System.nanoTime()/1e9,server=VoidgloomBoss.clock.at(System.nanoTime());String plain=SlayerData.clean(text);
         if(confirms(text,overlay)){cycle.confirm(server,wall);return;}
         if(!cycle.recent(wall))return;
         var m=COOLDOWN.matcher(plain);if(m.matches())try{cycle.reject(Double.parseDouble(m.group(1)),false,server,wall);}catch(NumberFormatException ignored){}
@@ -87,7 +87,7 @@ public final class KatanaAbility {
     private static String label(boolean sample){
         if(sample)return "Soulcry · Activated";
         if(!reason.isEmpty())return "Soulcry · "+reason;
-        double left=cycle.remaining(EmanSkip.clock.at(System.nanoTime()));
+        double left=cycle.remaining(VoidgloomBoss.clock.at(System.nanoTime()));
         String suffix=String.format(Locale.ROOT," %.1fs",left);
         return "Soulcry · "+switch(cycle.status){
             case DELAY->"Readying";case BUSY->"Waiting for item use";case REQUESTED->"Requested";

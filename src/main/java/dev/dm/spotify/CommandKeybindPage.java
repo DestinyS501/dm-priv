@@ -5,7 +5,7 @@ import java.util.function.BooleanSupplier;
 
 /** Athen-style editable binding list inside DM's existing studio shell. */
 final class CommandKeybindPage extends DmStudio {
-    CommandKeybindPage(){super("Command keybinds",DmHome.Category.TOOLS);}
+    CommandKeybindPage(){super("Command keybinds",DmHome.Category.GENERAL);}
     @Override String subtitle(){return "Keyboard + mouse · one command per press.";}
     @Override BooleanSupplier enabledState(){return CommandBindings::enabled;}
     @Override Runnable enabledToggle(){return CommandBindings::toggle;}

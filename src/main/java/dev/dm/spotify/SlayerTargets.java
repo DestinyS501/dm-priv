@@ -4,12 +4,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import java.lang.reflect.Method;
 import java.util.*;
+import java.util.regex.Pattern;
 
 final class SlayerTargets {
     enum Kind { BOSS, MINI, DEMON }
     record Target(Entity entity,Kind kind,boolean owned,String name,int phase,List<Component> lines) {}
-    private record Source(Object api,String base) {}
+    /** names/attachedNames are the API's EntityDuck companion and its getAttachedNames method, resolved once (null if absent). */
+    private record Source(Object api,Object names,Method attachedNames) {}
+    private static final Pattern TIMER=Pattern.compile(".*\\b\\d{1,2}:\\d{2}\\b.*");
+    static boolean timerLabel(String text){return TIMER.matcher(text).matches();}
     private List<Source> sources;
     private static Object cachedWorld;
     private static long cachedFrame=-1;
@@ -21,7 +26,14 @@ final class SlayerTargets {
         for(String mod:List.of("athen","ionic")){
             String base="foo.starred."+mod;
             Object api=SlayerReflect.singleton(mod,base+(mod.equals("athen")?".api.slayers.SlayerAPI":".api.slayer.SlayerAPI"));
-            if(api!=null)sources.add(new Source(api,base));
+            if(api==null)continue;
+            Object names=null;Method attached=null;
+            try{
+                var companion=Class.forName(base+".ducks.entity.generic.EntityDuck$Companion");
+                names=Class.forName(base+".ducks.entity.generic.EntityDuck").getField("Companion").get(null);
+                attached=companion.getMethod("getAttachedNames",Entity.class);
+            }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){names=null;attached=null;}
+            sources.add(new Source(api,names,attached));
         }
     }
     /** Only the APIs' explicitly owned target. No fallback scan or inference from proximity. */
@@ -55,10 +67,8 @@ final class SlayerTargets {
         if(name.equals("null"))name=entity.getName().getString();
         Object phase=SlayerReflect.get(info,"getPhase");
         var lines=new ArrayList<Component>();
-        try{
-            var companion=Class.forName(source.base+".ducks.entity.generic.EntityDuck$Companion");
-            Object instance=Class.forName(source.base+".ducks.entity.generic.EntityDuck").getField("Companion").get(null);
-            Object attached=companion.getMethod("getAttachedNames",Entity.class).invoke(instance,entity);
+        if(source.attachedNames!=null)try{
+            Object attached=source.attachedNames.invoke(source.names,entity);
             if(attached instanceof List<?> list)for(Object component:list)if(component instanceof Component c&&!SlayerData.clean(c.getString()).endsWith("'s SLAYER BOSS"))lines.add(c);
         }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){}
         if(lines.isEmpty())lines.addAll(nearbyLines(entity));
@@ -69,7 +79,7 @@ final class SlayerTargets {
         for(var label:entity.level().getEntities(entity,entity.getBoundingBox().inflate(0.6,3,0.6),e->e instanceof ArmorStand&&e.hasCustomName())){
             var c=label.getCustomName();String text=SlayerData.clean(c.getString());
             if(text.endsWith("'s SLAYER BOSS"))continue;
-            if(text.matches(".*\\b\\d{1,2}:\\d{2}\\b.*")||text.contains("❤")||text.contains("♥")||text.contains("Hits"))lines.add(c);
+            if(timerLabel(text)||text.contains("❤")||text.contains("♥")||text.contains("Hits"))lines.add(c);
         }
         return List.copyOf(lines);
     }

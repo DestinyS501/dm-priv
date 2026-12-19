@@ -97,7 +97,7 @@ final class DmUi {
     }
 
     /** Pill switch. Off = charcoal, On = violet with a white knob. */
-    static final class Toggle extends Control {
+    static class Toggle extends Control {
         private final BooleanSupplier state;private final Runnable flip;
         Toggle(int x,int y,BooleanSupplier state,Runnable flip,String label){super(x,y,28,14,Component.literal(label));this.state=state;this.flip=flip;}
         @Override void press(){flip.run();}
@@ -212,6 +212,15 @@ final class DmUi {
         var box=new EditBox(font(),x+4,y+4,w-8,10,Component.literal(narration));
         box.setBordered(false);box.setMaxLength(maxLength);box.setValue(value);box.setTextColor(TEXT);if(responder!=null)box.setResponder(responder);
         return box;
+    }
+    /** Translucent black over the game behind a DM window: one fill, no blur. */
+    static final int DIM=0x8C000000;
+    /** Dims the game around {@code r} and draws the window body, border and accent rule. */
+    static void window(GuiGraphicsExtractor g,int sw,int sh,DmLibraryLayout.Rect r){
+        int x=r.x(),y=r.y(),R=r.right();
+        g.fill(0,0,sw,sh,DIM);// whole screen, so the rounded corners are dimmed too; the body is opaque
+        round(g,x,y,r.w(),r.h(),BG);roundOutline(g,x,y,r.w(),r.h(),LINE);
+        g.fill(x+14,y,x+r.w()/2,y+1,ACCENT);g.fill(x+r.w()/2,y,R-14,y+1,CYAN);
     }
     static void fieldBackground(GuiGraphicsExtractor g,EditBox box,boolean valid){
         int x=box.getX()-4,y=box.getY()-4,w=box.getWidth()+8,h=18;

@@ -23,7 +23,7 @@ final class RngMilestoneAlerts {
     static final class Settings {
         boolean enabled=true,slayers=true,dungeons=true,image=true,sound=true,independent=true;
         double seconds=2.5,volume=.8;
-        void sanitize(){seconds=EmanSkipState.finite(seconds,2.5,.5,5);volume=EmanSkipState.finite(volume,.8,0,1);}
+        void sanitize(){seconds=Math.clamp(Double.isFinite(seconds)?seconds:2.5,.5,5);volume=Math.clamp(Double.isFinite(volume)?volume:.8,0,1);}
     }
     static Settings settings=new Settings();
     static RngMilestoneState book=new RngMilestoneState();
@@ -199,7 +199,7 @@ final class RngMilestoneAlerts {
     private static void write(Path path,String json){try{Files.createDirectories(path.getParent());Path tmp=path.resolveSibling(path.getFileName()+".tmp");Files.writeString(tmp,json);Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(Exception e){System.getLogger("DM RNG").log(System.Logger.Level.WARNING,"Could not save "+path.getFileName());}}
     private static void flush(){if(!dirty||disk.isShutdown())return;dirty=false;String json=JSON.toJson(book);disk.execute(()->write(DATA,json));}
     private static void saveSettings(){settings.sanitize();String json=JSON.toJson(settings);if(!disk.isShutdown())disk.execute(()->write(CONFIG,json));}
-    static void open(){FormPage.open("RNG 70% meme alert","Slayer and Catacombs selected-item milestones.",DmHome.Category.TOOLS,RngMilestoneAlerts::enabled,RngMilestoneAlerts::toggle,(p,w,i)->{
+    static void open(){FormPage.open("RNG 70% meme alert","Slayer and Catacombs selected-item milestones.",DmHome.Category.SLAYER,RngMilestoneAlerts::enabled,RngMilestoneAlerts::toggle,(p,w,i)->{
         w.header("Alert");
         w.toggle("Slayer meters",null,()->settings.slayers,()->{settings.slayers=!settings.slayers;clearAlert();saveSettings();});
         w.toggle("Dungeon meters",null,()->settings.dungeons,()->{settings.dungeons=!settings.dungeons;clearAlert();saveSettings();});

@@ -92,7 +92,7 @@ public final class BehaviorTest {
         assertions+=FishingChecks.run();
         assertions+=SvenChecks.run();
         assertions+=WispLanternChecks.run();
-        assertions+=EmanSkipChecks.run();
+        assertions+=LoadoutTitleChecks.run();
         assertions+=RareDropChecks.run();
         assertions+=LibraryChecks.run();
         assertions+=RngMilestoneChecks.run();
@@ -100,11 +100,14 @@ public final class BehaviorTest {
         assertions+=TitleFontChecks.run();
         assertions+=DarkEndChecks.run();
         assertions+=LaserTintChecks.run();
+        assertions+=HurtFlashChecks.run();
+        assertions+=VoidgloomLaserChecks.run();
         assertions+=HollowsChecks.run();
         assertions+=HollowsScanChecks.run();
         assertions+=SpawnCycleChecks.run();
         assertions+=MixinSelectorChecks.run();
         assertions+=MigrationChecks.run();
+        assertions+=ProfitChecks.run();
         check(!new InventoryHud.Settings().enabled && !new InventoryHud.Settings().imageEnabled);
         check(!new CorpseEsp.Settings().enabled && !new SlayerSpawnMarker.Settings().enabled);
         check(!new SlayerVisuals.Settings().enabled);
@@ -112,6 +115,8 @@ public final class BehaviorTest {
         check(!freshHollows.enabled && !freshHollows.blockScan && !freshHollows.throughWalls);
         for (var feature : ModulePreferences.Feature.values()) check(!ModulePreferences.enabled(feature));
         assertions+=SpotifyChecks.run();
+        assertions+=SpotifyLyricsChecks.run();
+        assertions+=KaraokeChecks.run();
         assertions+=ScaleMeChecks.run();
         assertions+=GifChecks.run();
         var emojiText = net.minecraft.network.chat.Component.literal("Hi :heart: :smile: :missing:")

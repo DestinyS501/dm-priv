@@ -1,0 +1,20 @@
+Pixel Twemoji 18x emoji artwork, obtained via NoPo Mod
+
+Graphics based on Twemoji Copyright (c) 2018 Twitter, Inc. and other contributors.
+Pixel art and resource pack adaptation Copyright (c) 2020 AmberW.
+Both are licensed under Creative Commons Attribution 4.0 International.
+
+Source: https://github.com/AmberWat/PixelTwemojiMC-18
+Compared source commit: 614aaa5f93617723e4c794f6602466be230f15a8
+License: https://creativecommons.org/licenses/by/4.0/
+Full text: Pixel-Twemoji-CC-BY-4.0.txt, supplied alongside this notice.
+
+DM contains 3,534 standard individual 18x18 sprites from NoPo. Their visible
+pixels match the Pixel Twemoji source sheets after normalizing transparent
+alpha 0/1. The format was split into individual PNGs upstream in NoPo; DM
+relocates them into its own resource namespace and uses a shortcode catalog.
+No endorsement is implied. Attribution to NoPo does not replace attribution to
+the original artwork authors.
+
+The 33 additional custom/meme sprites are outside this verified standard set;
+their original rights remain unresolved in META-INF/third-party-components.json.

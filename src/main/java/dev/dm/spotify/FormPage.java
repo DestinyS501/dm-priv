@@ -16,6 +16,8 @@ class FormPage extends DmStudio {
     FormPage(String title,String subtitle,DmHome.Category section,Builder builder){super(title,section);this.subtitle=subtitle;this.builder=builder;}
     static void open(String title,String subtitle,DmHome.Category section,Builder builder){show(()->new FormPage(title,subtitle,section,builder));}
     static void open(String title,String subtitle,DmHome.Category section,BooleanSupplier state,Runnable toggle,Builder builder){show(()->new FormPage(title,subtitle,section,builder).feature(state,toggle));}
+    /** A command-only menu: no library tabs, and Back/Escape close it instead of opening the library. */
+    FormPage standalone(){standalone=true;return this;}
     FormPage feature(BooleanSupplier state,Runnable toggle){this.state=state;this.toggle=toggle;return this;}
     FormPage painter(Painter painter){this.painter=painter;return this;}
     private java.util.function.Consumer<FormPage> ticker;private int ticks;

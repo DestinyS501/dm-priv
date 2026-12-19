@@ -52,7 +52,7 @@ final class InventoryHud {
         draw(g,empty?previewItems:null);
     }
     static void open(){DmStudio.show(InventoryHud::optionsPage);}
-    static void openEditor(){HudStudio.open(model(),DmHome.Category.TOOLS);}
+    static void openEditor(){HudStudio.open(model(),DmHome.Category.GENERAL);}
     static void openImage(){DmStudio.show(InventoryHud::imagePage);}
     static void imageFolder(){try{InventoryImageLayer.ensureFolder();org.lwjgl.sdl.SDLMisc.SDL_OpenURL(InventoryImageLayer.FOLDER.toUri().toString());}catch(Exception e){DmChat.send("Could not open the inventory image folder.");}}
     static void initialize(){
@@ -127,7 +127,7 @@ final class InventoryHud {
         };
     }
     private static FormPage optionsPage(){
-        return new FormPage("Inventory HUD","Live, read-only inventory grid; hidden while menus are open.",DmHome.Category.TOOLS,(p,w,i)->{
+        return new FormPage("Inventory HUD","Live, read-only inventory grid; hidden while menus are open.",DmHome.Category.GENERAL,(p,w,i)->{
             w.button("Move & resize",DmUi.Kind.PRIMARY,()->p.open(()->HudStudio.placement(model(),p.section)));
             w.header("Layout");
             w.choice("Orientation",java.util.List.of(false,true),()->settings.vertical,v->{settings.vertical=v;save();},v->v?"Vertical (3 columns)":"Horizontal (9 columns)");
@@ -141,7 +141,7 @@ final class InventoryHud {
         }).feature(()->settings.enabled,InventoryHud::toggle);
     }
     private static FormPage imagePage(){
-        return new FormPage("Image overlay","PNG / JPG / JPEG behind the items and grid lines.",DmHome.Category.TOOLS,(p,w,i)->{
+        return new FormPage("Image overlay","PNG / JPG / JPEG behind the items and grid lines.",DmHome.Category.GENERAL,(p,w,i)->{
             var files=InventoryImageLayer.files();
             w.button("Move & resize",DmUi.Kind.PRIMARY,()->p.open(()->HudStudio.placement(model(),p.section)));
             w.header("Image");

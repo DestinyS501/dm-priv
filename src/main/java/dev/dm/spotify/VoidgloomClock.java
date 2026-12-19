@@ -1,7 +1,7 @@
 package dev.dm.spotify;
 
-/** Server game-time clock with bounded interpolation. A stalled server cannot advance a whole sequence. */
-final class EmanSkipClock {
+/** Server game-time clock with bounded interpolation. A stalled server cannot advance katana cooldowns indefinitely. */
+final class VoidgloomClock {
     private long age=-1,sampleNs;
     private double ticks,shown,interval=20,nsPerTick=50_000_000;
     boolean sample(long tick,long now){
@@ -22,5 +22,6 @@ final class EmanSkipClock {
         return shown/20;
     }
     boolean stale(long now){return age<0||now-sampleNs>2_500_000_000L;}
+    boolean ready(){return age>=0;}
     void clear(){age=-1;sampleNs=0;ticks=shown=0;interval=20;nsPerTick=50_000_000;}
 }

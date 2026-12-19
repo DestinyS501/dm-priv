@@ -1,0 +1,185 @@
+{
+  "auditDate": "2026-12-19",
+  "status": "not-cleared-for-redistribution",
+  "note": "Packaging checks verify notice preservation, not legal clearance. See LICENSE-AUDIT.md.",
+  "confirmedOpenLicenseComponents": [
+    {
+      "id": "CaribouStonks",
+      "license": "LGPL-3.0-only",
+      "scope": "Sven adaptation",
+      "source": "https://github.com/Siroz555/CaribouStonks/tree/1bb30d19c096c302ec8bb5b83d599d497c78079c"
+    },
+    {
+      "id": "NoPo",
+      "license": "LGPL-2.1 license text supplied upstream",
+      "scope": "emoji catalog and NoPo adaptations",
+      "source": "https://github.com/NopoTheGamer/NopoMod"
+    },
+    {
+      "id": "PixelTwemoji",
+      "license": "CC-BY-4.0",
+      "scope": "3534 static emoji sprites, visible-pixel exact match",
+      "source": "https://github.com/AmberWat/PixelTwemojiMC-18/tree/614aaa5f93617723e4c794f6602466be230f15a8"
+    },
+    {
+      "id": "IQ-Addons",
+      "license": "Apache-2.0",
+      "scope": "Fire Veil reference",
+      "source": "https://github.com/iqaddons/IQ/tree/ver/26.2"
+    },
+    {
+      "id": "NotEnoughUpdates-REPO",
+      "license": "MIT",
+      "scope": "RNG-goal data",
+      "source": "https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO"
+    },
+    {
+      "id": "Parallax",
+      "license": "BSD-3-Clause",
+      "scope": "nested rendering library",
+      "source": "https://github.com/skies-starred/Parallax"
+    },
+    {
+      "id": "Athen",
+      "license": "BSD-3-Clause",
+      "scope": "reference implementations and optional API integration",
+      "source": "https://github.com/skies-starred/Athen"
+    },
+    {
+      "id": "Ionic",
+      "license": "BSD-3-Clause",
+      "scope": "fishing reference and optional API integration",
+      "source": "https://github.com/skies-starred/Ionic"
+    },
+    {
+      "id": "Nebulune",
+      "license": "BSD-3-Clause",
+      "scope": "Hollows signature reference data",
+      "source": "https://github.com/skies-starred/Nebulune"
+    },
+    {
+      "id": "Odin",
+      "license": "BSD-3-Clause",
+      "scope": "historical dungeon references",
+      "source": "https://github.com/odtheking/OdinFabric"
+    },
+    {
+      "id": "NoammAddons",
+      "license": "CC0-1.0",
+      "scope": "reference implementations and optional API integration",
+      "source": "https://github.com/Noamm9/NoammAddons"
+    },
+    {
+      "id": "Kotlin-and-Kotlinx",
+      "license": "Apache-2.0",
+      "scope": "portable nested runtimes",
+      "source": "https://github.com/JetBrains/kotlin"
+    },
+    {
+      "id": "Fabric-API-and-Fabric-Language-Kotlin",
+      "license": "Apache-2.0",
+      "scope": "portable nested libraries",
+      "source": "https://github.com/FabricMC"
+    },
+    {
+      "id": "SnakeYAML-Engine",
+      "license": "Apache-2.0",
+      "scope": "nested lyrics parser",
+      "source": "https://bitbucket.org/snakeyaml/snakeyaml-engine"
+    },
+    {
+      "id": "SkyHanni-REPO",
+      "license": "MIT",
+      "scope": "Runtime-loaded Slayer/Fishing profit item tables, not the separate SkyHanni mod implementation",
+      "source": "https://github.com/SkyHanniStudios/SkyHanni-REPO",
+      "licenseBlob": "c5df1a27959a78397beca43b93f4e5c8147d65df"
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "DM-original-code",
+      "issue": "No project-wide license/relink permission has been selected by the copyright holder."
+    },
+    {
+      "id": "Apple-Chancery",
+      "paths": [
+        "assets/spotify_dm/font/apple_chancery.ttf"
+      ],
+      "issue": "Apple copyright present; no grant verified for redistribution of the font file in a mod."
+    },
+    {
+      "id": "surprised-cat-photo",
+      "paths": [
+        "assets/spotify_dm/textures/gui/rng70_cat.png"
+      ],
+      "issue": "Attribution URL exists; no redistribution license verified."
+    },
+    {
+      "id": "custom-emoji-artwork",
+      "paths": [
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/true.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/skyblock_player.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/tf.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/ermm.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/cat_bleh.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/bob.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/explode.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/waga.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/kirby.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/guh.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/slay.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/exploding_boar.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/alpha.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/rainbow_flag.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/oat.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/catfrickyou.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/iq.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/trollformation.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/cat_drool.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/moyai_spin.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/aga.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/glubglub.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/nod.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/chad.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/chatting.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/false.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/yippie.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/holy_moly.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/aware.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/clueless.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/slam_dunk.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/drake.png",
+        "assets/spotify_dm/textures/gui/sprites/chat_emoji/terto.png"
+      ],
+      "issue": "33 custom/meme sprites not present in the licensed standard sprite sheets; original rights not verified."
+    }
+  ],
+  "noticeFiles": [
+    "META-INF/licenses/Athen-BSD-3-Clause.txt",
+    "META-INF/licenses/Atomicfu-Apache-NOTICE.txt",
+    "META-INF/licenses/CaribouStonks-GPL-3.0.txt",
+    "META-INF/licenses/CaribouStonks-LGPL-3.0.txt",
+    "META-INF/licenses/CaribouStonks.txt",
+    "META-INF/licenses/DM-Lantern-Sound.txt",
+    "META-INF/licenses/IQ-Addons-Apache-2.0.txt",
+    "META-INF/licenses/IQ-Addons-NOTICE.txt",
+    "META-INF/licenses/Ionic-BSD-3-Clause.txt",
+    "META-INF/licenses/Kotlin-Apache-2.0.txt",
+    "META-INF/licenses/Kotlin-NOTICE.txt",
+    "META-INF/licenses/Kotlinx-Coroutines-Apache-2.0.txt",
+    "META-INF/licenses/Kotlinx-Datetime-Apache-2.0.txt",
+    "META-INF/licenses/Kotlinx-IO-Apache-2.0.txt",
+    "META-INF/licenses/Kotlinx-Serialization-Apache-2.0.txt",
+    "META-INF/licenses/Nebulune-BSD-3-Clause.txt",
+    "META-INF/licenses/NoPo-LGPL.txt",
+    "META-INF/licenses/NoPo-emoji-NOTICE.txt",
+    "META-INF/licenses/NoammAddons-CC0-1.0.txt",
+    "META-INF/licenses/NotEnoughUpdates-REPO-MIT.txt",
+    "META-INF/licenses/Odin-BSD-3-Clause.txt",
+    "META-INF/licenses/Parallax.txt",
+    "META-INF/licenses/Pixel-Twemoji-CC-BY-4.0.txt",
+    "META-INF/licenses/Pixel-Twemoji-NOTICE.txt",
+    "META-INF/licenses/SkyHanni-REPO-MIT.txt",
+    "META-INF/licenses/SnakeYAML-Engine-Apache-2.0.txt"
+  ]
+}

@@ -101,7 +101,11 @@ final class ChatLogic {
             }
             long duration=item.has("duration_ms")&&!item.get("duration_ms").isJsonNull()?Math.max(0,item.get("duration_ms").getAsLong()):0;
             long progress=data.has("progress_ms")&&!data.get("progress_ms").isJsonNull()?Math.max(0,data.get("progress_ms").getAsLong()):0;
-            return new SpotifyService.Track(title,artist,art,progress,duration,true,now,now+lifetime);
+            String id=item.has("id")&&!item.get("id").isJsonNull()?clean(item.get("id").getAsString()):"";
+            String album=item.has("album")&&item.get("album").isJsonObject()&&item.getAsJsonObject("album").has("name")&&!item.getAsJsonObject("album").get("name").isJsonNull()?clean(item.getAsJsonObject("album").get("name").getAsString()):"";
+            String primary=artist;
+            if(item.has("artists")&&item.get("artists").isJsonArray()&&!item.getAsJsonArray("artists").isEmpty()){var first=item.getAsJsonArray("artists").get(0);if(first.isJsonObject()&&first.getAsJsonObject().has("name")&&!first.getAsJsonObject().get("name").isJsonNull())primary=clean(first.getAsJsonObject().get("name").getAsString());}
+            return new SpotifyService.Track(title,artist,art,progress,duration,true,now,now+lifetime,id,album,primary);
         }catch(RuntimeException e){
             return new SpotifyService.Track(title,"","",0,0,true,now,now+lifetime);
         }

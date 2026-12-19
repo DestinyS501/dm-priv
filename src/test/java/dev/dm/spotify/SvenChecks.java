@@ -18,6 +18,10 @@ final class SvenChecks {
         check(!SvenRules.quest(SlayerQuestInfo.read(true,List.of("Slayer Quest","Sven Packmaster IV","Slay the boss!"))),"T4 excluded");
         check(!SvenRules.quest(SlayerQuestInfo.read(false,List.of("Slayer Quest","Sven Packmaster V"))),"non SkyBlock excluded");
         check(SlayerTargets.minibossName("Primal Soul 10M❤"),"new upstream miniboss covered");
+        check(SlayerTargets.timerLabel("Revenant Horror 04:59"),"boss timer label kept");
+        check(SlayerTargets.timerLabel("1:05 left"),"single-digit minute timer kept");
+        check(!SlayerTargets.timerLabel("Revenant Horror 459"),"plain number is not a timer");
+        check(!SlayerTargets.timerLabel("ratio 123:45"),"three-digit minutes rejected like before");
         var a=sample(1,0,false);var b=sample(2,8,false);var list=List.of(a,b);var s=new SvenEvidence();
         s.tick(true,list,0,0);check(s.target()==null,"one proximity cue is insufficient");
         s.tick(true,list,0,0);check(s.target()==null,"two proximity cues below strict threshold after decay");

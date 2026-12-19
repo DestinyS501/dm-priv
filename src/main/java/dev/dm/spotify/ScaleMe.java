@@ -75,7 +75,7 @@ public final class ScaleMe {
         if(state.nameTagAttachment!=null)state.nameTagAttachment=state.nameTagAttachment.scale(factor);
     }
     static void open(){
-        FormPage.open("Scale Me","Your model and name height · visible only to you.",DmHome.Category.TOOLS,
+        FormPage.open("Scale Me","Your model and name height · visible only to you.",DmHome.Category.GENERAL,
             ScaleMe::enabled,ScaleMe::toggle,(page,work,info)->{
                 work.header("Your size");
                 work.slider("Model size",.25,3,.01,ScaleMe::scale,ScaleMe::scale,

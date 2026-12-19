@@ -14,7 +14,7 @@ final class RngMilestoneSound {
     private static final AtomicLong revision=new AtomicLong();
     private static Clip clip;
     private static SimpleSoundInstance game;
-    static double volume(double value){return EmanSkipState.finite(value,.7,0,1);}
+    static double volume(double value){return Math.clamp(Double.isFinite(value)?value:.7,0,1);}
     static void play(double value,boolean independent){
         double gain=volume(value);if(gain<=0||worker.isShutdown())return;
         long ticket=revision.incrementAndGet();

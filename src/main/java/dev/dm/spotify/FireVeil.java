@@ -103,7 +103,7 @@ public final class FireVeil {
             var font=Minecraft.getInstance().font;g.text(font,"Fire Veil:",0,2,0xFF69DCEC,true);g.text(font,timeText,font.width("Fire Veil: "),2,color,true);
         }finally{pose.popMatrix();}
     }
-    static void openEditor(){HudStudio.open(model(),DmHome.Category.TOOLS);}
+    static void openEditor(){HudStudio.open(model(),DmHome.Category.COMBAT);}
     static HudStudio.Model model(){return new HudStudio.Model(){
         public String title(){return "Fire Veil timer";}
         public String subtitle(){return "Plain text · drag to move · scroll to resize";}
@@ -122,8 +122,8 @@ public final class FireVeil {
         public String note(){return "Five-second active-duration estimate. No panel or background; hides when the veil expires.";}
     };}
     static void open(){DmStudio.show(FireVeil::options);}
-    private static FormPage options(){return new FormPage("Fire Veil display","IQ-style 3.5-block circle or one-block-high wall.",DmHome.Category.TOOLS,(p,w,i)->{
-        w.button("Move & resize timer",DmUi.Kind.PRIMARY,()->p.open(()->HudStudio.placement(model(),DmHome.Category.TOOLS)));
+    private static FormPage options(){return new FormPage("Fire Veil display","IQ-style 3.5-block circle or one-block-high wall.",DmHome.Category.COMBAT,(p,w,i)->{
+        w.button("Move & resize timer",DmUi.Kind.PRIMARY,()->p.open(()->HudStudio.placement(model(),DmHome.Category.COMBAT)));
         w.choice("Display",java.util.List.of(Shape.values()),()->settings.shape,v->{settings.shape=v;save();},v->v.title);
         w.toggle("Timer HUD","Small plain-text remaining duration.",()->settings.timer,()->{settings.timer=!settings.timer;save();});
         w.link("Display colour",null,()->DmUi.hex(settings.color),()->ColorPage.open(p,"Fire Veil colour",settings.color,"Fire Veil",rgb->{settings.color=rgb;save();}));

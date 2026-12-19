@@ -46,12 +46,13 @@ final class SpotifyChecks {
         check(look.scale(9).scale()==3&&look.opacity(-1).opacity()==0,"clamping");
 
         // Track metadata from a currently-playing response.
-        String body="{\"is_playing\":true,\"progress_ms\":61000,\"currently_playing_type\":\"track\",\"item\":{\"name\":\"Blinding Lights\",\"duration_ms\":200040,"
-            +"\"artists\":[{\"name\":\"The Weeknd\"},{\"name\":\"Guest\"}],\"album\":{\"images\":["
+        String body="{\"is_playing\":true,\"progress_ms\":61000,\"currently_playing_type\":\"track\",\"item\":{\"id\":\"test-track\",\"name\":\"Blinding Lights\",\"duration_ms\":200040,"
+            +"\"artists\":[{\"name\":\"The Weeknd\"},{\"name\":\"Guest\"}],\"album\":{\"name\":\"Test album\",\"images\":["
             +"{\"url\":\"https://i.scdn.co/image/ab67616d0000b273aaaa\",\"width\":640},{\"url\":\"https://i.scdn.co/image/ab67616d00001e02bbbb\",\"width\":300},{\"url\":\"https://i.scdn.co/image/ab67616d00004851cccc\",\"width\":64}]}}}";
         long now=1_000_000_000_000L;
         var t=ChatLogic.track(JsonParser.parseString(body).getAsJsonObject(),now,20_000_000_000L);
         check(t.title().equals("Blinding Lights")&&t.artist().equals("The Weeknd, Guest"),"song and artist lines");
+        check(t.id().equals("test-track")&&t.album().equals("Test album")&&t.lyricArtist().equals("The Weeknd"),"lyric metadata preserves primary artist separately");
         check(t.artUrl().equals("https://i.scdn.co/image/ab67616d00004851cccc"),"smallest usable artwork (64 px)");
         check(t.durationMs()==200040&&t.progressMs()==61000&&t.playing(),"progress and length");
         check(t.positionMs(now)==61000&&t.positionMs(now+2_500_000_000L)==63500,"progress advances while playing");
