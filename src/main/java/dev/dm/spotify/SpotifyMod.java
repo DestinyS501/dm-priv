@@ -48,6 +48,7 @@ public final class SpotifyMod implements ClientModInitializer {
         EmanLasers.initialize();
         HurtFlash.initialize();
         CursorKeep.initialize();
+        TooltipScroll.initialize();
         VoidgloomLaserTimer.initialize();
         KatanaAbility.initialize();
         SlayerSpawnMarker.initialize();

@@ -340,23 +340,28 @@ final class ProfitChecks {
         check(bookStrip.contains("§7buy §6200k")&&bookStrip.contains("§7sell §6150k")&&bookStrip.contains("spread §c-25%"),"book shows bazaar buy/sell "+bookStrip);
 
         // ---- tooltip scrolling ----
-        TooltipScroll.test=true;TooltipScroll.reset();
-        check(TooltipScroll.offset(100,100,300,50)==0&&!TooltipScroll.scroll(1,System.nanoTime()),"short tooltips keep the wheel");
-        TooltipScroll.reset();
-        int y=300-500-3;
-        check(TooltipScroll.offset(100,500,300,y)==0,"tall tooltip starts where vanilla puts it");
-        check(TooltipScroll.scroll(1,System.nanoTime())&&TooltipScroll.offset(100,500,300,y)==12,"wheel up reveals the top");
-        for(int i=0;i<100;i++)TooltipScroll.scroll(1,System.nanoTime());
-        check(TooltipScroll.offset(100,500,300,y)==4-y,"stops with the top edge on screen");
-        for(int i=0;i<100;i++)TooltipScroll.scroll(-1,System.nanoTime());
-        check(TooltipScroll.offset(100,500,300,y)==300-4-500-y,"stops with the bottom edge on screen");
-        check(!TooltipScroll.scroll(-1,System.nanoTime()),"wheel passes through at the bottom end");
-        check(TooltipScroll.scroll(1,System.nanoTime()),"wheel still scrolls back up");
-        TooltipScroll.test=false;var tsOn=ProfitTrackers.settings().tooltipScroll;ProfitTrackers.settings().tooltipScroll=false;
-        check(TooltipScroll.offset(100,500,300,y)==0&&!TooltipScroll.scroll(1,System.nanoTime()),"switching tooltip scroll off frees the wheel");
-        ProfitTrackers.settings().tooltipScroll=tsOn;TooltipScroll.test=true;
-        check(TooltipScroll.offset(120,500,300,y)==0,"a different tooltip starts fresh");
-        TooltipScroll.reset();
+        TooltipScroll.test=true;TooltipScroll.reset();TooltipScroll.settingsForTests(100,3,3);
+        check(!TooltipScroll.wheel(0,1,false,false,System.nanoTime()),"no tooltip on screen keeps the wheel");
+        TooltipScroll.positioned(100,80,400,300,50,40);
+        check(TooltipScroll.wheel(0,1,false,false,System.nanoTime())&&TooltipScroll.dy()==12,"wheel moves the tooltip down");
+        check(TooltipScroll.wheel(0,-1,true,false,System.nanoTime())&&TooltipScroll.dx()==-12,"shift + wheel moves it sideways");
+        check(TooltipScroll.wheel(-1,0,false,false,System.nanoTime())&&TooltipScroll.dx()==-24,"mac horizontal wheel moves it sideways");
+        check(TooltipScroll.wheel(0,1,false,true,System.nanoTime())&&Math.abs(TooltipScroll.scale()-1.15f)<1e-4,"ctrl + wheel zooms");
+        check(TooltipScroll.fitWidth(100)==115&&TooltipScroll.fitHeight(80)==92,"positioner fits the zoomed size");
+        for(int i=0;i<200;i++)TooltipScroll.wheel(0,-1,false,false,System.nanoTime());
+        TooltipScroll.positioned(100,80,400,300,50,40);
+        check(TooltipScroll.dy()==16-40-92,"cannot scroll it fully off screen");
+        TooltipScroll.positioned(120,80,400,300,50,40);
+        check(TooltipScroll.dx()==0&&TooltipScroll.dy()==0&&TooltipScroll.scale()==1f,"a different tooltip starts fresh");
+        TooltipScroll.settingsForTests(150,3,3);
+        check(TooltipScroll.scale()==1.5f,"base tooltip scale");
+        for(int i=0;i<100;i++)TooltipScroll.wheel(0,1,false,true,System.nanoTime());
+        check(TooltipScroll.scale()==TooltipScroll.MAX_SCALE,"zoom is capped");
+        TooltipScroll.settingsForTests(100,3,3);TooltipScroll.reset();
+        String noamm="{\"version\":1,\"config\":[{\"name\":\"Other\",\"enabled\":true},{\"name\":\"Item Tooltip\",\"enabled\":%s,\"configSettings\":{\"Scrollable Tooltips\":%s,\"Tooltip Scale\":100}}]}";
+        check(TooltipScroll.noammFlag(noamm.formatted("true","true")),"noamm scrolling detected");
+        check(!TooltipScroll.noammFlag(noamm.formatted("false","true"))&&!TooltipScroll.noammFlag(noamm.formatted("true","false")),"noamm feature or setting off");
+        check(!TooltipScroll.noammFlag("not json")&&!TooltipScroll.noammFlag("{}"),"unreadable noamm config");
 
         // ---- wiki drop odds and luck ----
         String wiki="""

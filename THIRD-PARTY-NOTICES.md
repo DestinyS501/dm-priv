@@ -150,7 +150,7 @@ is copied or bundled, or that every similar feature is a derivative work.
 | Ionic by Starred | Fishing behavior reference and optional installed-feature/Slayer APIs | BSD-3-Clause; `Ionic-BSD-3-Clause.txt`; <https://github.com/skies-starred/Ionic> |
 | Nebulune by Starred | Hollows block signatures and offsets; DM's queue/matcher is independently implemented | BSD-3-Clause; `Nebulune-BSD-3-Clause.txt`; <https://github.com/skies-starred/Nebulune> |
 | Odin by odtheking | Historical dungeon timing/priority references; idea for No cursor reset (independently implemented) | BSD-3-Clause; `Odin-BSD-3-Clause.txt`; <https://github.com/odtheking/OdinFabric> |
-| NoammAddons by Noamm | Dungeon/particle/visual references and optional phase/font integration | CC0-1.0; `NoammAddons-CC0-1.0.txt`; <https://github.com/Noamm9/NoammAddons> |
+| NoammAddons by Noamm | Dungeon/particle/visual references, optional phase/font integration, and the idea for Scrollable tooltips (DM's own implementation) | CC0-1.0; `NoammAddons-CC0-1.0.txt`; <https://github.com/Noamm9/NoammAddons> |
 
 SkyHanni (LGPL-2.1), RFU (GPL-3.0-or-later) and NoFrills (GPL-3.0) were reviewed
 for behavior or optional interoperability. The inspected DM source uses local

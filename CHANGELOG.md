@@ -3,7 +3,7 @@
 ## 0.37.2+26.3 — Slayer tracker areas
 
 - Fixed: the Revenant, Tarantula, Sven, Inferno and Riftstalker profit trackers now show (and count drops) anywhere on their slayer's island: the Hub (Graveyard still follows its setting), Spider's Den plus the Burning Desert, the Park plus the Hub Ruins, Crimson Isle, and the Rift. The old area lists used names that aren't on the scoreboard. When the island isn't known, the scoreboard area is used as a fallback. Voidgloom is unchanged.
-- Fixed: tooltip scrolling no longer swallows the mouse wheel once a long tooltip is at its top or bottom, so menus and other mods get the wheel again. New toggle in Item value → "Scroll long tooltips" to turn it off entirely (for example if another mod already scrolls tooltips). DM's tooltip scrolling now switches itself off while SkyHanni is installed, so SkyHanni's Scrollable Tooltips gets the wheel.
+- New General → **Scrollable tooltips** module (`/dm scrolltooltips gui`), replacing the old "Scroll long tooltips" option: wheel moves any tooltip up and down, Shift + wheel sideways, Ctrl/⌘ + wheel zooms; Tooltip scale, Scroll speed and Scale speed settings; resets on a new tooltip. Idea from NoammAddons (CC0), own implementation. Pauses itself while NoammAddons' own Scrollable Tooltips is on, so the two never fight over the wheel. Settings in `config/dm-tooltip-scroll.json`.
 
 ## 0.37.1 — No cursor reset (26.3)
 

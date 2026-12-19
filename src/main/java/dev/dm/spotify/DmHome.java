@@ -52,7 +52,7 @@ public final class DmHome extends Screen {
         Map.entry("fishing-helper","fishinghelper"),Map.entry("fishing-profit","fishingtracker"),Map.entry("rare-pulse","seapulse"),Map.entry("spotify-hud","songdisplay"),
         Map.entry("party-sharing","partysharing"),Map.entry("spotify-account","spotify"),Map.entry("chat-gifs","gifs"),Map.entry("item-value","itemvalue"),
         Map.entry("hud-editor","huds"),Map.entry("hurt-flash","damageflash"),Map.entry("inventory","inventoryhud"),Map.entry("player-scale","scaleme"),
-        Map.entry("coordinates","coords"),Map.entry("cursor","nocursorreset"),Map.entry("m7-arrows","m7arrows"));
+        Map.entry("coordinates","coords"),Map.entry("cursor","nocursorreset"),Map.entry("tooltip-scroll","scrolltooltips"),Map.entry("m7-arrows","m7arrows"));
     /** Small single-purpose features reached only by command. */
     static final Set<String> COMMAND_ONLY=Set.of("trevor","coordinates","reminders","hud-editor");
     /** Where parts live when it differs from the category they were written under. */
@@ -86,7 +86,7 @@ public final class DmHome extends Screen {
             new Group(H,"gifs-emoji","gifsemoji","GIFs and emoji","Saved GIFs with previews, and the emoji browser.",DmIcons.GRID,List.of("chat-gifs","emoji")),
             single("spotify-hud"),
             new Group(P,"spotify-group","spotifyaccount","Spotify account","Connection, playback status and party song sharing.",DmIcons.LINK,List.of("spotify-account","party-sharing")),
-            single("inventory"),single("loadout-title"),single("title-font"),single("player-scale"),single("keybinds"),single("cursor"));
+            single("inventory"),single("loadout-title"),single("title-font"),single("player-scale"),single("keybinds"),single("cursor"),single("tooltip-scroll"));
     }
     private static Group single(String id){var p=part(id);return new Group(p.category(),p.id(),p.cmd(),p.title(),p.description(),p.icon(),List.of(id));}
     static Part part(String id){for(var p:parts())if(p.id().equals(id))return p;throw new IllegalArgumentException(id);}
@@ -172,6 +172,7 @@ public final class DmHome extends Screen {
         f.add(feature(t,"fire-veil","Fire Veil display","Circle or wall effect, plus a plain-text timer.",DmIcons.SPARK,FireVeil::enabled,FireVeil::toggle,FireVeil::open));
         f.add(feature(t,"player-scale","Scale Me","Your own model size and matching name height.",DmIcons.CUBE,ScaleMe::enabled,ScaleMe::toggle,ScaleMe::open));
         f.add(feature(t,"cursor","No cursor reset","Keeps your cursor where it was when SkyBlock swaps one menu for another.",DmIcons.TARGET,CursorKeep::enabled,CursorKeep::toggle,CursorKeep::open));
+        f.add(feature(t,"tooltip-scroll","Scrollable tooltips","Wheel moves any tooltip, Shift + wheel sideways, Ctrl + wheel zooms.",DmIcons.EYE,TooltipScroll::enabled,TooltipScroll::toggle,TooltipScroll::open));
         f.add(feature(t,"keybinds","Command keybinds","Keyboard and mouse shortcuts scoped by island.",DmIcons.TOOLS,CommandBindings::enabled,CommandBindings::toggle,CommandBindings::open));
         f.add(page(t,"reminders","Personal reminders","Real-time reminders, up to six at once.",DmIcons.CLOCK,GeneralTools::open));
         f.add(page(t,"coordinates","Copy coordinates","Copy your current block coordinates locally.",DmIcons.COMPASS,DmFeatureMenus::coordinates));

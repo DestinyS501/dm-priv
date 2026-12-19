@@ -21,7 +21,7 @@ final class ProfitTrackers {
         double alertThreshold=5_000_000;
         boolean voidgloomInNest=false,voidgloomInNoArea=true,revenantInGraveyard=true;
         boolean corpseOnlyInMineshaft=true;
-        boolean valueTooltip=true,valuePanel=true,tooltipScroll=true;
+        boolean valueTooltip=true,valuePanel=true;
         /** Beside the inventory unless moved; position as screen fractions. */
         boolean panelAuto=true;double panelX=0.02,panelY=0.12,panelScale=1;
         /** Storage value beside chests, backpacks, ender chest and vault. */
@@ -58,7 +58,6 @@ final class ProfitTrackers {
         load();
         SkyData.start();
         ItemValueTooltip.initialize();
-        TooltipScroll.initialize();
         ProfitScreens.initialize();
         FEED.listen(g->{lastActive=System.currentTimeMillis();for(var t:ALL)if(t instanceof GainListener l)l.gain(g);});
         ClientTickEvents.END_CLIENT_TICK.register(ProfitTrackers::tick);
