@@ -30,17 +30,21 @@ final class SlayerProfit extends ProfitTracker implements ProfitTrackers.ChatLis
         if(d.counter("spawnCost")>0)out.add("§7Spawn costs: §c-"+SkyText.coins(d.counter("spawnCost")));
     }
 
-    /** Areas where this slayer's drops count, mirroring SkyHanni's options. */
+    /** Where this slayer's drops count: by island when known, otherwise by scoreboard area. */
     static boolean correctArea(SlayerData.Kind kind,String island,String area,ProfitTrackers.Settings s){
         if(kind==null)return false;
         return switch(kind){
-            case ZOMBIE->Set.of("Revenant Cave","Crypts").contains(area)||s.revenantInGraveyard&&island.equals("hub")&&area.equals("Graveyard");
-            case SPIDER->Set.of("Spider Mound","Arachne's Burrow","Arachne's Sanctuary","Burning Desert").contains(area);
-            case WOLF->Set.of("Ruins","Howling Cave","Soul Cave","Spirit Cave","Restless Cave").contains(area);
+            case ZOMBIE->island.equals("hub")?s.revenantInGraveyard||!area.equals("Graveyard")
+                :island.isEmpty()&&(s.revenantInGraveyard&&area.equals("Graveyard")||area.equals("Coal Mine"));
+            case SPIDER->island.equals("combat_1")||area.equals("Burning Desert")
+                ||island.isEmpty()&&Set.of("Spider's Den","Spider Mound","Arachne's Burrow","Arachne's Sanctuary","Grandma's House","Gravel Mines","Archaeologist's Site").contains(area);
+            case WOLF->island.equals("foraging_1")||area.equals("Ruins")&&(island.isEmpty()||island.equals("hub"))
+                ||island.isEmpty()&&Set.of("Howling Cave","Birch Park","Spruce Woods","Dark Thicket","Savanna Woodland","Jungle Island").contains(area);
             case ENDERMAN->Set.of("Void Sepulture","Zealot Bruiser Hideout").contains(area)||s.voidgloomInNest&&area.equals("Dragon's Nest")
                 ||s.voidgloomInNoArea&&island.equals("combat_3")&&(area.isEmpty()||area.equals("The End")||area.equals("None"));
-            case BLAZE->Set.of("Stronghold","The Wasteland","Smoldering Tomb").contains(area);
-            case VAMPIRE->Set.of("Stillgore Château","Stillgore Chateau","Oubliette").contains(area);
+            case BLAZE->island.equals("crimson_isle")
+                ||island.isEmpty()&&Set.of("Stronghold","The Wasteland","Smoldering Tomb","Burning Desert","Crimson Isle","Scarlet Fields","Dragontail","Scarleton","Blazing Volcano").contains(area);
+            case VAMPIRE->island.equals("rift")||island.isEmpty()&&Set.of("Stillgore Château","Stillgore Chateau","Oubliette").contains(area);
         };
     }
 

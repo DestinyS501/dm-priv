@@ -20,6 +20,7 @@ public final class TooltipScroll {
     private static int min,max;
     /** Vertical shift for a tooltip of this size drawn at y; called while the tooltip is positioned. */
     public static int offset(int width,int height,int screenHeight,int y){
+        if(!enabled()){min=max=offset=0;return 0;}
         long now=System.nanoTime();
         if(width!=lastW||height!=lastH||screenHeight!=lastScreenH||now-lastDrawn>FRESH)offset=0;
         lastW=width;lastH=height;lastScreenH=screenHeight;lastDrawn=now;
@@ -30,10 +31,14 @@ public final class TooltipScroll {
     }
     /** Consumes the wheel when the tooltip on screen is taller than the screen. Wheel up reveals the top. */
     static boolean scroll(double amount,long now){
-        if(now-lastDrawn>FRESH||min==max||amount==0)return false;
-        offset=Math.max(min,Math.min(max,offset+(int)Math.round(Math.signum(amount)*Math.max(1,Math.abs(amount))*12)));
-        return true;
+        if(!enabled()||now-lastDrawn>FRESH||min==max||amount==0)return false;
+        int next=Math.max(min,Math.min(max,offset+(int)Math.round(Math.signum(amount)*Math.max(1,Math.abs(amount))*12)));
+        // Already at that end: let the wheel reach the menu and other mods.
+        if(next==offset)return false;
+        offset=next;return true;
     }
+    static boolean test=false;
+    private static boolean enabled(){return test||ProfitTrackers.settings().tooltipScroll;}
     /** For tests. */
     static void reset(){offset=0;lastW=lastH=lastScreenH=0;lastDrawn=0;min=max=0;}
 }

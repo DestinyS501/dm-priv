@@ -21,7 +21,7 @@ final class ProfitTrackers {
         double alertThreshold=5_000_000;
         boolean voidgloomInNest=false,voidgloomInNoArea=true,revenantInGraveyard=true;
         boolean corpseOnlyInMineshaft=true;
-        boolean valueTooltip=true,valuePanel=true;
+        boolean valueTooltip=true,valuePanel=true,tooltipScroll=true;
         /** Beside the inventory unless moved; position as screen fractions. */
         boolean panelAuto=true;double panelX=0.02,panelY=0.12,panelScale=1;
         /** Storage value beside chests, backpacks, ender chest and vault. */

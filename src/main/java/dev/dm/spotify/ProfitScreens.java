@@ -170,6 +170,7 @@ final class ProfitScreens {
                 f.slider("Top items listed",0,15,1,()->s.chestTop,v->{s.chestTop=(int)Math.round(v);ProfitTrackers.save();},v->String.valueOf(Math.round(v)));
                 f.header("Tooltip");
                 f.toggle("Estimated Value on tooltips","The ◆ DM line; hold Shift for the tree.",()->s.valueTooltip,()->{s.valueTooltip=!s.valueTooltip;ProfitTrackers.save();});
+                f.toggle("Scroll long tooltips","Mouse wheel moves tooltips taller than the screen. Turn off if another mod scrolls tooltips.",()->s.tooltipScroll,()->{s.tooltipScroll=!s.tooltipScroll;ProfitTrackers.save();});
                 f.choice("Value prices",List.of(SkyData.Source.values()),()->s.valueSource,v->{s.valueSource=v;ProfitTrackers.save();},v->v==SkyData.Source.INSTANT_BUY?"Bazaar instant buy":"Bazaar instant sell");
                 f.slider("Enchantments listed",0,20,1,()->s.enchantCap,v->{s.enchantCap=(int)Math.round(v);ProfitTrackers.save();},v->String.valueOf(Math.round(v)));
                 f.slider("Star materials listed",0,10,1,()->s.starCap,v->{s.starCap=(int)Math.round(v);ProfitTrackers.save();},v->String.valueOf(Math.round(v)));

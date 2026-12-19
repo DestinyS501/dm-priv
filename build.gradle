@@ -1,5 +1,5 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.17.20' }
-version = '0.37.1+26.3'
+version = '0.37.2+26.3'
 group = 'dev.dm'
 base { archivesName = 'dm' }
 repositories { mavenCentral() }

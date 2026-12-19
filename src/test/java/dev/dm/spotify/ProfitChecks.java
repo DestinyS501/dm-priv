@@ -144,7 +144,11 @@ final class ProfitChecks {
         check(SlayerProfit.correctArea(SlayerData.Kind.ENDERMAN,"combat_3","",s),"voidgloom no-area option");
         check(!SlayerProfit.correctArea(SlayerData.Kind.ENDERMAN,"combat_3","Dragon's Nest",s),"nest off by default");
         check(SlayerProfit.correctArea(SlayerData.Kind.ZOMBIE,"hub","Graveyard",s)&&!SlayerProfit.correctArea(SlayerData.Kind.ZOMBIE,"dynamic","Graveyard",s),"graveyard only on hub");
-        check(!SlayerProfit.correctArea(SlayerData.Kind.BLAZE,"crimson_isle","Scarlet Fields",s),"inferno areas");
+        check(SlayerProfit.correctArea(SlayerData.Kind.BLAZE,"crimson_isle","Scarlet Fields",s)&&!SlayerProfit.correctArea(SlayerData.Kind.BLAZE,"hub","Village",s),"inferno anywhere on Crimson Isle");
+        check(SlayerProfit.correctArea(SlayerData.Kind.ZOMBIE,"hub","Coal Mine",s)&&SlayerProfit.correctArea(SlayerData.Kind.ZOMBIE,"","Graveyard",s),"revenant hub areas and fallback");
+        check(SlayerProfit.correctArea(SlayerData.Kind.SPIDER,"combat_1","Gravel Mines",s)&&SlayerProfit.correctArea(SlayerData.Kind.SPIDER,"crimson_isle","Burning Desert",s)&&!SlayerProfit.correctArea(SlayerData.Kind.SPIDER,"hub","Village",s),"tarantula areas");
+        check(SlayerProfit.correctArea(SlayerData.Kind.WOLF,"foraging_1","Birch Park",s)&&SlayerProfit.correctArea(SlayerData.Kind.WOLF,"hub","Ruins",s)&&!SlayerProfit.correctArea(SlayerData.Kind.WOLF,"hub","Village",s),"sven areas");
+        check(SlayerProfit.correctArea(SlayerData.Kind.VAMPIRE,"rift","Stillgore Château",s)&&SlayerProfit.correctArea(SlayerData.Kind.VAMPIRE,"rift","Wyld Woods",s)&&!SlayerProfit.correctArea(SlayerData.Kind.VAMPIRE,"hub","Village",s),"riftstalker areas");
         check(SlayerProfit.PURSE.matcher("Purse: 12,345,678 (+5)").find()&&SlayerProfit.PURSE.matcher("Piggy: 100").find(),"purse line");
         var lines=List.of("SKYBLOCK","⏣ Void Sepulture","Purse: 1");
         check(ProfitTracker.area(lines).equals("Void Sepulture"),"area line");
@@ -336,7 +340,7 @@ final class ProfitChecks {
         check(bookStrip.contains("§7buy §6200k")&&bookStrip.contains("§7sell §6150k")&&bookStrip.contains("spread §c-25%"),"book shows bazaar buy/sell "+bookStrip);
 
         // ---- tooltip scrolling ----
-        TooltipScroll.reset();
+        TooltipScroll.test=true;TooltipScroll.reset();
         check(TooltipScroll.offset(100,100,300,50)==0&&!TooltipScroll.scroll(1,System.nanoTime()),"short tooltips keep the wheel");
         TooltipScroll.reset();
         int y=300-500-3;
@@ -346,6 +350,11 @@ final class ProfitChecks {
         check(TooltipScroll.offset(100,500,300,y)==4-y,"stops with the top edge on screen");
         for(int i=0;i<100;i++)TooltipScroll.scroll(-1,System.nanoTime());
         check(TooltipScroll.offset(100,500,300,y)==300-4-500-y,"stops with the bottom edge on screen");
+        check(!TooltipScroll.scroll(-1,System.nanoTime()),"wheel passes through at the bottom end");
+        check(TooltipScroll.scroll(1,System.nanoTime()),"wheel still scrolls back up");
+        TooltipScroll.test=false;var tsOn=ProfitTrackers.settings().tooltipScroll;ProfitTrackers.settings().tooltipScroll=false;
+        check(TooltipScroll.offset(100,500,300,y)==0&&!TooltipScroll.scroll(1,System.nanoTime()),"switching tooltip scroll off frees the wheel");
+        ProfitTrackers.settings().tooltipScroll=tsOn;TooltipScroll.test=true;
         check(TooltipScroll.offset(120,500,300,y)==0,"a different tooltip starts fresh");
         TooltipScroll.reset();
 

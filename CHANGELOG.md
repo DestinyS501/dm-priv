@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.2+26.3 — Slayer tracker areas
+
+- Fixed: the Revenant, Tarantula, Sven, Inferno and Riftstalker profit trackers now show (and count drops) anywhere on their slayer's island: the Hub (Graveyard still follows its setting), Spider's Den plus the Burning Desert, the Park plus the Hub Ruins, Crimson Isle, and the Rift. The old area lists used names that aren't on the scoreboard. When the island isn't known, the scoreboard area is used as a fallback. Voidgloom is unchanged.
+- Fixed: tooltip scrolling no longer swallows the mouse wheel once a long tooltip is at its top or bottom, so menus and other mods get the wheel again. New toggle in Item value → "Scroll long tooltips" to turn it off entirely (for example if another mod already scrolls tooltips).
+
 ## 0.37.1 — No cursor reset (26.3)
 
 - New General → No cursor reset (`/dm nocursorreset gui`), on by default: when a menu opens within 150 ms (adjustable 0–1000 ms) of the previous one closing, the cursor stays where it was instead of jumping to the centre. Optionally limited to container menus (default). Settings in `config/dm-cursor.json`.
