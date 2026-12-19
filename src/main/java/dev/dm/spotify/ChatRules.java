@@ -38,10 +38,12 @@ final class ChatRules {
         return !s.isBlank()&&!COUNTED.matcher(s).matches()&&!s.matches("[\\s\\-=_▬─━]{3,}");
     }
     static Pattern matcher(String name,List<String> words,boolean matchCase,boolean wholeWords){
-        var all=new LinkedHashSet<String>();if(name!=null&&!name.isBlank())all.add(name);
-        for(String word:words)if(word!=null&&!word.isBlank())all.add(word.trim());
+        var all=new LinkedHashSet<String>();
+        // Your name matches in any case (people rarely type it exactly); Match case is for keywords.
+        if(name!=null&&!name.isBlank())all.add("(?iu:"+Pattern.quote(name)+")");
+        for(String word:words)if(word!=null&&!word.isBlank())all.add(Pattern.quote(word.trim()));
         if(all.isEmpty())return null;
-        String expression=all.stream().map(Pattern::quote).collect(java.util.stream.Collectors.joining("|"));
+        String expression=String.join("|",all);
         if(wholeWords)expression="(?<![\\p{L}\\p{N}_])(?:"+expression+")(?![\\p{L}\\p{N}_])";
         return Pattern.compile(expression,matchCase?0:Pattern.CASE_INSENSITIVE|Pattern.UNICODE_CASE);
     }

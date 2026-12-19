@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 public final class ChatTools {
     static final class Settings {
         boolean tabs=false,compact=false,highlights=false,routeMessages=false,followChannel=true;
-        boolean consecutiveOnly=true,yourName=true,matchCase=false,wholeWords=true,mentionSound=false;
+        boolean rightClickCopy=true,consecutiveOnly=true,yourName=true,matchCase=false,wholeWords=true,mentionSound=false;
         int compactSeconds=120,highlightColor=0xB88CFF;
         double highlightOpacity=.28;
         List<String> keywords=new ArrayList<>();
@@ -80,6 +80,19 @@ public final class ChatTools {
     }
     static void toggleCompact(){settings.compact=!settings.compact;changed();}
     static void toggleHighlights(){settings.highlights=!settings.highlights;changed();}
+    static boolean copyEnabled(){return settings.rightClickCopy;}
+    static void toggleCopy(){settings.rightClickCopy=!settings.rightClickCopy;save();}
+    /** Plain text of a chat message for copying, without DM's repeat counter. */
+    static String copyText(GuiMessage message){
+        var e=entries.get(message);
+        return ChatRules.plain((e!=null?e.original:message.content()).getString());
+    }
+    static void openCopy(){
+        FormPage.open("Right-click copy","Copy any chat message to the clipboard.",DmHome.Category.CHAT,ChatTools::copyEnabled,ChatTools::toggleCopy,(p,w,i)->{
+            w.toggle("Enabled",null,ChatTools::copyEnabled,ChatTools::toggleCopy);
+            w.note("Open chat and right-click a message: the whole message is copied as plain text, even when it wraps over several lines. Left-clicking links works as before.");
+        });
+    }
     private static void save(){
         settings.sanitize();try{
             Files.createDirectories(file().getParent());var tmp=file().resolveSibling("dm-chat.json.tmp");
@@ -237,7 +250,7 @@ public final class ChatTools {
         FormPage.open("Chat highlights","A coloured backing for mentions of your name or chosen words.",DmHome.Category.CHAT,ChatTools::highlights,ChatTools::toggleHighlights,(p,w,i)->{
             w.toggle("Your name","Match your username in the message body, not the sender header.",()->settings.yourName,()->{settings.yourName=!settings.yourName;changed();});
             w.toggle("Whole words",null,()->settings.wholeWords,()->{settings.wholeWords=!settings.wholeWords;changed();});
-            w.toggle("Match case",null,()->settings.matchCase,()->{settings.matchCase=!settings.matchCase;changed();});
+            w.toggle("Match case","Keywords only; your name always matches in any case.",()->settings.matchCase,()->{settings.matchCase=!settings.matchCase;changed();});
             w.toggle("Mention sound","An optional local ping, limited to one per 0.75 seconds.",()->settings.mentionSound,()->{settings.mentionSound=!settings.mentionSound;changed();});
             w.link("Highlight colour",null,()->DmUi.hex(settings.highlightColor),()->ColorPage.open(p,"Chat highlight colour",settings.highlightColor,"Mention",rgb->{settings.highlightColor=rgb;changed();}));
             w.slider("Highlight opacity",.05,.8,.01,()->settings.highlightOpacity,v->{settings.highlightOpacity=v;changed();},v->Math.round(v*100)+"%");

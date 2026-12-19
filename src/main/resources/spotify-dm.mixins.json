@@ -11,6 +11,7 @@
     "SvenColorMixin",
     "InventoryScaleMixin",
     "ChatToolsMixin",
+    "ChatCopyMixin",
     "ChatTabsMixin",
     "DragonPacketMixin",
     "GifChatMixin",

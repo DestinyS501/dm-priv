@@ -4,6 +4,8 @@
 
 - Fixed: the Revenant, Tarantula, Sven, Inferno and Riftstalker profit trackers now show (and count drops) anywhere on their slayer's island: the Hub (Graveyard still follows its setting), Spider's Den plus the Burning Desert, the Park plus the Hub Ruins, Crimson Isle, and the Rift. The old area lists used names that aren't on the scoreboard. When the island isn't known, the scoreboard area is used as a fallback. Voidgloom is unchanged.
 - New General → **Scrollable tooltips** module (`/dm scrolltooltips gui`), replacing the old "Scroll long tooltips" option: in inventories and menus the wheel scrolls item tooltips taller than the screen, stopping at their top and bottom (Shift held or not), and Ctrl/⌘ + wheel zooms while keeping them on screen. Tooltips that fit never move, and the wheel goes to the menu whenever the tooltip has nothing left to scroll; Tooltip scale, Scroll speed and Scale speed settings; resets on a new tooltip. Idea from NoammAddons (CC0), own implementation. Works with Athen's custom tooltips too. Pauses itself while NoammAddons' Scrollable Tooltips or Athen's Scrollable Tooltip is on, so they never fight over the wheel. Settings in `config/dm-tooltip-scroll.json`.
+- Fixed: Chat highlights now match your name in any case (Match case applies to keywords only), so party mentions like "yourname" or "YOURNAME" highlight.
+- New Chat → **Right-click copy** (`/dm chatcopy gui`, on by default): with chat open, right-click a message to copy it as plain text; wrapped messages copy whole, without DM's repeat counter.
 - Library cards no longer show a hover box repeating their title and description.
 
 ## 0.37.1 — No cursor reset (26.3)

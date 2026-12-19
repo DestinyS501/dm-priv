@@ -50,7 +50,7 @@ public final class DmHome extends Screen {
         Map.entry("ionic-slayer","ionic"),Map.entry("corpses","corpselabels"),Map.entry("corpse-profit","corpsetracker"),Map.entry("fossil-profit","fossiltracker"),
         Map.entry("trevor","trevortitle"),Map.entry("wisp","lantern"),Map.entry("rogue","roguesword"),Map.entry("landmark-types","landmarklabels"),
         Map.entry("fishing-helper","fishinghelper"),Map.entry("fishing-profit","fishingtracker"),Map.entry("rare-pulse","seapulse"),Map.entry("spotify-hud","songdisplay"),
-        Map.entry("party-sharing","partysharing"),Map.entry("spotify-account","spotify"),Map.entry("chat-gifs","gifs"),Map.entry("item-value","itemvalue"),
+        Map.entry("party-sharing","partysharing"),Map.entry("spotify-account","spotify"),Map.entry("chat-gifs","gifs"),Map.entry("chat-copy","chatcopy"),Map.entry("item-value","itemvalue"),
         Map.entry("hud-editor","huds"),Map.entry("hurt-flash","damageflash"),Map.entry("inventory","inventoryhud"),Map.entry("player-scale","scaleme"),
         Map.entry("coordinates","coords"),Map.entry("cursor","nocursorreset"),Map.entry("tooltip-scroll","scrolltooltips"),Map.entry("m7-arrows","m7arrows"));
     /** Small single-purpose features reached only by command. */
@@ -82,7 +82,7 @@ public final class DmHome extends Screen {
             new Group(C,"abilities","abilities","Ability timers","Ragnarok cooldown and the Fire Veil display.",DmIcons.BLADE,List.of("ragnarok","fire-veil")),
             single("m7-arrows"),single("hurt-flash"),
             new Group(H,"chat-layout","chatlayout","Groups and compacting","Channel tabs, unread counts and repeated-message folding.",DmIcons.CHAT,List.of("chat-groups","chat-compact")),
-            single("chat-highlights"),
+            single("chat-highlights"),single("chat-copy"),
             new Group(H,"gifs-emoji","gifsemoji","GIFs and emoji","Saved GIFs with previews, and the emoji browser.",DmIcons.GRID,List.of("chat-gifs","emoji")),
             single("spotify-hud"),
             new Group(P,"spotify-group","spotifyaccount","Spotify account","Connection, playback status and party song sharing.",DmIcons.LINK,List.of("spotify-account","party-sharing")),
@@ -157,6 +157,7 @@ public final class DmHome extends Screen {
         f.add(feature(c,"chat-groups","Chat groups","Channel tabs and unread counts.",DmIcons.CHAT,ChatTools::tabs,ChatTools::toggleTabs,ChatTools::openTabs));
         f.add(feature(c,"chat-compact","Chat compacting","Combine repeated messages into a single counted line.",DmIcons.GRID,ChatTools::compact,ChatTools::toggleCompact,ChatTools::openCompact));
         f.add(feature(c,"chat-highlights","Chat highlights","Names, keywords, colours and mention sounds.",DmIcons.EYE,ChatTools::highlights,ChatTools::toggleHighlights,ChatTools::openHighlights));
+        f.add(feature(c,"chat-copy","Right-click copy","Right-click a chat message to copy it.",DmIcons.CHAT,ChatTools::copyEnabled,ChatTools::toggleCopy,ChatTools::openCopy));
         f.add(feature(c,"chat-gifs","Chat GIFs","Saved GIFs, import/export and hover previews.",DmIcons.GRID,ChatGifs::enabled,ChatGifs::toggle,ChatGifs::open));
         f.add(page(c,"emoji","Chat emoji","Browse and copy emoji shortcodes.",DmIcons.CHAT,ChatEmoji::open));
         var t=Category.GENERAL;
