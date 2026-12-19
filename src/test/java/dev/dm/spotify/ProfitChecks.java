@@ -342,16 +342,15 @@ final class ProfitChecks {
         // ---- tooltip scrolling ----
         TooltipScroll.test=true;TooltipScroll.reset();TooltipScroll.settingsForTests(100,3,3);
         check(!TooltipScroll.wheel(0,1,false,false,System.nanoTime()),"no tooltip on screen keeps the wheel");
-        TooltipScroll.positioned(100,80,400,300,50,40);
+        TooltipScroll.track(100,80,50,40,400,300,System.nanoTime());
         check(TooltipScroll.wheel(0,1,false,false,System.nanoTime())&&TooltipScroll.dy()==12,"wheel moves the tooltip down");
         check(TooltipScroll.wheel(0,-1,true,false,System.nanoTime())&&TooltipScroll.dx()==-12,"shift + wheel moves it sideways");
         check(TooltipScroll.wheel(-1,0,false,false,System.nanoTime())&&TooltipScroll.dx()==-24,"mac horizontal wheel moves it sideways");
         check(TooltipScroll.wheel(0,1,false,true,System.nanoTime())&&Math.abs(TooltipScroll.scale()-1.15f)<1e-4,"ctrl + wheel zooms");
-        check(TooltipScroll.fitWidth(100)==115&&TooltipScroll.fitHeight(80)==92,"positioner fits the zoomed size");
         for(int i=0;i<200;i++)TooltipScroll.wheel(0,-1,false,false,System.nanoTime());
-        TooltipScroll.positioned(100,80,400,300,50,40);
+        TooltipScroll.track(100,80,50,40,400,300,System.nanoTime());
         check(TooltipScroll.dy()==16-40-92,"cannot scroll it fully off screen");
-        TooltipScroll.positioned(120,80,400,300,50,40);
+        TooltipScroll.track(120,80,50,40,400,300,System.nanoTime());
         check(TooltipScroll.dx()==0&&TooltipScroll.dy()==0&&TooltipScroll.scale()==1f,"a different tooltip starts fresh");
         TooltipScroll.settingsForTests(150,3,3);
         check(TooltipScroll.scale()==1.5f,"base tooltip scale");
@@ -362,6 +361,9 @@ final class ProfitChecks {
         check(TooltipScroll.noammFlag(noamm.formatted("true","true")),"noamm scrolling detected");
         check(!TooltipScroll.noammFlag(noamm.formatted("false","true"))&&!TooltipScroll.noammFlag(noamm.formatted("true","false")),"noamm feature or setting off");
         check(!TooltipScroll.noammFlag("not json")&&!TooltipScroll.noammFlag("{}"),"unreadable noamm config");
+        check(TooltipScroll.athenFlag("{\"scrollableTooltip\":true,\"scrollableTooltip.vertical\":true,\"customTooltip\":false}"),"athen scrollable tooltip detected");
+        check(TooltipScroll.athenFlag("{\"scrollableTooltip\":false,\"customTooltip\":true,\"customTooltip.scroll$vertical\":true}"),"athen custom tooltip scrolling detected");
+        check(!TooltipScroll.athenFlag("{\"scrollableTooltip\":false,\"customTooltip\":true,\"customTooltip.scroll$vertical\":false}")&&!TooltipScroll.athenFlag("nope"),"athen custom tooltip without scrolling");
 
         // ---- wiki drop odds and luck ----
         String wiki="""

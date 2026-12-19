@@ -22,17 +22,15 @@ public final class TooltipScroll {
     }
     private static final long FRESH=150_000_000L;
     static final float MIN_SCALE=0.3f,MAX_SCALE=3f;
-    private static final boolean NOAMM=FabricLoader.getInstance().isModLoaded("noammaddons");
-    private static boolean noammOn;
-    private static long noammChecked=Long.MIN_VALUE,noammStamp=-1;
+    private static final boolean NOAMM=FabricLoader.getInstance().isModLoaded("noammaddons"),ATHEN=FabricLoader.getInstance().isModLoaded("athen");
+    private static String other;
+    private static boolean checkedOnce;
+    private static long otherChecked,noammStamp=-2,athenStamp=-2;
+    private static boolean noammOn,athenOn;
     static boolean test=false;
     private static Settings settings=new Settings();
     private static int dx,dy,steps,lastW,lastH,lastScreenW,lastScreenH;
     private static long lastDrawn;
-    // Set while positioning, consumed when the tooltip's matrix is pushed.
-    private static boolean pending;
-    private static int px,py;
-    private static float pendingScale=1;
     private TooltipScroll(){}
 
     private static Path file(){return FabricLoader.getInstance().getConfigDir().resolve("dm-tooltip-scroll.json");}
@@ -47,21 +45,34 @@ public final class TooltipScroll {
     }
     static boolean enabled(){return settings.enabled;}
     static void toggle(){settings.enabled=!settings.enabled;reset();save();}
-    private static boolean active(){return settings.enabled&&(test||!noammScrolling());}
+    private static boolean active(){return settings.enabled&&(test||otherScroller()==null);}
     /**
-     * NoammAddons' own Scrollable Tooltips (General → Item Tooltip). While it is on, DM steps aside so
-     * tooltips don't move twice and its wheel handler still gets the wheel. Re-read at most every 5 s.
+     * Another mod's tooltip scrolling that is switched on (NoammAddons' Item Tooltip → Scrollable
+     * Tooltips, Athen's Scrollable Tooltip or Custom Tooltip scrolling), or null. While one is on, DM
+     * steps aside so tooltips don't move twice and that mod still gets the wheel. Configs are re-read
+     * at most every 5 s, and only when the file changed.
      */
-    static boolean noammScrolling(){
-        if(!NOAMM)return false;
-        long now=System.nanoTime();if(now-noammChecked<5_000_000_000L)return noammOn;noammChecked=now;
-        try{
-            var f=FabricLoader.getInstance().getConfigDir().resolve("NoammAddons/config.json");
-            long stamp=Files.exists(f)?Files.getLastModifiedTime(f).toMillis():-1;
-            if(stamp!=noammStamp){noammStamp=stamp;noammOn=stamp>=0&&noammFlag(Files.readString(f));}
-        }catch(Exception e){noammOn=false;}
-        return noammOn;
+    static String otherScroller(){
+        if(!NOAMM&&!ATHEN)return null;
+        long now=System.nanoTime();
+        if(checkedOnce&&now-otherChecked<5_000_000_000L)return other;
+        checkedOnce=true;otherChecked=now;
+        var dir=FabricLoader.getInstance().getConfigDir();
+        if(NOAMM){var f=dir.resolve("NoammAddons/config.json");long st=stamp(f);if(st!=noammStamp){noammStamp=st;noammOn=st>=0&&noammFlag(read(f));}}
+        if(ATHEN){var f=dir.resolve("athen/config/Config.json");long st=stamp(f);if(st!=athenStamp){athenStamp=st;athenOn=st>=0&&athenFlag(read(f));}}
+        return other=noammOn?"NoammAddons' Scrollable Tooltips (General → Item Tooltip)":athenOn?"Athen's Scrollable Tooltip":null;
     }
+    private static long stamp(Path f){try{return Files.exists(f)?Files.getLastModifiedTime(f).toMillis():-1;}catch(Exception e){return -1;}}
+    private static String read(Path f){try{return Files.readString(f);}catch(Exception e){return "";}}
+    /** Pure parse, for checks: Athen's Scrollable Tooltip module, or Custom Tooltip with its own scrolling, is on. */
+    static boolean athenFlag(String json){
+        try{
+            var o=com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+            if(on(o,"scrollableTooltip")&&(on(o,"scrollableTooltip.vertical")||on(o,"scrollableTooltip.horizontal")||on(o,"scrollableTooltip.scale")))return true;
+            return on(o,"customTooltip")&&(on(o,"customTooltip.scroll$vertical")||on(o,"customTooltip.scroll$horizontal")||on(o,"customTooltip.scroll$scale"));
+        }catch(RuntimeException e){return false;}
+    }
+    private static boolean on(com.google.gson.JsonObject o,String key){var v=o.get(key);return v!=null&&v.isJsonPrimitive()&&v.getAsJsonPrimitive().isBoolean()&&v.getAsBoolean();}
     /** Pure parse, for checks: Item Tooltip enabled and its Scrollable Tooltips setting on. */
     static boolean noammFlag(String json){
         try{
@@ -79,28 +90,32 @@ public final class TooltipScroll {
     /** Current zoom for the tooltip on screen. */
     static float scale(){return Math.clamp(settings.scale/100f+steps*0.05f,MIN_SCALE,MAX_SCALE);}
 
-    /** Size the vanilla positioner should fit: the tooltip as it will be drawn. */
-    public static int fitWidth(int width){return active()?(int)Math.ceil(width*scale()):width;}
-    public static int fitHeight(int height){return active()?(int)Math.ceil(height*scale()):height;}
-
-    /** Called once the tooltip of this (unscaled) size has been positioned at x,y. */
-    public static void positioned(int width,int height,int screenW,int screenH,int x,int y){
-        if(!active()){pending=false;return;}
-        long now=System.nanoTime();
+    /**
+     * A tooltip is about to be drawn at mouse x,y. Returns true when DM should move or zoom it; the
+     * caller then pushes the matrix and calls {@link #transform}.
+     */
+    public static boolean begin(net.minecraft.client.gui.Font font,java.util.List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent> lines,int x,int y,int screenW,int screenH){
+        if(!active()||lines.isEmpty())return false;
+        int w=0,h=0;
+        for(var l:lines){w=Math.max(w,l.getWidth(font));h+=l.getHeight(font);}
+        if(lines.size()>1)h+=2;
+        track(w,h,x,y,screenW,screenH,System.nanoTime());
+        return dx!=0||dy!=0||scale()!=1f;
+    }
+    /** Remembers the tooltip on screen, resets on a different one, and keeps a corner of it reachable. */
+    static void track(int width,int height,int x,int y,int screenW,int screenH,long now){
         if(width!=lastW||height!=lastH||screenW!=lastScreenW||screenH!=lastScreenH||now-lastDrawn>FRESH){dx=dy=steps=0;}
         lastW=width;lastH=height;lastScreenW=screenW;lastScreenH=screenH;lastDrawn=now;
         float s=scale();
-        // Keep at least a corner on screen so it can always be scrolled back.
-        int sw=(int)Math.ceil(width*s),sh=(int)Math.ceil(height*s),keep=16;
+        // Vanilla draws the box about 12 px right of and above the cursor; zoom is about the cursor.
+        int sw=(int)Math.ceil((width+12)*s),sh=(int)Math.ceil(height*s),keep=16;
         dx=Math.clamp(dx,Math.min(0,keep-x-sw),Math.max(0,screenW-keep-x));
-        dy=Math.clamp(dy,Math.min(0,keep-y-sh),Math.max(0,screenH-keep-y));
-        px=x;py=y;pendingScale=s;pending=true;
+        dy=Math.clamp(dy,Math.min(0,keep-y-sh),Math.max(0,screenH-keep-y+(int)(12*s)));
     }
-    /** Right after vanilla pushes the tooltip's matrix: move and zoom about its top-left corner. */
-    public static void transform(Matrix3x2fStack pose){
-        if(!pending)return;pending=false;
-        if(dx==0&&dy==0&&pendingScale==1f)return;
-        pose.translate(px+dx,py+dy);pose.scale(pendingScale,pendingScale);pose.translate(-px,-py);
+    /** Move and zoom about the cursor. */
+    public static void transform(Matrix3x2fStack pose,int x,int y){
+        float s=scale();
+        pose.translate(x+dx,y+dy);pose.scale(s,s);pose.translate(-x,-y);
     }
 
     /** Mouse wheel while a screen is open. Consumes it only while a tooltip is showing. */
@@ -119,7 +134,7 @@ public final class TooltipScroll {
     /** Offsets, for checks. */
     static int dx(){return dx;}
     static int dy(){return dy;}
-    static void reset(){dx=dy=steps=0;lastW=lastH=lastScreenW=lastScreenH=0;lastDrawn=0;pending=false;}
+    static void reset(){dx=dy=steps=0;lastW=lastH=lastScreenW=lastScreenH=0;lastDrawn=0;}
     static void settingsForTests(int scale,int scrollSpeed,int scaleSpeed){settings.scale=scale;settings.scrollSpeed=scrollSpeed;settings.scaleSpeed=scaleSpeed;settings.sanitize();}
 
     private static void save(){
@@ -130,7 +145,7 @@ public final class TooltipScroll {
     }
     static void open(){FormPage.open("Scrollable tooltips","Move and zoom any tooltip with the mouse wheel.",DmHome.Category.GENERAL,TooltipScroll::enabled,TooltipScroll::toggle,(p,w,i)->{
         w.toggle("Enabled",null,TooltipScroll::enabled,TooltipScroll::toggle);
-        if(noammScrolling())w.note("Paused: NoammAddons' Scrollable Tooltips is on (General → Item Tooltip). Turn it off there and DM's takes over within a few seconds.");
+        var o=otherScroller();if(o!=null)w.note("Paused: "+o+" is on. Turn it off there and DM's takes over within a few seconds.");
         w.slider("Tooltip scale",50,200,5,()->settings.scale,v->{settings.scale=(int)Math.round(v);save();},v->Math.round(v)+"%");
         w.slider("Scroll speed",1,10,1,()->settings.scrollSpeed,v->{settings.scrollSpeed=(int)Math.round(v);save();},v->String.valueOf(Math.round(v)));
         w.slider("Scale speed",1,10,1,()->settings.scaleSpeed,v->{settings.scaleSpeed=(int)Math.round(v);save();},v->String.valueOf(Math.round(v)));
