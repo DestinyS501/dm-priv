@@ -14,7 +14,7 @@ final class CommandKeybindEditor extends DmStudio {
     private CommandBinding.Where where=CommandBinding.Where.GAME;
     private final Set<String> islands=new LinkedHashSet<>();
     CommandKeybindEditor(CommandBinding b){
-        super(b==null?"Add command binding":"Edit command binding",DmHome.Category.GENERAL);
+        super(b==null?"Add command binding":"Edit command binding",DmHome.Category.TOOLS);
         existing=b!=null;id=b==null?UUID.randomUUID().toString():b.id();
         name=b==null?"":b.name();command=b==null?"":"/"+b.command();key=b==null?"":b.key();
         if(b!=null){modifiers=b.modifiers();active=b.enabled();hypixelOnly=b.hypixelOnly();where=b.where();islands.addAll(b.islands());}
@@ -40,7 +40,7 @@ final class CommandKeybindEditor extends DmStudio {
         inspector.note("Island filters always require SkyBlock, even if Hypixel only is off. Current island: "+CommandIslandContext.label());
         if(existing)inspector.button("Delete binding",DmUi.Kind.SECONDARY,()->{if(CommandBindings.remove(id))back();});
     }
-    private FormPage islandPage(){return new FormPage("Binding islands","Select any combination, then return to the binding and Save.",DmHome.Category.GENERAL,(p,w,i)->{
+    private FormPage islandPage(){return new FormPage("Binding islands","Select any combination, then return to the binding and Save.",DmHome.Category.TOOLS,(p,w,i)->{
         w.button("Any island / clear selection",DmUi.Kind.SECONDARY,()->{islands.clear();p.refresh();});
         for(var island:CommandIsland.values())w.toggle(island.title,null,()->islands.contains(island.id),()->{if(!islands.add(island.id))islands.remove(island.id);});
         i.note("No islands selected = Any island. Choosing Dwarven Mines also covers Base Camp and Glacite Tunnels; Mineshaft is separate. Catacombs is separate from Dungeon Hub.");

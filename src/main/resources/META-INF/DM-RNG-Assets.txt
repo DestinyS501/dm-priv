@@ -9,9 +9,3 @@ The sound is CC0-1.0: https://creativecommons.org/publicdomain/zero/1.0/
 
 Exact fallback RNG goals: NotEnoughUpdates/NotEnoughUpdates-REPO,
 constants/rngscore.json, retrieved 2026-12-14.
-Copyright (c) 2020 Moulberry. Source repository license: MIT.
-Full notice: META-INF/licenses/NotEnoughUpdates-REPO-MIT.txt.
-
-Audit 2026-12-19: the attribution above is not a verified license for the cat
-photograph. Its redistribution permission remains unresolved. See the root
-LICENSE-AUDIT.md in the source archive and META-INF/third-party-components.json.

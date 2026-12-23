@@ -5,13 +5,11 @@
   "client": [
     "CommandKeyboardMixin",
     "CommandMouseMixin",
-    "CursorKeepMixin",
     "SelfScaleMixin",
     "SvenGlowMixin",
     "SvenColorMixin",
     "InventoryScaleMixin",
     "ChatToolsMixin",
-    "ChatCopyMixin",
     "ChatTabsMixin",
     "DragonPacketMixin",
     "GifChatMixin",
@@ -32,6 +30,7 @@
     "HurtFlashStateMixin",
     "HurtFlashRendererMixin",
     "HurtFlashTextureMixin",
+    "ChatCopyMixin",
     "TooltipScrollMixin",
     "ContainerScreenAccessor"
   ],

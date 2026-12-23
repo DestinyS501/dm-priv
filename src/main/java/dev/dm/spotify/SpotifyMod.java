@@ -28,6 +28,8 @@ public final class SpotifyMod implements ClientModInitializer {
         ScaleMe.initialize();
         CommandBindings.initialize();
         ChatTools.initialize();
+        EconomyTools.initialize();
+        TooltipScroll.initialize();
         SlayerContext.initialize();
         RngMilestoneAlerts.initialize();
         DarkEnd.initialize();
@@ -47,8 +49,6 @@ public final class SpotifyMod implements ClientModInitializer {
         LoadoutTitle.initialize();
         EmanLasers.initialize();
         HurtFlash.initialize();
-        CursorKeep.initialize();
-        TooltipScroll.initialize();
         VoidgloomLaserTimer.initialize();
         KatanaAbility.initialize();
         SlayerSpawnMarker.initialize();
@@ -60,7 +60,6 @@ public final class SpotifyMod implements ClientModInitializer {
         TrevorTitle.initialize();
         CorpseEsp.initialize();
         HollowsStructures.initialize();
-        ProfitTrackers.initialize();
         DmHome.initialize();
         spotify = new SpotifyService(FabricLoader.getInstance().getConfigDir().resolve("spotify-dm.json"), this::local);
         legacyPartySharing=spotify.linked();
@@ -137,7 +136,6 @@ public final class SpotifyMod implements ClientModInitializer {
         CommandIslandContext.message(message.getString());
         RngMilestoneAlerts.message(message.getString());
         SvenSolver.chat(message.getString());
-        ProfitTrackers.message(message);
     }
 
     private boolean onHypixel() {

@@ -27,6 +27,13 @@ final class DmUi {
     // Compatibility names used by existing feature controls; HUD colours keep their own settings.
     static final int PINK=ACCENT,PINK_DIM=0xFF685C91,PINK_WASH=0xFF242230,PINK_SOFT=0x889C87DD;
     static final int OK=0xFF6EE7A8,WARN=0xFFFFC15E;
+    /** Flat dim behind the centred window (no blur pass) and the search/field well colour. */
+    static final int SCRIM=0x99050608,FIELD=0xFF101218;
+    /** The compact DM window: charcoal panel, hairline outline and a violet-to-cyan top accent. */
+    static void window(GuiGraphicsExtractor g,int x,int y,int w,int h){
+        round(g,x,y,w,h,BG);roundOutline(g,x,y,w,h,LINE);
+        if(w>16){int mid=x+w/2;g.fill(x+6,y,mid,y+1,ACCENT);g.fill(mid,y,x+w-6,y+1,CYAN);}
+    }
 
     static Font font(){return Minecraft.getInstance().font;}
     private static final int[][] CORNERS={{0},{0},{1,0},{2,1,0},{2,1,0,0},{3,1,1,0,0}};
@@ -47,11 +54,9 @@ final class DmUi {
         }
         g.fill(x,y+r,x+1,y+h-r,color);g.fill(x+w-1,y+r,x+w,y+h-r,color);
     }
-    static String fit(String text,int width){
-        var f=font();if(width<=0)return "";if(f.width(text)<=width)return text;
-        int end=text.length();while(end>0&&f.width(text.substring(0,end)+"…")>width)end--;
-        return text.substring(0,end)+"…";
-    }
+    static String fit(String text,int width){return TextFit.fit(text,width,font()::width);}
+    /** Match the actual bold glyph widths so compact page titles cannot overlap their switch. */
+    static String fitBold(String text,int width){return TextFit.fit(text,width,DmUi::boldWidth);}
     static void text(GuiGraphicsExtractor g,String s,int x,int y,int color){g.text(font(),s,x,y,color,false);}
     static void bold(GuiGraphicsExtractor g,String s,int x,int y,int color){g.text(font(),Component.literal(s).withStyle(st->st.withBold(true)),x,y,color,false);}
     static int boldWidth(String s){return font().width(Component.literal(s).withStyle(st->st.withBold(true)));}
@@ -124,10 +129,11 @@ final class DmUi {
         }
         double current(){double v=min+value*(max-min);return Math.max(min,Math.min(max,Math.round(v/step)*step));}
         void sync(){value=Math.max(0,Math.min(1,(get.getAsDouble()-min)/(max-min)));}
-        String valueText(){return format.apply(current());}
+        String valueText(){sync();return format.apply(get.getAsDouble());}
         @Override protected void updateMessage(){}
         @Override protected void applyValue(){set.accept(current());}
         @Override public void extractWidgetRenderState(GuiGraphicsExtractor g,int mx,int my,float d){
+            sync(); // Linked range bounds and exact-size fields may update the value without rebuilding.
             int x=getX(),y=getY()+getHeight()/2-1,w=getWidth(),knob=(int)Math.round(x+3+value*(w-6));
             g.fill(x,y,x+w,y+2,0xFF34363F);g.fill(x,y,knob,y+2,active?PINK:PINK_DIM);
             boolean hot=isHovered()||isFocused();
@@ -213,18 +219,9 @@ final class DmUi {
         box.setBordered(false);box.setMaxLength(maxLength);box.setValue(value);box.setTextColor(TEXT);if(responder!=null)box.setResponder(responder);
         return box;
     }
-    /** Translucent black over the game behind a DM window: one fill, no blur. */
-    static final int DIM=0x8C000000;
-    /** Dims the game around {@code r} and draws the window body, border and accent rule. */
-    static void window(GuiGraphicsExtractor g,int sw,int sh,DmLibraryLayout.Rect r){
-        int x=r.x(),y=r.y(),R=r.right();
-        g.fill(0,0,sw,sh,DIM);// whole screen, so the rounded corners are dimmed too; the body is opaque
-        round(g,x,y,r.w(),r.h(),BG);roundOutline(g,x,y,r.w(),r.h(),LINE);
-        g.fill(x+14,y,x+r.w()/2,y+1,ACCENT);g.fill(x+r.w()/2,y,R-14,y+1,CYAN);
-    }
     static void fieldBackground(GuiGraphicsExtractor g,EditBox box,boolean valid){
         int x=box.getX()-4,y=box.getY()-4,w=box.getWidth()+8,h=18;
-        round(g,x,y,w,h,0xFF101116);roundOutline(g,x,y,w,h,!valid?0xFFFF6B6B:box.isFocused()?PINK:LINE);
+        round(g,x,y,w,h,FIELD);roundOutline(g,x,y,w,h,!valid?0xFFFF6B6B:box.isFocused()?PINK:LINE);
     }
     static int parseHex(String text,int fallback){
         String t=text==null?"":text.trim();

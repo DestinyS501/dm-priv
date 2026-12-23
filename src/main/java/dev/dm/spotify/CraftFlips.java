@@ -36,7 +36,8 @@ final class CraftFlips {
     }
 
     private static volatile List<Flip> flips=List.of();
-    private static volatile long builtFor=-1;
+    record BuildKey(long prices,long recipes,double minWeek,double tax,boolean forge,boolean hideCrowded) {}
+    private static volatile BuildKey builtFor;
     private static volatile int loaded,total;
     private static final Deque<String> QUEUE=new ConcurrentLinkedDeque<>();
     // ---- recipe index (worker thread only) ----
@@ -75,14 +76,21 @@ final class CraftFlips {
             long now=System.currentTimeMillis();
             for(int i=0;i<40&&!QUEUE.isEmpty();i++){
                 String id=QUEUE.poll();
-                if(STALE.remove(id)){CraftCost.refresh(id);record(id,now);break;}
+                if(STALE.remove(id)){
+                    var result=CraftCost.refresh(id);
+                    if(result==CraftCost.LoadResult.FAILED||result==CraftCost.LoadResult.DEFERRED){STALE.add(id);QUEUE.addFirst(id);break;}
+                    record(id,now);break;
+                }
                 if(CraftCost.cached(id)!=null&&FETCHED.containsKey(id)){loaded++;continue;}
-                boolean downloaded=CraftCost.loadNow(id);record(id,now);loaded++;
-                if(downloaded)break;
+                var result=CraftCost.loadNow(id);
+                if(result==CraftCost.LoadResult.FAILED||result==CraftCost.LoadResult.DEFERRED){QUEUE.addFirst(id);break;}
+                record(id,now);loaded++;
+                if(result==CraftCost.LoadResult.LOADED)break;
             }
             if(dirty>=50||dirty>0&&QUEUE.isEmpty()){writeIndex(SkyData.folder().resolve(INDEX));dirty=0;}
-            long v=SkyData.prices().version()*1000+CraftCost.version()%1000+(long)(settings().flipMinWeek+settings().flipTax*7)+(settings().flipForge?3:0)+(settings().flipHideCrowded?5:0);
-            if(v!=builtFor&&(QUEUE.isEmpty()||loaded>=total||loaded%200<40)){flips=compute(bazaar);builtFor=v;}
+            var s=settings();var v=new BuildKey(SkyData.prices().version(),CraftCost.version(),s.flipMinWeek,s.flipTax,s.flipForge,s.flipHideCrowded);
+            boolean inputsChanged=builtFor==null||v.prices()!=builtFor.prices()||v.minWeek()!=builtFor.minWeek()||v.tax()!=builtFor.tax()||v.forge()!=builtFor.forge()||v.hideCrowded()!=builtFor.hideCrowded();
+            if(!v.equals(builtFor)&&(inputsChanged||QUEUE.isEmpty()||loaded>=total||loaded%200<40)){flips=compute(bazaar);builtFor=v;}
         }catch(RuntimeException ignored){}
     }
     /** Queues items with no saved recipes, then (after them) saved entries due a refresh. */
@@ -153,7 +161,7 @@ final class CraftFlips {
     /** Test hook: forget the in-memory index. */
     static void resetIndexForTests(){FETCHED.clear();MISSES.clear();STALE.clear();QUEUE.clear();indexRead=false;dirty=0;total=0;loaded=0;}
 
-    private static ProfitTrackers.Settings settings(){return ProfitTrackers.settings();}
+    private static EconomyTools.Settings settings(){return EconomyTools.settings();}
 
     static List<Flip> compute(Map<String,SkyData.Bazaar> bazaar){
         var s=settings();double keep=1-s.flipTax/100;
@@ -225,13 +233,13 @@ final class CraftFlips {
         if(shown.isEmpty())rows.add(new String[]{loading()?"§8Loading recipes "+loaded+"/"+Math.max(total,loaded)+"…":"§8No flips above your limits.",""});
         for(var f:shown)rows.add(new String[]{"§f"+name(f.id()),"§a+"+SkyText.coins(f.profit())+" §8"+Math.round(f.margin()*100)+"% §7"+SkyText.coins(f.week())+"/wk"+competitionTag(f)});
         if(!shown.isEmpty()&&loading())rows.add(new String[]{"§8recipes "+loaded+"/"+total+"…",""});
-        int[] size=ProfitScreens.size(font,rows);
+        int[] size=ItemValueScreens.size(font,rows);
         int spaceRight=w-right-8,spaceLeft=left-8;
         boolean useRight=spaceRight>=Math.min(size[0],spaceLeft)||spaceRight>=size[0];
         float scale=Math.max(0.5f,Math.min(1f,Math.min((float)Math.max(60,useRight?spaceRight:spaceLeft)/size[0],(float)(h-8)/size[1])));
         int sw=Math.round(size[0]*scale),sh=Math.round(size[1]*scale);
         int x=useRight?Math.min(w-sw-2,right+6):Math.max(2,left-6-sw),y=Math.max(4,Math.min(h-sh-4,top));
-        ProfitScreens.drawPanel(g,font,rows,x,y,scale);
+        ItemValueScreens.drawPanel(g,font,rows,x,y,scale);
         panel=new int[]{x,y,sw,sh,Math.round(scale*1000)};
         int row=rowAt(mx,my);
         if(row>=0){

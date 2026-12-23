@@ -24,9 +24,12 @@ final class CraftCost {
     private static final long MAX_AGE=7L*24*60*60*1000;
     private static final Map<String,List<Recipe>> RECIPES=new ConcurrentHashMap<>();
     private static final Set<String> PENDING=ConcurrentHashMap.newKeySet();
-    private static volatile long version;
+    enum LoadResult { CACHED,LOADED,FAILED,DEFERRED }
+    private static final RequestBackoff RETRY=new RequestBackoff(),HOST_RETRY=new RequestBackoff();
+    private static final java.util.concurrent.atomic.AtomicLong version=new java.util.concurrent.atomic.AtomicLong();
     private CraftCost(){}
-    static long version(){return version;}
+    static long version(){return version.get();}
+    static long retryVersion(long now){return RETRY.revision(now)+HOST_RETRY.revision(now);}
 
     /** NEU writes damage values as ID-N; trackers and the bazaar use ID:N. */
     static String neuId(String id){return id.replace(':','-');}
@@ -36,6 +39,7 @@ final class CraftCost {
         var out=new ArrayList<Recipe>();
         if(body==null||body.isBlank())return out;
         var o=JsonParser.parseString(body).getAsJsonObject();
+        if(!o.has("recipe")&&!o.has("recipes")&&!o.has("itemid")&&!o.has("internalname")&&!o.has("displayname")&&!o.has("crafttext"))throw new JsonParseException("Not an item recipe response");
         if(o.has("recipe")&&o.get("recipe").isJsonObject())add(out,o.getAsJsonObject("recipe"),"crafting");
         if(o.has("recipes")&&o.get("recipes").isJsonArray())for(var el:o.getAsJsonArray("recipes")){
             if(!el.isJsonObject())continue;var r=el.getAsJsonObject();
@@ -64,37 +68,46 @@ final class CraftCost {
     /** Recipes for an item, or null while they are still being fetched. Empty means none exist. */
     static List<Recipe> recipes(String id){
         var known=RECIPES.get(id);if(known!=null)return known;
-        if(PENDING.add(id)&&!SkyData.background(()->load(id)))PENDING.remove(id);
+        if(RETRY.ready(id,System.currentTimeMillis())&&PENDING.add(id)&&!SkyData.background(()->load(id)))PENDING.remove(id);
         return null;
     }
     /** Known recipes without starting a download, or null. */
     static List<Recipe> cached(String id){return RECIPES.get(id);}
-    /** Loads one item's recipes on the calling thread (disk cache first). Returns true if it downloaded. */
-    static boolean loadNow(String id){
-        if(RECIPES.containsKey(id)||!PENDING.add(id))return false;
-        var path=SkyData.folder().resolve("recipes").resolve(neuId(id).replaceAll("[^A-Za-z0-9_;-]","_")+".json");
-        boolean fresh=false;try{fresh=Files.exists(path)&&System.currentTimeMillis()-Files.getLastModifiedTime(path).toMillis()<MAX_AGE;}catch(Exception ignored){}
-        load(id);return !fresh;
+    /** Loads one item's recipes on the calling thread (disk cache first). Distinguishes cached/loaded recipes from temporary failures or deferred retries. */
+    static LoadResult loadNow(String id){
+        if(RECIPES.containsKey(id))return LoadResult.CACHED;
+        if(!RETRY.ready(id,System.currentTimeMillis())||!PENDING.add(id))return LoadResult.DEFERRED;
+        return load(id,false);
     }
     /** Downloads an item's recipes again on the calling thread, keeping the known ones if that fails. */
-    static void refresh(String id){if(PENDING.add(id))load(id,true);}
+    static LoadResult refresh(String id){return RETRY.ready(id,System.currentTimeMillis())&&PENDING.add(id)?load(id,true):LoadResult.DEFERRED;}
     /** Installs many recipes at once (from the craft-flip index) with one version bump. */
-    static void installAll(Map<String,List<Recipe>> all){if(all.isEmpty())return;all.forEach((k,v)->RECIPES.putIfAbsent(k,List.copyOf(v)));version++;}
+    static void installAll(Map<String,List<Recipe>> all){if(all.isEmpty())return;all.forEach((k,v)->RECIPES.putIfAbsent(k,List.copyOf(v)));version.incrementAndGet();}
     private static void load(String id){load(id,false);}
-    private static void load(String id,boolean force){
+    private static LoadResult load(String id,boolean force){
         try{
-            var dir=SkyData.folder().resolve("recipes");String file=neuId(id).replaceAll("[^A-Za-z0-9_;-]","_")+".json";var path=dir.resolve(file);
-            String body=null;
-            if(!force&&Files.exists(path)&&System.currentTimeMillis()-Files.getLastModifiedTime(path).toMillis()<MAX_AGE)body=Files.readString(path);
-            if(body==null){
-                body=SkyData.download(BASE+URLEncoder.encode(neuId(id),StandardCharsets.UTF_8)+".json");
-                if(body==null&&Files.exists(path))body=Files.readString(path);
-                else if(body!=null){Files.createDirectories(dir);var tmp=dir.resolve(file+".tmp");Files.writeString(tmp,body);Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING);}
-            }
-            if(body!=null){RECIPES.put(id,List.copyOf(parse(body)));version++;}
-        }catch(Exception e){if(!force){RECIPES.put(id,List.of());version++;}}
-        finally{PENDING.remove(id);}
+            var path=SkyData.folder().resolve("recipes").resolve(neuId(id).replaceAll("[^A-Za-z0-9_;-]","_")+".json");
+            return loadRecipe(id,force,path,SkyData::download,System.currentTimeMillis());
+        }finally{PENDING.remove(id);}
     }
+    /** Background loader boundary; the same path is exercised with local fixtures in checks. */
+    static LoadResult loadRecipe(String id,boolean force,Path path,java.util.function.Function<String,String> download,long now){
+        if(!RETRY.ready(id,now))return LoadResult.DEFERRED;
+        try{
+            List<Recipe> fallback=null;
+            if(Files.exists(path))try{fallback=List.copyOf(parse(Files.readString(path)));}catch(Exception ignored){}
+            if(!force&&fallback!=null&&now-Files.getLastModifiedTime(path).toMillis()<MAX_AGE){publish(id,fallback);return LoadResult.CACHED;}
+            if(!HOST_RETRY.ready("neu",now)){if(fallback!=null)publish(id,fallback);return LoadResult.DEFERRED;}
+            String body=download.apply(BASE+URLEncoder.encode(neuId(id),StandardCharsets.UTF_8)+".json");
+            if(body==null){if(fallback!=null)publish(id,fallback);failed(id,now);return LoadResult.FAILED;}
+            try{
+                var recipes=SkyData.cacheValidated(body,path,b->List.copyOf(parse(b)));
+                publish(id,recipes);RETRY.succeeded(id);HOST_RETRY.succeeded("neu");return LoadResult.LOADED;
+            }catch(RuntimeException e){if(fallback!=null)publish(id,fallback);failed(id,now);return LoadResult.FAILED;}
+        }catch(Exception e){failed(id,now);return LoadResult.FAILED;}
+    }
+    private static void failed(String id,long now){RETRY.failed(id,now);HOST_RETRY.failed("neu",now);}
+    private static void publish(String id,List<Recipe> recipes){var old=RECIPES.put(id,recipes);if(!recipes.equals(old))version.incrementAndGet();}
 
     /** Cheapest craft cost for one item, or null if it has no recipe or is still loading. */
     static Cost of(String id){return of(id,0,new HashSet<>());}
@@ -118,11 +131,11 @@ final class CraftCost {
     }
     private static double unit(String id,int depth,Set<String> path){
         if(id.equals("SKYBLOCK_COIN"))return 1;
-        double market=SkyData.marketPrice(id,ProfitTrackers.settings().valueSource);
+        double market=SkyData.marketPrice(id,EconomyTools.settings().valueSource);
         if(market>0)return market;
         var sub=of(id,depth+1,path);if(sub!=null)return sub.total();
         return SkyData.npc(id);
     }
     /** Test hook. */
-    static void install(String id,List<Recipe> recipes){RECIPES.put(id,List.copyOf(recipes));version++;}
+    static void install(String id,List<Recipe> recipes){RECIPES.put(id,List.copyOf(recipes));version.incrementAndGet();}
 }

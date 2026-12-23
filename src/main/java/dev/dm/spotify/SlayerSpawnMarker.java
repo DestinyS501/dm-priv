@@ -49,7 +49,7 @@ public final class SlayerSpawnMarker {
     }
     public static void scoreboard(){
         if(!settings.enabled)return;
-        sync();var lines=sidebar();quest=lines.stream().map(SlayerData::clean).anyMatch("Slayer Quest"::equals);
+        sync();var lines=sidebar();quest=lines.stream().anyMatch("Slayer Quest"::equals);
         timeline.sidebar(lines,System.nanoTime());
     }
     public static void particle(ClientboundLevelParticlesPacket packet){

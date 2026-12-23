@@ -1,10 +1,11 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.17.20' }
-version = '0.37.2+26.3'
+version = '0.33.10+26.3'
 group = 'dev.dm'
 base { archivesName = 'dm' }
 repositories { mavenCentral() }
-def parallaxJar = 'parallax-2026.12.1+26.3.jar'
+def parallaxJar = 'parallax-2026.12.3+26.3.jar'
 dependencies {
+    implementation files('libs/cascade-2026.12.2+26.3.jar')
     minecraft 'com.mojang:minecraft:26.3'
     implementation 'net.fabricmc:fabric-loader:0.20.1'
     implementation 'net.fabricmc.fabric-api:fabric-api:0.169.0+26.3'
@@ -21,7 +22,7 @@ tasks.register('prepareSvenSourceArchive') {
     inputs.dir('src')
     inputs.dir('gradle/wrapper')
     inputs.dir('research/caribou-sven/upstream/src/main/java/fr/siroz/cariboustonks/features/slayers/sven')
-    def buildInputs = ['build.gradle','settings.gradle','gradle.properties','gradlew','gradlew.bat','README.md','THIRD-PARTY-NOTICES.md','LICENSE-AUDIT.md','research/caribou-sven/SOURCE.md','research/caribou-sven/pack-source.py','research/caribou-sven/upstream/LICENSE']
+    def buildInputs = ['THIRD-PARTY-NOTICES.md','LICENSE-AUDIT.md','README.md','build.gradle','settings.gradle','gradle.properties','gradlew','gradlew.bat','research/caribou-sven/SOURCE.md','research/caribou-sven/pack-source.py','research/caribou-sven/upstream/LICENSE']
     inputs.files(buildInputs)
     outputs.file('research/caribou-sven/dm-source.zip')
     doLast {
@@ -43,6 +44,7 @@ tasks.register('prepareSvenSourceArchive') {
 tasks.named('jar') {
     dependsOn prepareSvenSourceArchive
     from("libs/${parallaxJar}") { into 'META-INF/jars' }
+    from('libs/cascade-2026.12.2+26.3.jar') { into 'META-INF/jars' }
     from('research/caribou-sven/dm-source.zip') { into 'META-INF' }
     from(['THIRD-PARTY-NOTICES.md','LICENSE-AUDIT.md']) { into 'META-INF' }
 
@@ -104,7 +106,6 @@ tasks.register('checkMixinPackaging') {
 }
 check.dependsOn checkMixinPackaging
 
-// Verify preservation, not legal clearance: unresolved rights remain explicit in the manifest.
 def verifyThirdPartyPackaging = { File archive ->
     new java.util.zip.ZipFile(archive).withCloseable { zip ->
         def parser = new groovy.json.JsonSlurper()
@@ -143,6 +144,7 @@ tasks.register('checkThirdPartyPackaging') {
     }
 }
 check.dependsOn checkThirdPartyPackaging
+
 
 // Single-file export. Preserve each dependency as a Fabric nested mod, including its licenses.
 def friendLibraries = ['fabric-api-0.169.0+26.3.jar', 'fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar']
@@ -190,3 +192,22 @@ tasks.register('checkFriendJar') {
         }
     }
 }
+
+// Keep the renderer as one shared Fabric library, including when Athen/Ionic also provide it.
+tasks.register('checkCascadePackaging') {
+    dependsOn jar
+    doLast {
+        new java.util.zip.ZipFile(tasks.jar.archiveFile.get().asFile).withCloseable { zip ->
+            def metadata = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+            def path = 'META-INF/jars/cascade-2026.12.2+26.3.jar'
+            assert metadata.jars.any { it.file == path }
+            assert metadata.depends.cascade == '>=2026.12.2'
+            assert java.util.Arrays.equals(zip.getInputStream(zip.getEntry(path)).bytes, file('libs/cascade-2026.12.2+26.3.jar').bytes)
+            assert zip.getEntry('META-INF/licenses/Cascade-BSD-3-Clause.txt') != null
+            assert zip.getEntry('META-INF/licenses/Cascade-Fonts-OFL-1.1.txt') != null
+            logger.lifecycle('Shared Cascade renderer, exact dependency bytes and BSD/OFL notices verified.')
+        }
+    }
+}
+check.dependsOn checkCascadePackaging
+tasks.named('checkFriendJar') { dependsOn checkCascadePackaging }

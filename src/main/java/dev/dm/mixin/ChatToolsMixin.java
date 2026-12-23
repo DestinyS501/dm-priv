@@ -21,7 +21,7 @@ abstract class ChatToolsMixin implements ChatHistoryAccess {
     @Shadow @Final private List<GuiMessage.Line> trimmedMessages;
     @Shadow private int chatScrollbarPos;
     @Unique public List<GuiMessage> dm$chatHistory(){return List.copyOf(allMessages);}
-    @Unique public List<GuiMessage.Line> dm$chatLines(){return Collections.unmodifiableList(trimmedMessages);}
+    @Unique public List<GuiMessage.Line> dm$chatLines(){return java.util.Collections.unmodifiableList(trimmedMessages);}
 
     // Run only after vanilla/other mods accept the message. The same prepared object is then
     // logged, wrapped and retained, preserving its signature, source, tag and clickable styles.

@@ -53,7 +53,7 @@ final class SpotifyChecks {
         var t=ChatLogic.track(JsonParser.parseString(body).getAsJsonObject(),now,20_000_000_000L);
         check(t.title().equals("Blinding Lights")&&t.artist().equals("The Weeknd, Guest"),"song and artist lines");
         check(t.id().equals("test-track")&&t.album().equals("Test album")&&t.lyricArtist().equals("The Weeknd"),"lyric metadata preserves primary artist separately");
-        check(t.artUrl().equals("https://i.scdn.co/image/ab67616d00004851cccc"),"smallest usable artwork (64 px)");
+        check(t.artUrl().equals("https://i.scdn.co/image/ab67616d00001e02bbbb"),"crisp card artwork (smallest at least 256 px)");
         check(t.durationMs()==200040&&t.progressMs()==61000&&t.playing(),"progress and length");
         check(t.positionMs(now)==61000&&t.positionMs(now+2_500_000_000L)==63500,"progress advances while playing");
         check(t.positionMs(now+900_000_000_000L)==200040,"progress never passes the end");

@@ -12,14 +12,9 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import java.util.*;
 
-/**
- * With an inventory or chat open, the profit trackers become interactive: hover any line for
- * session and all-time details, click Session / All-time to switch, right-click any line to copy just
- * that line, click an item to hide or show it. In inventories, the hovered item's full value and craft-up
- * breakdown is shown in a panel beside the inventory.
- */
-final class ProfitScreens {
-    private ProfitScreens(){}
+/** Item-price breakdown and Bazaar flip overlays; no profit tracking or inventory-gain scan. */
+final class ItemValueScreens {
+    private ItemValueScreens(){}
 
     static void initialize(){
         ScreenEvents.AFTER_INIT.register((mc,screen,w,h)->{
@@ -32,51 +27,16 @@ final class ProfitScreens {
     private static boolean interactive(){var mc=Minecraft.getInstance();return mc.player!=null&&mc.level!=null;}
 
     private static void draw(Screen screen,GuiGraphicsExtractor g,int mx,int my){
-        if(!interactive())return;
+        if(!interactive()||!(screen instanceof AbstractContainerScreen<?>)||!(screen instanceof ContainerScreenAccessor a))return;
         var font=Minecraft.getInstance().font;int w=g.guiWidth(),h=g.guiHeight();
-        var shown=new ArrayList<int[]>();
-        boolean checking=checkingValue(screen);
-        if(!checking)for(var t:ProfitTrackers.ALL){
-            if(!t.showHud())continue;
-            int row=t.rowAt(mx,my,w,h,null);
-            t.draw(g,w,h,true,row);
-            shown.add(t.bounds(w,h,true));
-            if(row>=0){
-                var tip=new ArrayList<Component>();for(String line:t.tooltip(t.rows(true).get(row)))tip.add(Component.literal(line));
-                g.setComponentTooltipForNextFrame(font,tip,mx,my);
-            }
-        }
-        if(screen instanceof AbstractContainerScreen<?> cs&&screen instanceof ContainerScreenAccessor a){
-            var st=ProfitTrackers.settings();
-            String title=screen.getTitle().getString();
-            if(st.flipsHud&&CraftFlips.bazaarMenu(SkyText.clean(title)))
-                CraftFlips.drawPanel(g,font,a.dm$leftPos(),a.dm$leftPos()+a.dm$imageWidth(),a.dm$topPos(),w,h,mx,my);
-            else CraftFlips.hidePanel();
-            if(!checking)ChestValue.draw(g,font,cs,a,w,h);
-            if(st.valuePanel)panel(g,font,a,w,h,shown);
-        }
-    }
-
-    /** Hovering an item that has a value: trackers step aside so they don't cover the tooltip or panel. */
-    static boolean checkingValue(Screen screen){
-        if(!(screen instanceof ContainerScreenAccessor a))return false;
-        var slot=a.dm$hoveredSlot();if(slot==null||!slot.hasItem())return false;
-        try{var lines=ItemValueTooltip.lines(slot.getItem());return lines!=null&&!lines[0].isEmpty();}catch(RuntimeException e){return false;}
+        var st=EconomyTools.settings();
+        if(st.flipsHud&&CraftFlips.bazaarMenu(SkyText.clean(screen.getTitle().getString())))
+            CraftFlips.drawPanel(g,font,a.dm$leftPos(),a.dm$leftPos()+a.dm$imageWidth(),a.dm$topPos(),w,h,mx,my);
+        else CraftFlips.hidePanel();
+        if(EconomyTools.sideValuePanelVisible())panel(g,font,a,w,h,List.of());
     }
     private static boolean click(Screen screen,double mx,double my,int button){
-        if(!interactive()||button>1)return false;
-        if(button==0&&screen instanceof AbstractContainerScreen<?>&&CraftFlips.click(mx,my))return true;
-        if(checkingValue(screen))return false;
-        var mc=Minecraft.getInstance();int w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight();
-        for(var t:ProfitTrackers.ALL){
-            if(!t.showHud())continue;
-            int[] local=new int[1];int row=t.rowAt(mx,my,w,h,local);
-            if(row<0)continue;
-            String copy=t.click(t.rows(true).get(row),local[0],button==1,mc.font::width);
-            if(copy!=null){mc.keyboardHandler.setClipboard(copy);DmChat.send("Copied: "+copy);}
-            return true;
-        }
-        return false;
+        return interactive()&&button==0&&screen instanceof AbstractContainerScreen<?> && CraftFlips.click(mx,my);
     }
 
     // ---- item value side panel ----
@@ -117,7 +77,7 @@ final class ProfitScreens {
     }
     /** Moved position: {x, y, scale×1000} clamped to the screen. */
     static int[] placed(int[] size,int w,int h){
-        var st=ProfitTrackers.settings();float scale=(float)st.panelScale;
+        var st=EconomyTools.settings();float scale=(float)st.panelScale;
         float fit=Math.min(1f,Math.min((float)(w-4)/size[0],(float)(h-8)/size[1]));
         scale=Math.max(0.3f,Math.min(scale,Math.max(fit,0.3f)*Math.max(1f,scale)));
         int sw=Math.round(size[0]*scale),sh=Math.round(size[1]*scale);
@@ -128,14 +88,14 @@ final class ProfitScreens {
         var slot=a.dm$hoveredSlot();if(slot==null||!slot.hasItem())return;
         var rows=panelRows(slot.getItem());if(rows==null)return;
         int[] s=size(font,rows);int pw=s[0],ph=s[1];
-        if(!ProfitTrackers.settings().panelAuto){var p=placed(s,w,h);drawPanel(g,font,rows,p[0],p[1],p[2]/1000f);return;}
+        if(!EconomyTools.settings().panelAuto){var p=placed(s,w,h);drawPanel(g,font,rows,p[0],p[1],p[2]/1000f);return;}
         int containerLeft=a.dm$leftPos(),containerRight=a.dm$leftPos()+a.dm$imageWidth();
         int spaceLeft=containerLeft-8,spaceRight=w-containerRight-8;
         boolean useLeft=spaceLeft>=spaceRight;
         // Keep clear of a tracker drawn on the preferred side.
         for(var b:avoid){boolean onLeft=b[0]+b[2]<=containerLeft;if(onLeft==useLeft&&(useLeft?spaceRight:spaceLeft)>=Math.min(pw,120)){useLeft=!useLeft;break;}}
         int space=Math.max(60,useLeft?spaceLeft:spaceRight);
-        float scale=Math.max(0.5f,Math.min(1f,Math.min((float)space/pw,(float)(h-8)/ph)))*(float)ProfitTrackers.settings().panelScale;
+        float scale=Math.max(0.5f,Math.min(1f,Math.min((float)space/pw,(float)(h-8)/ph)))*(float)EconomyTools.settings().panelScale;
         int sw=Math.round(pw*scale),sh=Math.round(ph*scale);
         int x=useLeft?Math.max(2,containerLeft-6-sw):Math.min(w-sw-2,containerRight+6);
         int y=Math.max(4,Math.min(h-sh-4,a.dm$topPos()));
@@ -146,33 +106,32 @@ final class ProfitScreens {
         return new HudStudio.Model(){
             Font font(){return Minecraft.getInstance().font;}
             public String title(){return "Item value panel";}
-            public String subtitle(){return ProfitTrackers.settings().panelAuto?"Beside the inventory · drag to pin it in place":"Pinned · Reset puts it back beside the inventory";}
+            public String subtitle(){return EconomyTools.settings().panelAuto?"Beside the inventory · drag to pin it in place":"Pinned · Reset puts it back beside the inventory";}
             public int[] bounds(int w,int h){var p=placed(size(font(),SAMPLE),w,h);return new int[]{p[0],p[1],p[3],p[4]};}
-            public void moveTo(double l,double t,int w,int h){var st=ProfitTrackers.settings();var b=bounds(w,h);st.panelAuto=false;st.panelX=Math.max(0,Math.min(l,w-b[2]))/Math.max(1,w);st.panelY=Math.max(0,Math.min(t,h-b[3]))/Math.max(1,h);}
-            public double scale(){return ProfitTrackers.settings().panelScale;}
-            public void scale(double v){ProfitTrackers.settings().panelScale=Math.max(0.5,Math.min(2,v));}
+            public void moveTo(double l,double t,int w,int h){var st=EconomyTools.settings();var b=bounds(w,h);st.panelAuto=false;st.panelX=Math.max(0,Math.min(l,w-b[2]))/Math.max(1,w);st.panelY=Math.max(0,Math.min(t,h-b[3]))/Math.max(1,h);}
+            public double scale(){return EconomyTools.settings().panelScale;}
+            public void scale(double v){EconomyTools.settings().panelScale=Math.max(0.5,Math.min(2,v));}
             public double maxScale(){return 2;}
             public boolean canCenterX(){return false;}
             public boolean centerX(){return false;}
             public void centerX(boolean on,int w,int h){}
-            public void reset(){var st=ProfitTrackers.settings();st.panelAuto=true;st.panelX=0.02;st.panelY=0.12;st.panelScale=1;}
-            public void draw(GuiGraphicsExtractor g){var p=placed(size(font(),SAMPLE),g.guiWidth(),g.guiHeight());drawPanel(g,font(),SAMPLE,p[0],p[1],p[2]/1000f);}
-            public void save(){ProfitTrackers.save();}
-            public java.util.function.BooleanSupplier enabled(){return ()->ProfitTrackers.settings().valuePanel;}
-            public Runnable toggle(){return ()->{var st=ProfitTrackers.settings();st.valuePanel=!st.valuePanel;ProfitTrackers.save();};}
-            public String note(){return "Drag it anywhere to pin it. Reset returns it to the side of the inventory, clear of your tracker HUD.";}
+            public void reset(){var st=EconomyTools.settings();st.panelAuto=true;st.panelX=0.02;st.panelY=0.12;st.panelScale=1;}
+            public void draw(GuiGraphicsExtractor g){if(!EconomyTools.sideValuePanelVisible())return;var p=placed(size(font(),SAMPLE),g.guiWidth(),g.guiHeight());drawPanel(g,font(),SAMPLE,p[0],p[1],p[2]/1000f);}
+            public void save(){EconomyTools.save();}
+            public java.util.function.BooleanSupplier enabled(){return EconomyTools::itemValueEnabled;}
+            public Runnable toggle(){return EconomyTools::toggleItemValue;}
+            public String note(){return "The module switch controls tooltip prices and the side panel together. Display options control each separately. Drag the panel to pin it; Reset restores automatic placement.";}
             public void controls(DmStudio.Form f,HudStudio page){
-                var s=ProfitTrackers.settings();
+                var s=EconomyTools.settings();
+                f.header("Display");
+                f.toggle("Show side breakdown panel","The price breakdown beside inventories, including this editor preview.",()->s.valuePanel,()->{s.valuePanel=!s.valuePanel;EconomyTools.save();});
+                f.toggle("Show tooltip estimates","Prices and the Shift breakdown in item lore.",()->s.valueTooltip,()->{s.valueTooltip=!s.valueTooltip;EconomyTools.save();});
                 f.header("Placement");
-                f.toggle("Beside the inventory","Follows the inventory, on the side clear of your tracker. Off keeps it where you drag it.",()->s.panelAuto,()->{s.panelAuto=!s.panelAuto;ProfitTrackers.save();});
-                f.header("Storage value");
-                f.toggle("Beside chests and backpacks","Total value of the open chest, backpack, ender chest or vault.",()->s.chestValue,()->{s.chestValue=!s.chestValue;ProfitTrackers.save();});
-                f.slider("Top items listed",0,15,1,()->s.chestTop,v->{s.chestTop=(int)Math.round(v);ProfitTrackers.save();},v->String.valueOf(Math.round(v)));
+                f.toggle("Beside the inventory","Follows the inventory. Off keeps the panel at its saved position.",()->s.panelAuto,()->{s.panelAuto=!s.panelAuto;EconomyTools.save();});
                 f.header("Tooltip");
-                f.toggle("Estimated Value on tooltips","The ◆ DM line; hold Shift for the tree.",()->s.valueTooltip,()->{s.valueTooltip=!s.valueTooltip;ProfitTrackers.save();});
-                f.choice("Value prices",List.of(SkyData.Source.values()),()->s.valueSource,v->{s.valueSource=v;ProfitTrackers.save();},v->v==SkyData.Source.INSTANT_BUY?"Bazaar instant buy":"Bazaar instant sell");
-                f.slider("Enchantments listed",0,20,1,()->s.enchantCap,v->{s.enchantCap=(int)Math.round(v);ProfitTrackers.save();},v->String.valueOf(Math.round(v)));
-                f.slider("Star materials listed",0,10,1,()->s.starCap,v->{s.starCap=(int)Math.round(v);ProfitTrackers.save();},v->String.valueOf(Math.round(v)));
+                f.choice("Value prices",List.of(SkyData.Source.values()),()->s.valueSource,v->{s.valueSource=v;EconomyTools.save();},v->v==SkyData.Source.INSTANT_BUY?"Bazaar instant buy":"Bazaar instant sell");
+                f.slider("Enchantments listed",0,20,1,()->s.enchantCap,v->{s.enchantCap=(int)Math.round(v);EconomyTools.save();},v->String.valueOf(Math.round(v)));
+                f.slider("Star materials listed",0,10,1,()->s.starCap,v->{s.starCap=(int)Math.round(v);EconomyTools.save();},v->String.valueOf(Math.round(v)));
             }
         };
     }

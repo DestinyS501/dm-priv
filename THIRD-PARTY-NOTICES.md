@@ -92,7 +92,7 @@ does not license the separate mod's implementation.
 
 ### Parallax — BSD-3-Clause
 
-Parallax 2026.12.1+26.3 is distributed unchanged as a nested Fabric mod.
+Parallax 2026.12.3+26.3 is distributed unchanged as a nested Fabric mod.
 Copyright (c) 2025, Starred. Source:
 <https://github.com/skies-starred/Parallax>.
 Its full notice is `Parallax.txt`; it was checked against upstream.
@@ -176,3 +176,16 @@ substitute for permission. Their inclusion is explicitly recorded as pending,
 not licensed by this document. Do not describe the current bundle as fully
 cleared for redistribution until those entries and DM's own code terms are
 resolved. See [LICENSE-AUDIT.md](LICENSE-AUDIT.md).
+
+
+## Glass music card renderer (0.33.5)
+
+Cascade 2026.12.2+26.3 by Starred is included as its original nested Fabric
+library (BSD-3-Clause, Copyright (c) 2025 Starred). The glass card layout and
+settings are DM's own implementation from the user's visual reference.
+The Cascade sans fonts are derivative works based on Geist (Vercel) and Google
+Noto under SIL OFL 1.1; the full supplied attribution/OFL text is preserved.
+Notices: META-INF/licenses/Cascade-BSD-3-Clause.txt and
+META-INF/licenses/Cascade-Fonts-OFL-1.1.txt.
+Source: https://github.com/skies-starred/cascade at aa3248d26c80542b025498149702916c022795e7.
+Existing unresolved DM asset/licence items remain unchanged.

@@ -1,82 +1,71 @@
 # DM
 
-A Hypixel SkyBlock client mod with one settings menu: **`/dm`**.
+DM 0.33.10+26.3 keeps the restored pre-tracker features with a compact settings interface.
 
-**DM 0.32.0** has matching builds for Minecraft **26.2** and **26.3**. Both require **Java 25+**.
+The requested exceptions remain under `/dm` → Tools: Bazaar flipper, item-price breakdown and the scrollable tooltip module. Right-click copy remains under Chat. Item prices, upgrades and craft-material estimates use cached public data. Shift expands item details; the wheel scrolls and Ctrl/Command + wheel zooms tooltips.
 
-| Minecraft | Minimum Fabric Loader | Release file |
-| --- | --- | --- |
-| 26.2 | 0.19.5 | `dm-0.32.0+26.2.jar` |
-| 26.3 | 0.20.1 | `dm-0.32.0+26.3.jar` |
+The four profit trackers, profit dashboards, session/kill-history replacements, drop-luck menu, storage-value overlay and tracker-triggered drop alerts are absent. No loot-feed or profit-recording tick hook is initialized. Existing saved histories are left on disk. Retained item/flip settings migrate read-only from dm-profit-trackers.json to the separate dm-item-tools.json when needed.
 
-## Install
+The original Spotify, combat, Slayer, mining, fishing, inventory and other pre-tracker DM features remain. DM-Sky stays separate. `/currentsong` remains available. Keep the matching Java 25, Fabric API and Fabric Language Kotlin dependencies. Native appearance, live Hypixel behavior and FPS require an in-game check.
 
-1. Download the jar matching your Minecraft version from [Releases](https://github.com/DestinyS501/dm-priv/releases).
-2. Close Minecraft, remove the old DM jar from `mods`, and add the new jar.
-3. Restart and open `/dm`.
+License notices are retained in THIRD-PARTY-NOTICES.md and META-INF/licenses; LICENSE-AUDIT.md records the outstanding redistribution gaps. No publication is performed by this rollback.
 
-Release jars bundle Fabric API, Fabric Language Kotlin and Parallax. Install only one DM jar. Existing settings and Spotify credentials stay in your instance; they are never included in a release. **DM-Sky stays separate**, with `/dmsky`. `/currentsong` remains available.
+The Item price breakdown module switch controls both tooltip prices and the side panel. Under Display, Show side breakdown panel and Show tooltip estimates can be set independently. A disabled side panel is also hidden in its editor preview. Existing Off states from 0.33.3 are migrated without moving or resizing the panel.
 
-If you use NoammAddons, **1.3.7 for your Minecraft version is recommended**. Noamm 1.3.5 has a known incompatibility with DM's title-font hook.
 
-## Feature Library
+## Performance and reliability (0.33.10)
 
-Click anywhere on a card to open its settings. The on/off switch works independently. Search finds features across sections.
+Public price responses are validated before replacing caches; failed sources keep their last valid data. Recipe and last-sale failures back off rather than retrying on every hover. Small tax/filter edits now recompute craft flips, and tooltip caches track each setting and metadata refresh without arithmetic collisions. Item metadata retains only the arrays needed for gemstone/star costs. Hovered immutable item data is copied once for both tooltip and side panel. Text fitting and chat-copy previews preserve complete Unicode characters. Dark End ignores brief sidebar gaps before disabling its palette.
 
-Scrollable categories and settings panels show a bright cyan scrollbar and **Scroll for more ↓**. At the bottom, the hint changes to **Scroll back ↑**. The hint stays clear of settings and fixed Apply/Revert buttons.
+Builds for Minecraft 26.2 and 26.3 are checked separately; use the jar matching your game version. No new gameplay features were added. Existing RNG ranges/latches, boss-cue timing, Spotify settings and separate DM-Sky are unchanged. In-game appearance, live Hypixel behavior and FPS remain unmeasured.
 
-The local 26.3 Feature Library scrolls continuously, showing partial cards at the top and bottom. Use the wheel/trackpad or drag the cyan scrollbar. Card switches stay independent; clipped portions cannot receive clicks.
+## Glass music card (0.33.5, Minecraft 26.3)
 
-| Section | Features |
-| --- | --- |
-| Slayer | Boss/cocoon titles, spawn markers, progress HUD, highlights, T5 Sven, Voidgloom laser colour/thickness and countdown, held-katana controls, RNG goals, 70% meter alert and rare-drop audio. |
-| Mining | Corpse labels, Trevor rarity title, Will-o'-wisp and Rogue Sword reminders, Dark End controls. |
-| Hollows | Structure detection, landmark visibility, label choices and survey records. |
-| Fishing | Fishing helper and rare sea-creature effects. |
-| Spotify | Song display, fonts, gradients, background, optional synced lyric line, party sharing and account controls. |
-| Chat | Channel groups, compacting, highlights, emoji and GIF tools. |
-| Tools | Mob damage-flash colour/strength, loadout-change title, inventory HUD/image, Ragnarok cooldown, Fire Veil display, player scaling, island command keybinds, reminders, coordinates and M7 arrow summaries. |
+Song display now offers a Glass preset inspired by the supplied music-player
+reference. Its appearance is DM's own layout using Cascade's shared renderer:
+rounded translucent gradient, bounded optional backdrop blur and shadow, rounded
+cover art, clean sans font, artist, smooth progress/knob, independent time labels
+and a cover-corner status dot. Layout stays fixed when the track name changes.
+Move/resize and centre locks work as before, with smooth scaling in Glass.
 
-The duplicate **HUDs** and **Other mods** sections are removed. Each HUD stays with its feature. There are no UI stars or favourites. The optional Dark End palette needs its separate resource overlay.
+Open /dm → Spotify → Song display. Glass uses Layout, Style and Lyrics tabs.
+Width, typography, colours, album-derived/custom gradients, tint, radius, border,
+blur, opacity, shadow and detail visibility can be adjusted. Changes remain a
+draft until Apply; Revert restores the saved look. Classic/Compact/Detailed and
+all saved appearance, position and lyric settings still load without conversion.
 
-**Mob damage flash** is under Tools. Toggle it, choose a colour and adjust strength from 0–100%. It changes the normal hurt/death flash for mobs; players and armour stands retain their normal overlay. Turning it off restores vanilla red. The feature is off by default for new installations.
+Artwork uses the smallest available Spotify cover at least 256 px (falling back
+to the largest smaller cover), one 256×256 texture and the existing bounded
+worker/CDN guard. Cover colours are sampled once on that worker, not per frame.
+No new Spotify scopes/polls or lyrics requests are added. Lyrics retain their
+existing timing, word highlighting, offset and approximation indicator.
 
-## Move a HUD
+Cascade 2026.12.2+26.3 is nested once as a shared Fabric dependency; Athen/Ionic
+can supply the same library. BSD-3-Clause and the bundled font's OFL attribution
+are included. Thumbnails skip blur/shadow. Blur strength 0 disables its GPU pass;
+turning off shadow disables that pass too. Native visuals and FPS require a game
+check; headless tests do not measure either. DM-Sky stays separate.
 
-Open its feature and choose **Move & resize**. Drag the HUD on the full-screen grid, scroll to resize, and use **Centre X / Centre Y** to align it. **Done** returns to the feature settings. Spotify keeps its **Apply/Revert** workflow. Existing positions and appearance settings are retained.
+0.33.6 refines cover-derived gradients without adding a foreign blue tint to single-colour/neutral covers. Lyrics retain a bounded 350 ms tail across supplied ends and blanks; new lyrics always take priority, and offsets keep their existing sign (positive advances, negative delays).
 
-## Song requests and custom drop sounds
+## 0.33.7 — Tooltip, artwork and RNG controls
 
-Anyone in Hypixel party chat can type `!cl`. Each DM user with Spotify linked and **Party song sharing** enabled replies with their own song. The outgoing queue and request cooldown remain active. `/currentsong` shows the song locally.
+Tooltip scrolling and zoom survive lore/countdown updates on the same SkyBlock item; changed items still reset. Width-limited zoom reverses immediately. Album artwork upload/download failures share a bounded retry gate, preserve newer cover requests, and stop cleanly on shutdown.
 
-In the local 26.3 build, **Spotify → Song display → Style → Lyrics** adds one lyric line below the song, with karaoke highlighting. Choose **Apply** to save. Matching timed lyrics come from [LRCLIB](https://lrclib.net/docs); songs without them keep the normal display. Adjust **Lyric timing offset** if needed. The existing Spotify poll observes manual skips/seeks, normally within about 5 seconds; word timings are used when available. **Karaoke highlighting** keeps upcoming words neutral and fills sung words with the HUD accent. **Estimate missing word timing** adds an approximate sweep to line-only songs, marked `~`; turn it off to keep those words neutral. There is no audio recognition.
+Open `/dm` → Slayer → **RNG goal** for the switch-off reminder. Minimum/maximum progress and crossing tolerance are editable drafts; press Apply range. Tolerance 0 makes the range strict. Defaults remain 69.9–70.1% with +0.4 percentage-point tolerance for a small observed crossing. Above-range initial readings never catch up; prior once-per-item latches persist through edits and restarts. A confirmed reset roughly10 percentage points below the lower bound or an explicit drop/reset re-arms. The title/preview use actual progress. Existing image, audio, duration and selected-item tracking remain.
 
-For custom audio, open `/dm` → **Slayer** → **Rare drop sounds**. Drop an audio file onto the page or import its path, choose it, and preview. WAV, OGG and AIFF work across systems; MP3/M4A import is available on macOS. Imports keep up to five seconds from a source smaller than 20 MB. Files stay local and are not bundled in exported jars.
+Only Minecraft 26.3 has been rebuilt for 0.33.8. Headless checks do not verify native rendering, live events or FPS.
 
-Rare-drop playback follows SkyHanni's **tracker rare-drop titles** and minimum-value setting. It preserves NoPo's animation. Hook signatures were checked against SkyHanni 9.5.0 for 26.2 and 9.8.0 for 26.3; other versions may need an updated hook.
+## 0.33.8 — Compact settings
 
-## RNG 70% alert
+Open `/dm` for a centred settings window with a category sidebar, global search and one row per feature. Click a row to open its settings; the switch changes its enabled state directly. Back returns to your search, category and scroll position. Narrow windows use an icon rail and stack related controls.
 
-The existing cat, title and boom trigger once for a selected Slayer or Dungeon meter at **69.9–70.1%**, or a small observed crossing up to 70.5%. Duplicate updates and reopened menus do not repeat it. A genuine reset re-arms it.
+Settings scroll smoothly with a wheel or trackpad, with a visible scrollbar and keyboard navigation. HUD pages show settings first: choose **Move & resize** to display and position a HUD. Scroll to resize continuously, use arrow keys to nudge, and use Exact size for a precise percentage. Existing HUD positions and centre locks are preserved. Spotify appearance stays a draft until Apply; Compare preview is optional.
 
-Slayer progress is read before chat filters. A Dungeon meter needs **one initial RNG-menu sync** before DM can accumulate completed-run progress. Locally accumulated values are estimates until corrected by a fresh menu reading. DM does not open menus automatically.
+Parallax is updated to 2026.12.3+26.3. Cascade 2026.12.2+26.3 is already the latest compatible published version. Gameplay, tooltip identity/zoom, artwork retries, RNG range/latches, commands and DM-Sky separation remain unchanged. This candidate passed local headless checks; native rendering, feel and FPS remain unmeasured.
 
-## Build and validation
+## 0.33.9 — RNG goal reminder
 
-The main source targets 26.3. See [26.2 build instructions](compat/README.md) for the matching port. With a Java 25 JDK:
+RNG goal reminds you to **TURN OFF RNG METER** when a selected item in any observed RNG meter reaches your chosen percentage range. Set Minimum progress, Maximum progress and optional Crossing tolerance, then **Apply range**. The default remains approximately 70%; existing custom ranges, cat image, boom and once-per-item progress are preserved. DM only reminds you; selection changes are manual. Full-meter progress and ETA are available through the optional link and are separate from your cutoff.
 
-```sh
-./gradlew build checkFriendJar
-```
-
-The normal jar is in `build/libs`. The `friendJar` task creates the self-contained export, which is renamed to the ordinary release filename above. Exact dependency jars are in `libs/`; private settings, imported media and build outputs are ignored by Git.
-
-Both builds passed **23,759 headless behavior assertions**, mixin packaging and portable-dependency checks. These include small-window layouts, whole-card/toggle routing, search, scrolling, HUD centering and the earlier feature regressions. **This release's native UI, live Hypixel behavior and FPS have not been tested.**
-
-The library caches visible-card layout, wrapped text and small icon textures. It uses simple fills, with no blur pass or additional gameplay scans. This is not an FPS measurement.
-
-## Sources and notices
-
-Each release jar includes corresponding DM/Sven source and third-party license notices under `META-INF/`. RNG image attribution and goal-data sources are in [DM-RNG-Assets.txt](src/main/resources/META-INF/DM-RNG-Assets.txt). Custom user audio and personal configs are excluded.
-
-The [third-party inventory](THIRD-PARTY-NOTICES.md) distinguishes adapted code/data, bundled libraries and optional integrations. **The current bundle is not fully cleared for redistribution:** DM's own source/relink terms and permissions for the Apple font, cat photograph and 33 custom emoji images remain unresolved. See the [license audit](LICENSE-AUDIT.md) before preparing another release. Notice/source packaging checks do not constitute permission clearance.
+RNG goal also reads Experimentation Table RNG, Crystal Nucleus, Frozen Corpses, and other named RNG-meter menus. Menu targets and XP ratios are read live rather than restricted to the bundled drop list. Other RNG meters is enabled by default; existing Slayer/Dungeon switches are preserved. Selections/totals must first be observed; additional meter families use menu readings and explicitly named server totals, without guessing hidden progress or boosts.

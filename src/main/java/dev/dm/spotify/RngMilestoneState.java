@@ -4,7 +4,6 @@ import java.util.*;
 
 /** Persistent, profile-separated milestone latches. Re-reading or changing screens cannot re-arm one. */
 final class RngMilestoneState {
-    static final double LOW=.699,HIGH=.701,CROSS_LIMIT=.705;
     static final class Entry {
         String item="",name="";long value=-1,goal=-1;
         boolean estimated;
@@ -22,18 +21,19 @@ final class RngMilestoneState {
     }
     static String itemKey(String name){return RngMeterReading.normalized(name);}
     Entry entry(String scope,String meter){return entries.computeIfAbsent(scope+"|"+meter,k->new Entry());}
-    boolean update(String scope,RngMeterReading r,boolean mayAlert){
+    boolean update(String scope,RngMeterReading r,boolean mayAlert){return update(scope,r,mayAlert,RngAlertRange.DEFAULT);}
+    boolean update(String scope,RngMeterReading r,boolean mayAlert,RngAlertRange range){
         if(scope==null||scope.isBlank()||r==null||r.value()<0)return false;
         var e=entry(scope,r.meter());
         if(e.alerted==null)e.alerted=new HashSet<>();
-        long previous=e.value;String previousItem=e.item;
+        long previous=e.value,previousGoal=e.goal;String previousItem=e.item;
         // Small corrections near the boundary must never turn into another cycle.
-        if(previous>=0&&r.value()<previous&&r.goal()>0&&r.value()<r.goal()*.60)e.alerted.clear();
+        if(previous>=0&&r.value()<previous&&r.goal()>0&&r.value()<r.goal()*range.resetBelow())e.alerted.clear();
         e.item=itemKey(r.name());e.name=r.name();e.value=r.value();e.goal=r.goal();e.estimated=r.estimated();
         if(e.item.isEmpty()||e.goal<=0)return false;
         double ratio=e.value/(double)e.goal;
-        boolean near=ratio>=LOW-1e-10&&ratio<=HIGH+1e-10;
-        boolean crossed=previousItem.equals(e.item)&&previous>=0&&previous/(double)e.goal<.70&&ratio>=.70&&ratio<=CROSS_LIMIT+1e-10;
+        boolean near=range.near(ratio);
+        boolean crossed=previousItem.equals(e.item)&&previous>=0&&previousGoal>0&&range.crossed(previous/(double)previousGoal,ratio);
         if(!mayAlert||e.alerted.contains(e.item)||!near&&!crossed)return false;
         e.alerted.add(e.item);return true;
     }

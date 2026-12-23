@@ -95,6 +95,9 @@ public final class BehaviorTest {
         assertions+=LoadoutTitleChecks.run();
         assertions+=RareDropChecks.run();
         assertions+=LibraryChecks.run();
+        assertions+=EconomyToolsChecks.run();
+        assertions+=ReliabilityChecks.run();
+        assertions+=TooltipScrollChecks.run();
         assertions+=RngMilestoneChecks.run();
         assertions+=KatanaChecks.run();
         assertions+=TitleFontChecks.run();
@@ -107,7 +110,6 @@ public final class BehaviorTest {
         assertions+=SpawnCycleChecks.run();
         assertions+=MixinSelectorChecks.run();
         assertions+=MigrationChecks.run();
-        assertions+=ProfitChecks.run();
         check(!new InventoryHud.Settings().enabled && !new InventoryHud.Settings().imageEnabled);
         check(!new CorpseEsp.Settings().enabled && !new SlayerSpawnMarker.Settings().enabled);
         check(!new SlayerVisuals.Settings().enabled);
@@ -115,6 +117,8 @@ public final class BehaviorTest {
         check(!freshHollows.enabled && !freshHollows.blockScan && !freshHollows.throughWalls);
         for (var feature : ModulePreferences.Feature.values()) check(!ModulePreferences.enabled(feature));
         assertions+=SpotifyChecks.run();
+        assertions+=SpotifyGlassChecks.run();
+        assertions+=ArtworkRequestChecks.run();
         assertions+=SpotifyLyricsChecks.run();
         assertions+=KaraokeChecks.run();
         assertions+=ScaleMeChecks.run();

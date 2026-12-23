@@ -19,11 +19,13 @@ final class LastSold {
     static final long FOUND_MS=3*3600_000L,MISSING_MS=24*3600_000L,GAP_MS=1_500;
     private static final Map<String,Sale> CACHE=new ConcurrentHashMap<>();
     private static final Set<String> QUEUE=Collections.synchronizedSet(new LinkedHashSet<>());
+    private static final RequestBackoff RETRY=new RequestBackoff();
     private static volatile long version;
     private static volatile boolean dirty;
     private static ScheduledExecutorService worker;
 
     static long version(){return version;}
+    static long retryVersion(long now){return RETRY.revision(now);}
     private static Path file(){return SkyData.folder().resolve("last-sold.json");}
 
     static synchronized void start(){
@@ -38,7 +40,7 @@ final class LastSold {
     /** The last sale price for this id (bazaar key or item id), or 0 while unknown; queues a lookup if stale. */
     static double price(String key,SkyData.Source source){
         var s=CACHE.get(key);long now=System.currentTimeMillis();
-        if(s==null||now-s.fetchedAt()>(s.soldAt()>0?FOUND_MS:MISSING_MS)){if(worker!=null&&lookupable(key))QUEUE.add(key);}
+        if(s==null||now-s.fetchedAt()>(s.soldAt()>0?FOUND_MS:MISSING_MS)){if(worker!=null&&lookupable(key)&&RETRY.ready(key,now))QUEUE.add(key);}
         return s==null?0:s.price(source);
     }
     static Sale sale(String key){return CACHE.get(key);}
@@ -47,16 +49,20 @@ final class LastSold {
     private static void step(){
         String key;
         synchronized(QUEUE){var it=QUEUE.iterator();if(!it.hasNext())return;key=it.next();it.remove();}
-        var cur=CACHE.get(key);long now=System.currentTimeMillis();
+        lookup(key,SkyData.prices().bazaar().containsKey(key),System.currentTimeMillis(),SkyData::download);
+    }
+    static void lookup(String key,boolean bazaar,long now,java.util.function.Function<String,String> download){
+        var cur=CACHE.get(key);
         if(cur!=null&&now-cur.fetchedAt()<(cur.soldAt()>0?FOUND_MS:MISSING_MS))return;
-        boolean bazaar=SkyData.prices().bazaar().containsKey(key);
+        if(!RETRY.ready(key,now))return;
         Sale sale;
-        if(bazaar)sale=parseBazaar(SkyData.download("https://sky.coflnet.com/api/bazaar/"+key+"/history/week"),now);
+        if(bazaar)sale=parseBazaar(download.apply("https://sky.coflnet.com/api/bazaar/"+key+"/history/week"),now);
         else{
-            sale=parseAuction(SkyData.download("https://sky.coflnet.com/api/item/price/"+key+"/history/week"),now);
-            if(sale!=null&&sale.soldAt()==0)sale=parseAuction(SkyData.download("https://sky.coflnet.com/api/item/price/"+key+"/history/month"),now);
+            sale=parseAuction(download.apply("https://sky.coflnet.com/api/item/price/"+key+"/history/week"),now);
+            if(sale!=null&&sale.soldAt()==0)sale=parseAuction(download.apply("https://sky.coflnet.com/api/item/price/"+key+"/history/month"),now);
         }
-        if(sale==null)return; // network error: try again when next asked
+        if(sale==null){RETRY.failed(key,now);return;}
+        RETRY.succeeded(key);
         CACHE.put(key,sale);dirty=true;version++;
     }
 
@@ -66,12 +72,15 @@ final class LastSold {
         long best=0;double price=0;
         try{
             var el=JsonParser.parseString(body.isEmpty()?"[]":body);
-            if(el.isJsonArray())for(var e:el.getAsJsonArray()){
+            if(!el.isJsonArray())return null;
+            for(var e:el.getAsJsonArray()){
                 var o=e.getAsJsonObject();if(o.has("volume")&&o.get("volume").getAsDouble()<=0)continue;
-                double avg=o.has("avg")?o.get("avg").getAsDouble():0;long t=time(o,"time");
+                if(!o.has("avg")||!o.has("time"))return null;
+                double avg=o.get("avg").getAsDouble();long t=time(o,"time");
+                if(!Double.isFinite(avg)||avg<0||t<=0)return null;
                 if(avg>0&&t>best){best=t;price=avg;}
             }
-        }catch(RuntimeException e){return new Sale(0,0,0,now);}
+        }catch(RuntimeException e){return null;}
         return new Sale(price,price,best,now);
     }
     static Sale parseBazaar(String body,long now){
@@ -79,11 +88,14 @@ final class LastSold {
         long best=0;double buy=0,sell=0;
         try{
             var el=JsonParser.parseString(body.isEmpty()?"[]":body);
-            if(el.isJsonArray())for(var e:el.getAsJsonArray()){
-                var o=e.getAsJsonObject();double b=num(o,"buy"),s=num(o,"sell");long t=time(o,"timestamp");
+            if(!el.isJsonArray())return null;
+            for(var e:el.getAsJsonArray()){
+                var o=e.getAsJsonObject();if(!o.has("timestamp")||!o.has("buy")&&!o.has("sell"))return null;
+                double b=num(o,"buy"),s=num(o,"sell");long t=time(o,"timestamp");
+                if(!Double.isFinite(b)||!Double.isFinite(s)||b<0||s<0||t<=0)return null;
                 if((b>0||s>0)&&t>best){best=t;buy=b;sell=s;}
             }
-        }catch(RuntimeException e){return new Sale(0,0,0,now);}
+        }catch(RuntimeException e){return null;}
         return new Sale(buy,sell,best,now);
     }
     private static double num(JsonObject o,String k){var e=o.get(k);return e==null||e.isJsonNull()?0:e.getAsDouble();}

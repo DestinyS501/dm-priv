@@ -11,6 +11,7 @@ import java.util.function.IntConsumer;
  */
 final class ColorPage extends DmStudio {
     private static final int[] PRESETS={0xB88CFF,0x69DCEC,0x91E9B0,0xFFD36A,0xFF7B7B,0xFF2EB2,0x1DB954,0xFFFFFF};
+    private float sampleScale;
     private final int saved;private int draft;private final IntConsumer apply;private final String sample;
     ColorPage(String title,int current,String sample,DmHome.Category section,IntConsumer apply){super(title,section);this.saved=current&0xFFFFFF;this.draft=saved;this.apply=apply;this.sample=sample;}
     static void open(DmStudio from,String title,int current,String sample,IntConsumer apply){from.open(()->new ColorPage(title,current,sample,from.section,apply));}
@@ -19,8 +20,10 @@ final class ColorPage extends DmStudio {
     @Override String subtitle(){return "Pick a preset or mix your own. Apply saves it.";}
     @Override String inspectorTitle(){return "Colour";}
     @Override boolean compactDrawerDefaultOpen(){return true;}
-    @Override int workTop(){return 70;}
+    @Override int workTop(){return DmLibraryLayout.colorPreviewTop(workH);}
     @Override void build(){
+        int previewH=Math.max(0,workTop()-6),box=Math.min(48,Math.max(0,previewH-16));
+        sampleScale=DmLibraryLayout.sampleScale(DmUi.boldWidth(sample),workW-box-26,previewH-30);
         var w=work;
         w.header("Presets");
         w.add(22,null,(x,y,width)->{
@@ -42,12 +45,18 @@ final class ColorPage extends DmStudio {
         f.button("Cancel",DmUi.Kind.SECONDARY,this::back);
     }
     @Override void drawWorkspace(GuiGraphicsExtractor g,int mx,int my,float delta){
-        int x=workX,y=workY+2,w=workW,h=64;
+        int x=workX,y=workY+2,w=workW,h=Math.max(0,workTop()-6);
+        if(h<20)return;
+        int box=Math.min(48,Math.max(0,h-16)),tx=x+box+18;
+        g.enableScissor(x,y,x+w,y+h);
         DmUi.round(g,x,y,w,h,DmUi.PANEL);
-        DmUi.round(g,x+8,y+8,48,48,0xFF000000|draft);
-        var pose=g.pose();pose.pushMatrix();pose.translate(x+66,y+22);pose.scale(2,2);
-        g.text(DmUi.font(),Component.literal(sample).withStyle(s->s.withBold(true).withColor(draft)),0,0,0xFFFFFFFF,true);
-        pose.popMatrix();
-        DmUi.text(g,DmUi.hex(draft),x+66,y+44,DmUi.MUTED);
+        DmUi.round(g,x+8,y+8,box,box,0xFF000000|draft);
+        if(sampleScale>0){
+            var pose=g.pose();pose.pushMatrix();pose.translate(tx,y+8);pose.scale(sampleScale,sampleScale);
+            g.text(DmUi.font(),Component.literal(sample).withStyle(s->s.withBold(true).withColor(draft)),0,0,0xFFFFFFFF,true);
+            pose.popMatrix();
+        }
+        DmUi.text(g,DmUi.hex(draft),tx,y+h-12,DmUi.MUTED);
+        g.disableScissor();
     }
 }

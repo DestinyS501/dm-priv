@@ -10,7 +10,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 /**
- * Public SkyBlock reference data used by the profit trackers and item value: bazaar quick status,
+ * Public SkyBlock reference data used by item value and Bazaar flips: bazaar quick status,
  * lowest BIN, Hypixel's item list (names, NPC prices, icons, upgrade/gemstone costs) and the public
  * SkyHanni repo item lists. Same sources SkyHanni reads, so values match. Everything is fetched on
  * one background thread, cached under config/dm-skydata and published as immutable snapshots;
@@ -29,20 +29,19 @@ final class SkyData {
         /** Days of normal instant-buy sales needed to sell the items already listed ahead of you. */
         double daysListed(){return buyWeek<=0?Double.POSITIVE_INFINITY:listed/(buyWeek/7);}
     }
-    record Info(String id,String name,String tier,String material,String model,String skin,String skinSignature,double npc,JsonObject raw) {}
+    record Info(String id,String name,String tier,String material,String model,String skin,String skinSignature,double npc,JsonArray gemstoneSlots,JsonArray upgradeCosts) {}
     record Prices(Map<String,Bazaar> bazaar,Map<String,Double> bin,long version) {}
     record Items(Map<String,Info> byId,Map<String,String> byName,Map<String,Set<String>> slayer,Set<String> fishing,Map<String,String> reforgeStones) {}
 
     static final String BAZAAR="https://api.hypixel.net/v2/skyblock/bazaar";
     static final String BIN="https://api.eliteskyblock.com/resources/auctions/neu?mode=smooth";
     static final String ITEMS="https://api.hypixel.net/v2/resources/skyblock/items";
-    static final String SLAYER_ITEMS="https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/SlayerProfitTrackerItems.json";
-    static final String FISHING_ITEMS="https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/FishingProfitItems.json";
     static final String REFORGES="https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/reforgestones.json";
     private static final long PRICE_MS=5*60_000L,ITEM_MS=6*60*60_000L;
 
     private static volatile Prices prices=new Prices(Map.of(),Map.of(),0);
     private static volatile Items items=new Items(Map.of(),Map.of(),Map.of(),Set.of(),Map.of());
+    private static volatile long itemVersion;
     private static volatile String status="Prices not loaded yet.";
     private static ScheduledExecutorService worker;
     private static HttpClient http;
@@ -52,7 +51,7 @@ final class SkyData {
     static Prices prices(){return prices;}
     static Items items(){return items;}
     static String status(){return status;}
-    static long version(){return prices.version()*31+items.byId().size()+LastSold.version()*7919;}
+    static long itemVersion(){return itemVersion;}
 
     static synchronized void start(){
         if(worker!=null)return;
@@ -65,9 +64,11 @@ final class SkyData {
     }
     static synchronized void stop(){LastSold.stop();if(worker!=null){worker.shutdownNow();worker=null;}}
     /** Runs low-priority work (recipe downloads) on the data thread. */
-    static boolean background(Runnable task){var w=worker;if(w==null)return false;w.execute(task);return true;}
-    static String download(String url){
-        try{var req=HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20)).header("User-Agent","DM-Mod/1.0").GET().build();
+    static boolean background(Runnable task){var w=worker;if(w==null)return false;try{w.execute(task);return true;}catch(RejectedExecutionException e){return false;}}
+    static String download(String url){return download(url,20);}
+    private static HttpRequest request(String url,int timeoutSeconds){return HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(timeoutSeconds)).header("User-Agent","DM-Mod/1.0").header("Accept","application/json").GET().build();}
+    static String download(String url,int timeoutSeconds){
+        try{var req=request(url,timeoutSeconds);
             var res=http.send(req,HttpResponse.BodyHandlers.ofString());return res.statusCode()==200?res.body():res.statusCode()==404?"":null;
         }catch(InterruptedException e){Thread.currentThread().interrupt();return null;}catch(Exception e){return null;}
     }
@@ -173,47 +174,58 @@ final class SkyData {
     }
 
     // ---------- loading ----------
-    private static void loadCache(){
-        try{
-            var bz=readCache("bazaar.json");var bin=readCache("bin.json");
-            if(bz!=null||bin!=null)prices=new Prices(bz==null?Map.of():parseBazaar(bz),bin==null?Map.of():parseBin(bin),1);
-            var it=readCache("items.json");var sl=readCache("slayer-items.json");var fi=readCache("fishing-items.json");var rf=readCache("reforgestones.json");
-            if(it!=null)items=build(it,sl,fi,rf);
-            if(bz!=null)status="Using saved prices until the next refresh.";
-        }catch(RuntimeException e){status="Saved price data could not be read.";}
+    private static <T> T parsed(String body,java.util.function.Function<String,T> parser){
+        if(body==null)return null;try{return parser.apply(body);}catch(RuntimeException e){return null;}
     }
+    private static void loadCache(){
+        var bz=parsed(readCache("bazaar.json"),SkyData::parseBazaar);
+        var bin=parsed(readCache("bin.json"),SkyData::parseBin);
+        if(bz!=null||bin!=null)prices=new Prices(bz==null?Map.of():bz,bin==null?Map.of():bin,1);
+        var it=parsed(readCache("items.json"),body->build(body,null,null,null));
+        var rf=parsed(readCache("reforgestones.json"),SkyData::parseReforges);
+        if(it!=null){items=withReforges(it,rf==null?Map.of():rf);itemVersion++;}
+        if(bz!=null||bin!=null)status="Using saved prices until the next refresh.";
+    }
+    private static Items withReforges(Items it,Map<String,String> rf){
+        return new Items(it.byId(),it.byName(),it.slayer(),it.fishing(),rf);
+    }
+    private static Map<String,String> parseReforges(String body){var result=build(null,null,null,body).reforgeStones();if(result.isEmpty())throw new JsonParseException("Missing reforges");return result;}
     private static void refreshItems(){
-        try{
-            var it=fetch(ITEMS,"items.json");var sl=fetch(SLAYER_ITEMS,"slayer-items.json");var fi=fetch(FISHING_ITEMS,"fishing-items.json");var rf=fetch(REFORGES,"reforgestones.json");
-            var cur=items;
-            items=build(it!=null?it:readCache("items.json"),sl!=null?sl:readCache("slayer-items.json"),fi!=null?fi:readCache("fishing-items.json"),rf!=null?rf:readCache("reforgestones.json"));
-            if(items.byId().isEmpty())items=cur;
-        }catch(RuntimeException e){status="Item list refresh failed; keeping the saved list.";}
+        var it=fetch(ITEMS,"items.json",body->build(body,null,null,null));
+        var rf=fetch(REFORGES,"reforgestones.json",SkyData::parseReforges);
+        if(it!=null||rf!=null){var cur=items;items=withReforges(it==null?cur:it,rf==null?cur.reforgeStones():rf);itemVersion++;}
     }
     private static void refreshPrices(){
-        try{
-            var bz=fetch(BAZAAR,"bazaar.json");var bin=fetch(BIN,"bin.json");
-            var cur=prices;
-            var nb=bz!=null?parseBazaar(bz):cur.bazaar();var nbin=bin!=null?parseBin(bin):cur.bin();
-            prices=new Prices(nb,nbin,cur.version()+1);
-            status=(bz!=null&&bin!=null)?"Prices updated "+java.time.LocalTime.now().withNano(0)+".":"Some price sources are unreachable; using the last saved values.";
-        }catch(RuntimeException e){status="Price refresh failed; using the last saved values.";}
+        var bz=fetch(BAZAAR,"bazaar.json",SkyData::parseBazaar);
+        var bin=fetch(BIN,"bin.json",SkyData::parseBin);
+        publishPrices(bz,bin);
+        status=(bz!=null&&bin!=null)?"Prices updated "+java.time.LocalTime.now().withNano(0)+".":"Some price sources are unreachable; using the last saved values.";
     }
-    private static String fetch(String url,String cache){
+    static void publishPrices(Map<String,Bazaar> bz,Map<String,Double> bin){
+        if(bz==null&&bin==null)return;
+        var cur=prices;prices=new Prices(bz==null?cur.bazaar():bz,bin==null?cur.bin():bin,cur.version()+1);
+    }
+    private static <T> T fetch(String url,String cache,java.util.function.Function<String,T> parser){
+        try{var body=download(url,30);return body==null||body.isEmpty()?null:cacheValidated(body,folder().resolve(cache),parser);}
+        catch(RuntimeException e){return null;}
+    }
+    /** Validate before replacing either the disk cache or the published snapshot. Parse once. */
+    static <T> T cacheValidated(String body,Path path,java.util.function.Function<String,T> parser){
+        T value=parser.apply(body);
         try{
-            var req=HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(30)).header("User-Agent","DM-Mod/1.0").header("Accept","application/json").GET().build();
-            var res=http.send(req,HttpResponse.BodyHandlers.ofString());
-            if(res.statusCode()!=200||res.body().isEmpty())return null;
-            JsonParser.parseString(res.body());
-            Files.createDirectories(folder());var tmp=folder().resolve(cache+".tmp");Files.writeString(tmp,res.body());Files.move(tmp,folder().resolve(cache),StandardCopyOption.REPLACE_EXISTING);
-            return res.body();
-        }catch(InterruptedException e){Thread.currentThread().interrupt();return null;}catch(Exception e){return null;}
+            Files.createDirectories(path.getParent());var tmp=path.resolveSibling(path.getFileName()+".tmp");
+            Files.writeString(tmp,body);Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);
+        }catch(Exception ignored){} // A full/read-only disk must not discard valid network data.
+        return value;
     }
     private static String readCache(String name){try{var p=folder().resolve(name);return Files.exists(p)?Files.readString(p):null;}catch(Exception e){return null;}}
 
     static Map<String,Bazaar> parseBazaar(String body){
         var out=new HashMap<String,Bazaar>();
-        var products=JsonParser.parseString(body).getAsJsonObject().getAsJsonObject("products");
+        var root=JsonParser.parseString(body).getAsJsonObject();
+        if(root.has("success")&&!root.get("success").getAsBoolean())throw new JsonParseException("Unsuccessful bazaar response");
+        var products=root.getAsJsonObject("products");
+        if(products==null||products.isEmpty())throw new JsonParseException("Missing bazaar products");
         if(products!=null)for(var e:products.entrySet()){
             var q=e.getValue().getAsJsonObject().getAsJsonObject("quick_status");if(q==null)continue;
             // Hypixel's buy_summary lists sell offers (what instant buys take from), cheapest first.
@@ -224,21 +236,30 @@ final class SkyData {
             }
             out.put(e.getKey(),new Bazaar(num(q,"buyPrice"),num(q,"sellPrice"),num(q,"buyMovingWeek"),num(q,"sellMovingWeek"),(int)num(q,"buyOrders"),num(q,"buyVolume"),near));
         }
+        if(out.isEmpty())throw new JsonParseException("Missing bazaar prices");
         return Map.copyOf(out);
     }
     static Map<String,Double> parseBin(String body){
         var out=new HashMap<String,Double>();
-        for(var e:JsonParser.parseString(body).getAsJsonObject().entrySet())if(e.getValue().isJsonPrimitive())out.put(e.getKey(),e.getValue().getAsDouble());
+        for(var e:JsonParser.parseString(body).getAsJsonObject().entrySet()){
+            if(!e.getValue().isJsonPrimitive()||!e.getValue().getAsJsonPrimitive().isNumber())throw new JsonParseException("Invalid BIN price");
+            double price=e.getValue().getAsDouble();if(!Double.isFinite(price)||price<0)throw new JsonParseException("Invalid BIN price");
+            out.put(e.getKey(),price);
+        }
+        if(out.isEmpty())throw new JsonParseException("Missing BIN prices");
         return Map.copyOf(out);
     }
     static Items build(String itemsBody,String slayerBody,String fishingBody,String reforgeBody){
         var byId=new HashMap<String,Info>();var byName=new HashMap<String,String>();
         if(itemsBody!=null){
-            var arr=JsonParser.parseString(itemsBody).getAsJsonObject().getAsJsonArray("items");
+            var root=JsonParser.parseString(itemsBody).getAsJsonObject();
+            if(root.has("success")&&!root.get("success").getAsBoolean())throw new JsonParseException("Unsuccessful item response");
+            var arr=root.getAsJsonArray("items");
+            if(arr==null||arr.isEmpty())throw new JsonParseException("Missing item list");
             if(arr!=null)for(var el:arr){
                 var o=el.getAsJsonObject();String id=str(o,"id");if(id.isEmpty())continue;
                 var skin=o.has("skin")&&o.get("skin").isJsonObject()?o.getAsJsonObject("skin"):null;
-                var info=new Info(id,str(o,"name"),str(o,"tier"),str(o,"material"),str(o,"item_model"),skin==null?"":str(skin,"value"),skin==null?"":str(skin,"signature"),num(o,"npc_sell_price"),o);
+                var info=new Info(id,str(o,"name"),str(o,"tier"),str(o,"material"),str(o,"item_model"),skin==null?"":str(skin,"value"),skin==null?"":str(skin,"signature"),num(o,"npc_sell_price"),array(o,"gemstone_slots"),array(o,"upgrade_costs"));
                 byId.put(id,info);
                 String key=SkyText.clean(info.name()).toLowerCase(Locale.ROOT);
                 if(!key.isEmpty())byName.merge(key,id,(a,b)->"");
@@ -256,9 +277,10 @@ final class SkyData {
             if(!name.isEmpty())reforges.put(name.toLowerCase(Locale.ROOT),e.getKey());}}
         return new Items(Map.copyOf(byId),Map.copyOf(byName),Map.copyOf(slayer),Set.copyOf(fishing),Map.copyOf(reforges));
     }
+    private static JsonArray array(JsonObject o,String k){return o.get(k) instanceof JsonArray a?a:null;}
     private static String str(JsonObject o,String k){var v=o.get(k);return v!=null&&v.isJsonPrimitive()?v.getAsString():"";}
     private static double num(JsonObject o,String k){var v=o.get(k);try{return v!=null&&v.isJsonPrimitive()?v.getAsDouble():0;}catch(RuntimeException e){return 0;}}
 
     /** Test hook: install fixed data without touching the network or disk. */
-    static void install(Prices p,Items i){prices=p;items=i;}
+    static void install(Prices p,Items i){prices=p;items=i;itemVersion++;}
 }

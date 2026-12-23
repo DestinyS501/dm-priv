@@ -37,7 +37,9 @@
       "id": "Parallax",
       "license": "BSD-3-Clause",
       "scope": "nested rendering library",
-      "source": "https://github.com/skies-starred/Parallax"
+      "source": "https://github.com/skies-starred/Parallax",
+      "version": "2026.12.3+26.3",
+      "revision": "cc895303b0c7058f9db0dcdcecd59a3c8fcfe693"
     },
     {
       "id": "Athen",
@@ -93,6 +95,20 @@
       "scope": "Runtime-loaded Slayer/Fishing profit item tables, not the separate SkyHanni mod implementation",
       "source": "https://github.com/SkyHanniStudios/SkyHanni-REPO",
       "licenseBlob": "c5df1a27959a78397beca43b93f4e5c8147d65df"
+    },
+    {
+      "id": "Cascade",
+      "license": "BSD-3-Clause",
+      "scope": "Shared renderer for the DM glass music card",
+      "source": "https://github.com/skies-starred/cascade",
+      "revision": "aa3248d26c80542b025498149702916c022795e7",
+      "version": "2026.12.2+26.3"
+    },
+    {
+      "id": "Cascade fonts",
+      "license": "SIL OFL 1.1",
+      "scope": "Bundled Cascade sans font, derived from Geist and Google Noto",
+      "notice": "META-INF/licenses/Cascade-Fonts-OFL-1.1.txt"
     }
   ],
   "unresolved": [
@@ -180,6 +196,8 @@
     "META-INF/licenses/Pixel-Twemoji-CC-BY-4.0.txt",
     "META-INF/licenses/Pixel-Twemoji-NOTICE.txt",
     "META-INF/licenses/SkyHanni-REPO-MIT.txt",
-    "META-INF/licenses/SnakeYAML-Engine-Apache-2.0.txt"
+    "META-INF/licenses/SnakeYAML-Engine-Apache-2.0.txt",
+    "META-INF/licenses/Cascade-BSD-3-Clause.txt",
+    "META-INF/licenses/Cascade-Fonts-OFL-1.1.txt"
   ]
 }

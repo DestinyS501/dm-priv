@@ -21,4 +21,9 @@ final class HudPlacement {
         model.moveTo(keepX?b[0]:left,keepY?b[1]:top,w,h);
         if(keepX)model.centerX(true,w,h);if(keepY)model.centerY(true,w,h);
     }
+    /** Wheel/trackpad resize: fractional deltas give proportional steps; always within bounds. */
+    static double resize(double scale,double wheel,double step,double min,double max){
+        if(!Double.isFinite(wheel)||!Double.isFinite(scale))return Math.clamp(Double.isFinite(scale)?scale:min,min,max);
+        return Math.clamp(scale+wheel*step,min,max);
+    }
 }

@@ -42,7 +42,7 @@ public final class HurtFlash {
             Files.writeString(tmp,new Gson().toJson(settings));Files.move(tmp,file(),StandardCopyOption.REPLACE_EXISTING);
         }catch(Exception e){DmChat.send("Could not save mob damage flash settings.");}
     }
-    static void open(){FormPage.open("Mob damage flash","Choose the colour of a mob's normal damage flash.",DmHome.Category.COMBAT,HurtFlash::enabled,HurtFlash::toggle,(p,w,i)->{
+    static void open(){FormPage.open("Mob damage flash","Choose the colour of a mob's normal damage flash.",DmHome.Category.TOOLS,HurtFlash::enabled,HurtFlash::toggle,(p,w,i)->{
         w.toggle("Enabled",null,HurtFlash::enabled,HurtFlash::toggle);
         w.link("Colour",null,()->DmUi.hex(settings.color),()->ColorPage.open(p,"Damage flash colour",settings.color,"DAMAGE",v->{settings.color=v&0xFFFFFF;refreshTexture();save();}));
         w.button("Hot pink",DmUi.Kind.SECONDARY,()->{settings.color=HurtFlashStyle.HOT_PINK;refreshTexture();save();p.refresh();});

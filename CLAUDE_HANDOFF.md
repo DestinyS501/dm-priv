@@ -1,6 +1,101 @@
+# Latest deployment and prepared release — 0.33.10, all four instances
+
+User requested installation and 26.2/26.3 release preparation. Installed normal DM 0.33.10+26.3 in slayyyy, Mining, fih and fun, and dungeons; all four games are 26.3. Minecraft was closed. Old jars backed up outside mods; configs and all other mod files verified unchanged, with one active DM in each instance. No Spotify/HUD/NoPo/DM-Sky changes. Both target builds pass 514,695 behavior assertions and portable/source/mixin/renderer packaging checks. No game launch, live Hypixel or FPS testing.
+
+Portable release files, title, tag v0.33.10, notes, metadata and SHA256SUMS.txt: /Users/sachinsoporie/DM-Releases/0.33.10. Not pushed/published to GitHub. Exact source compatibility delta, build logs and deployment report: /Users/sachinsoporie/DM-Releases/work/release-0.33.10-20261223-132643. Earlier source-only/live-version statements below are historical.
+
+# Latest reviewed source candidate — 0.33.10+26.3
+
+Performance/reliability audit with Claude, followed by independent review and reproduced failure checks. Current candidate has validated atomic price/recipe caches, independent-source stale-data fallback, no failed-refresh version bump, bounded per-key retry backoff, exact flip/tooltip cache keys, explicit item metadata epoch, slimmer item info, immutable CustomData memo with flat/ExtraAttributes support, Unicode-safe text fitting and Dark End false-gap hysteresis. No new gameplay features. Boss cue packet timing, RNG tracking/ranges/latches, Spotify auth/settings, NoPo, removed trackers and separate DM-Sky remain unchanged.
+
+Candidate only: do not assume installation or publication. Live slayyyy remains 0.33.9; other three instances remain 0.33.7. Audit files/backups: /Users/sachinsoporie/DM-Research/performance-reliability-20261223-060855. Final review/check results are in CHATGPT_REVIEW.md there. Earlier sections below are historical.
+
+# Latest deployment — 0.33.9+26.3, slayyyy only
+
+The universal RNG switch-off reminder is installed in slayyyy. Full build/portable checks pass with 514,636 assertions. All config files, other mods and RNG cat/boom bytes were verified unchanged. Extra families rely on observed menu/named server readings, not guessed task XP. Live verification is still needed. Candidate, hash and installation report: /Users/sachinsoporie/DM-Releases/candidates/0.33.9-rng-goal. Prior 0.33.8 is backed up at /Users/sachinsoporie/Library/Application Support/PrismLauncher/instances/slayyyy/minecraft/dm-backups/dm-0.33.9-rng-goal-20261223-060046. Other instances remain unchanged.
+
+# Current source — 0.33.9+26.3 RNG goal correction
+
+The user clarified RNG goal is a switch-OFF reminder at a configurable progress range, and must allow any RNG meter. One RNG goal card now owns the existing configurable range/image/boom; the generic duplicate alert card is removed, and the old 100% Slayer calculator is an optional Full-meter progress link. The title is TURN OFF RNG METER, with the selected item and actual percentage. Existing config files, custom range values and persisted once-per-item latches are retained.
+
+Supports all six Slayers, fourteen Dungeon floors, Experimentation Table RNG, Crystal Nucleus, Frozen Corpses and other named RNG-meter menus. Other meters default on. The generic path reads selected-item XP ratios from real RNG menus and explicitly named server totals; it never guesses hidden progress, drop costs or boosts. Unknown selections need an observed baseline/target. No added menu automation or new background polling. Corrections to a goal now compare the previous percentage against its previous denominator. Additional families need live verification; fixture checks do not establish live-server formatting.
+
+Work/backups: /Users/sachinsoporie/DM-Releases/work/rng-goal-current.txt. Keep DM-Sky, UI redesign, Spotify/preferences and unrelated gameplay unchanged.
+
+# Latest deployment — slayyyy only, 2026-12-23
+
+The user requested installation of reviewed DM 0.33.8+26.3 in slayyyy. Installed candidate SHA-256: 882eb06f568924c4d3418205069c886b3ef4707b9ec9bd8e0a36d8b68eb53e6c. Minecraft was closed. Prior 0.33.7 jar is retained under slayyyy/minecraft/dm-backups/dm-0.33.8-ui-20261223-052741. All 2,975 config files and 31 other active mod jars matched their pre-install hashes; DM-Sky is unchanged. Mining, fih and fun and dungeons remain on 0.33.7. No Minecraft launch or in-game testing was performed. Earlier statements below saying all four are on 0.33.7 describe the pre-install state.
+
+# Latest reviewed source candidate — 0.33.8+26.3
+
+Claude implemented the compact centred settings UI; ChatGPT independently reviewed all changed files and tested real headless form input. The catalogue has 45 entries, not the 39 stated in Claude's original report. Source now uses the new sidebar/list library, responsive settings columns and explicit Move & resize. Spotify keeps draft Apply/Revert and optional Compare. Review fixes handle short-window subtitles, bold title width, colour preview bounds, linked slider synchronisation and hidden library row focus after manual scrolling.
+
+Bundled Parallax is updated from 2026.12.1 to official 2026.12.3 for Minecraft 26.3. Cascade 2026.12.2 is already the latest published compatible version; no Cascade bytes changed. Public API signatures used by DM are unchanged, and the Parallax render-queue test passes. Full local build/portable checks pass with 514,461 behavior assertions; independent real-widget/input probe passes 14 checks. No native window, Hypixel or FPS testing.
+
+All four LIVE instances still have normal production 0.33.7; this UI candidate has NOT been installed or published. Preserve Spotify auth/positions, per-instance settings, NoPo and separate DM-Sky. The pre-tracker rollback is intentional; do not restore retired trackers or private DRT. Review/report, baseline backups and candidate are in /Users/sachinsoporie/DM-Research/claude-ui-implementation-20261223-002306. Earlier sections below are historical.
+
+# Current handoff —0.33.7+26.3
+
+All four instances (Mining, slayyyy, fih and fun, dungeons) use normal production DM; earlier paragraphs saying slayyyy has the full private DRT integration are stale. Preserve settings/Spotify auth/DM-Sky and removed tracker features. Current fixes: stable tooltip SkyBlock identity through lore updates, immediate zoom reversal at width fit, shared thread-safe ArtworkRequestState with upload-failure retry, and configurable RNG min/max/crossing tolerance with draft Apply. Prior milestone latches do not re-arm on range edits. Default range retains prior behaviour; custom0 tolerance is strict. The UI overhaul is only a separate requested prompt, not implemented by this change. No live game/FPS testing.
+
+# Latest Spotify refinement — 0.33.6+26.3
+
+Mining deployment requested. Album palette now excludes neutral pixels from hue voting, derives single-hue shadows from the same hue, and keeps neutral covers neutral. Extraction remains on the artwork worker. Lyric selection keeps at most 350 ms after provider end/blank timestamps; actual new lines take priority. Original karaoke end remains unchanged, offsets are preserved. No Spotify polling/auth changes. Native behaviour/FPS remain untested.
+
+# Latest music HUD update — 0.33.5+26.3
+
+The customizable Glass music card is additive to the restored-base source.
+Files: SpotifyGlass, SpotifyGlassStyle, SpotifyGlassLayout, SpotifyArtworkPalette;
+SpotifyLook persists the immutable material alongside the existing layout.
+SpotifyStudio uses direct Layout/Style/Lyrics tabs for Glass. Artwork selection
+is now >=256px where available, with one worker-uploaded 256x256 texture and
+worker-only colour extraction. No Spotify authentication/polling changes.
+
+Cascade is a shared nested dependency; exact jar bytes match the copy in Athen
+0.4.5/Ionic0.0.5. BSD and the supplied OFL font notice are bundled.
+The active slayyyy build has full DRT; install a matching updated test build
+from DM-Experiments rather than dropping the test feature during this update.
+Keep nametag showName=false, size0.49, Spotify credentials, lyric settings and
+all unrelated config/mods intact. Do not claim live/FPS testing.
+
+# DM restored-base handoff
+
+Current source: **0.33.4+26.3**, based on the verified original 0.33.2 backup,
+not the mislabeled concurrent license-audit rebuild (that rebuild contains early
+profit classes despite its version number). The user explicitly requested a
+complete pre-tracker rollback, with ONLY these later additions retained:
+Bazaar/craft flipper; item-price estimate/breakdown/panel; tooltip functionality
+(including current wheel/zoom/pinned headers); right-click chat copy.
+
+The original pre-tracker gameplay/UI source is restored. Price/flip tools are
+standalone EconomyTools, ItemValueScreens, ItemValue/ItemValueTooltip, SkyData,
+LastSold, CraftCost/CraftFlips/CraftFlipsPage and shared item/text helpers.
+EconomyTools has no loot feed, profit HUD, tick recorder or session history.
+Settings migrate read-only from dm-profit-trackers.json to dm-item-tools.json;
+the old history file is left untouched. Unused Slayer/fishing drop-list fetches
+are removed. No ProfitTrackers, four tracker classes, dashboard/DRT runtime,
+ItemGainFeed, SlayerTimer/Sessions/Luck, ChestValue or tracker alert code remains.
+
+The latest TooltipScroll/TooltipScrollState and tooltip mixin are retained.
+Chat copy adds only its original-component/plain-text helper, read-only wrapped
+chat-line accessor and right-click mixin to the baseline chat implementation.
+The original seven-category UI and /dm + /currentsong command root are back.
+Retained tools live under Tools, with chat copy under Chat. DM-Sky stays separate.
+
+Current 0.37.7 source and jar are backed up, and all promotion/install reports
+will be under /Users/sachinsoporie/DM-Releases/work/rollback-skyhanni-replacements-20261219-232808.
+Use the original SkyHanni 9.9.0+26.3 from slayyyy's external dm-backups folder
+when restoring the pre-replacement instance state; preserve its existing config.
+The user's personal configs, Spotify connection, HUD positions and old histories
+must remain untouched. Do not launch Minecraft or claim native/Hypixel/FPS tests.
+
+Retain the audit notices/checks, but do not claim redistribution is fully cleared.
+The 26.2 port is not prepared for this restored release; do not ship an older
+compatibility patch without checking/rebuilding it. No GitHub push/publication.
+
 # DM maintainer handoff
 
-Current source: DM **0.37.1+26.3**, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.0+26.3. Mod ID stays `spotify_dm`; entrypoint is `dev.dm.spotify.SpotifyMod`.
+Current source: DM **0.33.2+26.3**, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.0+26.3. Mod ID stays `spotify_dm`; entrypoint is `dev.dm.spotify.SpotifyMod`.
 
 ## Scope and preferences
 
@@ -12,32 +107,9 @@ Enderman black-body investigation resolved 2026-12-18: user isolated Fat Cat pac
 - Do not reintroduce the Slayer notebook or copyable recap.
 - Original local source is not a Git checkout; the publishing checkout is the user's dm-priv repository. Keep build outputs and configs out of Git.
 
-## Profit trackers and item value (0.34.0)
-
-- Classes: `SkyData` (feeds, cache, price lookup, name→ID), `SkyText`, `SkyItems`, `ItemGainFeed`, `ProfitTracker` (engine/HUD), `ProfitTrackers` (settings, save, tick, chat routing), `SlayerProfit`, `FishingProfit`, `CorpseProfit`, `ExcavatorProfit`, `SkyHanniImport`, `BigDropAlert`, `ItemValue`, `ItemValueTooltip`, `ProfitPages`. Checks: `ProfitChecks`.
-- Chat comes from `SpotifyMod.systemMessage` (non-overlay, before chat mods); trackers match plain text per line. Corpse buckets use counters `looted:<TYPE>`/`saved:<TYPE>`; slayer uses `kills`/`spawnCost` (positive); fishing `catches`; excavator `excavations`/`glacitePowder`/`fossilDust`.
-- Import verified on a copy of the user's SkyHanni data: Voidgloom IV 3,373 kills and 398,708 Null Spheres, 79,277 catches, 425 corpses, 1,166 excavations. Some legacy IDs (old attribute shards, trophy fish, a few crystals) have no price in any public feed and count as 0.
-- SkyHanni removal is a separate step after in-game comparison: move its jar to `dm-backups/`, leave `config/skyhanni/` alone, check NoPo loads (its SkyHanni totem mixin is `@Pseudo`), and confirm `SlayerBridge`/island lookups fall back to skyblock-api/Athen.
-
 ## Slayer scan performance (0.33.2)
 
 Spark profile of slayyyy (2026-12-19, Temurin 25.0.2, 5 min on Hypixel) put DM at ~2.8% and DM-Sky at ~1% of render-thread busy time; SkyHanni, NoammAddons and vanilla text/entity rendering dominate. The largest avoidable DM cost was `SlayerTargets.add` calling `Class.forName` for `foo.starred.<mod>.ducks.entity.generic.EntityDuck` on every read. Current Athen/Ionic moved it to `api.skyblock.entity.duck.EntityDuck`, so the lookup always failed and fell back to `nearbyLines`. 0.33.2 resolves it once per source at initialize and precompiles the timer pattern; behaviour is unchanged (still the fallback). Switching to the new API path would change boss HUD lines and was not done. Build passed 70,773 checks; not installed or tested in game at time of writing. Pre-edit source and 0.33.1 jars: path in DM-Releases/work/slayer-scan-perf-current.txt.
-
-## No cursor reset (0.37.1)
-
-`CursorKeep` + `CursorKeepMixin` (MouseHandler: field PUTFIELD `mouseGrabbed` in `grabMouse` records the position; `releaseMouse` TAIL restores it when `CursorKeep.restore` allows). Gui.setScreen assigns the screen before releaseMouse, so the new screen type is known. Odin credited (idea only).
-
-## Library reorganisation (0.37.0)
-
-`DmHome.parts()` lists every individual feature (`Part`, with `cmd()` from `COMMANDS` and `HOME` category overrides); `groups()` defines the library cards; `catalog()` builds cards from groups (multi-part groups open `openHub`). `COMMAND_ONLY` parts have no card. `registerCommands` adds `/dm <cmd>` and `/dm <cmd> gui` for every part and multi-part group, through `openOnly`, which calls `DmStudio.nextStandalone()` so the next page built is standalone. Categories are SLAYER, MINING, FISHING, ECONOMY, COMBAT, CHAT, SPOTIFY and GENERAL (HOLLOWS/TOOLS removed). `LibraryChecks` and `CommandChecks` cover uniqueness and placement.
-
-## Flips and slayer menus (0.36.1)
-
-`SkyData.Bazaar` carries the sell-offer book (`offers`=quick_status.buyOrders, `listed`=buyVolume, `nearTop` from buy_summary). `CraftFlips.competition` thresholds were tuned on a real snapshot. The recipe index is `dm-skydata/flip-recipes.json` (`readIndex`/`writeIndex`/`plan`). `FormPage.standalone()` marks command-only pages. Settings `slayerSessions`/`luckTooltip` gate `SlayerSessions.touch/kill` and `SlayerProfit.itemExtra`.
-
-## Compact window (0.36.0)
-
-`DmLibraryLayout.window(sw,sh)` gives the centred frame (78% x 80%, clamped 512..760 x 292..460, nearly full screen at <=520 x <=300 scaled). `DmHome` and `DmStudio` lay out inside `win`; `DmLibraryLayout.tabs(left,width,…)`, `cards(Rect,…)` and `studio(…)` are the frame-aware geometry, covered by `LibraryChecks`. `DmUi.window` dims the screen in one fill and draws the frame; both screens override `extractBackground` (no vanilla blur). `DmStudio.windowed()` is false for `HudStudio`/`SpotifyStudio`, so HUD placement keeps the whole game area; `HudEditor` (/dm gui) is unchanged. Screen `width`/`height` are still the real scaled screen size (HUD maths relies on that). Not yet viewed in Minecraft.
 
 ## Native Feature Library (0.32.0)
 
@@ -121,43 +193,48 @@ Local validation: 7,659 headless behavior checks, build, mixin packaging and por
 
 Local verification artifacts and backups are excluded from publishing. Latest private verification is `research/rng70/`; it includes source/jar backup location, build/native logs, screenshots and install report. Do not claim live Hypixel testing or measured FPS from local tests.
 
+## Completed restoration
 
-## License audit — 2026-12-19
+Canonical source and the restored 26.3 jar are 0.33.3, based on 0.33.2 with
+only the user's explicit later exceptions. Build passed 72,289 headless checks
+and source/notice, mixin and portable packaging checks. Export:
+/Users/sachinsoporie/DM-Releases/0.33.3/dm-0.33.3+26.3.jar
+Installed in slayyyy with Minecraft closed. Original SkyHanni 9.9.0 restored
+from the same-instance backup. Dependencies were checked including root
+Hypixel Mod API 1.0.3 and Render Chest 2.0 bundled inside SkyHanni.
+All 4,240 config files and 29 other mod jars were preserved unchanged. DM-Sky
+and resource packs are untouched. Old tracker histories stay on disk and are
+not loaded by DM. The 0.37.7 project source and installed jar are backed up
+in the rollback work directory and the instance's dm-backups.
+The optional whole build-directory archive rename stalled and was interrupted;
+older ignored build outputs remain beside the new 0.33.3 jars. This did not
+affect installed mods or source. No background cleanup operation remains.
+No client launch/native/Hypixel/FPS test, GitHub push or publication occurred.
 
-Read `LICENSE-AUDIT.md` and `THIRD-PARTY-NOTICES.md` before exporting another
-release. Current status is **not fully cleared for redistribution**. The audit
-preserved all pre-existing gameplay/UI work and personal instances, and did
-not choose a project license, install, commit, push or publish anything.
+## Item price visibility fix (0.33.4)
 
-Missing NEU MIT, Pixel Twemoji CC BY 4.0, reference-project BSD/CC0, and
-Kotlin/Kotlinx license/notice coverage is now supplied in resources. All 3,534
-standard emoji sprites were matched to Pixel Twemoji 18x's original sheets.
-The 33 custom/meme sprites remain unverified. NoPo's LGPL metadata/text
-mismatch is disclosed; actual supplied license text is preserved.
+The user turned the library's item-price module Off, but it controlled only
+valueTooltip while valuePanel stayed true. The HUD editor's switch controlled
+a different flag, and the sample preview ignored both. EconomyTools now has
+itemValuesEnabled as the shared module master, with dynamic gates for tooltip
+and side-panel rendering. Both library/editor bind the same enabled/toggle
+methods. Display has distinct side-panel and tooltip switches. Preview draw
+returns before accessing font/renderer when side-panel visibility is off.
+Decode migrates older files lacking the master from their old valueTooltip
+module state, preserving subordinate settings and placement/size. Explicit
+new master values keep independent per-display preferences. Bazaar flips and
+all removed tracker classes remain unaffected. Added visibility combinations,
+actual library/editor supplier wiring, disabled-preview draw and migration
+regressions. Installation and validation are recorded after the build.
 
-Remaining owner decisions/rights: DM original-code and LGPL recombination
-terms, Apple Chancery font redistribution, surprised-cat photo, and 33 custom
-emoji assets. No visual/media replacement has been authorized by this audit.
-Do not silently label the whole project MIT/GPL or claim all permissions are
-cleared. Earlier shared jars/history are not corrected by local notice edits.
-Separate DM-Sky, patched third-party jars and personal resource packs are
-outside this audit.
-
-`prepareSvenSourceArchive` and its Python helper now include all main/test/
-resource source, root notice/audit docs, build inputs and the original
-CaribouStonks LICENSE. `checkThirdPartyPackaging` validates every corresponding
-source byte and each manifest-listed notice, and runs under `check`;
-`checkFriendJar` applies the same checks to portable exports. These checks
-preserve notices/source; they do not assert legal clearance.
-
-Validation: 70,785 behavior checks plus standard/portable packaging checks
-pass. Extracting the newly bundled source to a separate empty directory and
-rebuilding with documented dependencies also passes the full set. No client
-launch, live testing, FPS measurement or new 26.2 port was done. Private backup
-and evidence: `~/DM-Releases/work/license-audit-20261219-021545/`.
-
-Concurrent profit-tracker edits were preserved. Runtime SkyHanni-REPO data has
-MIT terms (Copyright 2022 hannibal2), now separately credited; NEU's reforge
-table uses the existing NEU MIT notice. This does not license the SkyHanni
-mod's implementation. Establish provenance for any adapted tracker code before
-release; the audit does not certify those concurrent additions.
+0.33.4 validation: 72,315 behavior checks and source/notice, mixin and portable
+packaging checks passed. Export ready at
+/Users/sachinsoporie/DM-Releases/0.33.4/dm-0.33.4+26.3.jar
+Installed and hash-verified in slayyyy after the user closed Minecraft.
+Previous 0.33.3 is backed up at /Users/sachinsoporie/Library/Application Support/PrismLauncher/instances/slayyyy/minecraft/dm-backups/item-value-toggle-0.33.4-20261219-235925/dm-0.33.3+26.3.jar.
+All 4,249 config files and 30 other mod jars are unchanged.
+No other instance was modified; no client/native/Hypixel test was run.
+The saved config currently has valueTooltip=false and valuePanel=true; the
+new decode maps that old disabled module state to master Off automatically.
+Private backup/build/verification reports: the directory pointed to by
+/Users/sachinsoporie/DM-Releases/work/item-value-toggle-current.txt.

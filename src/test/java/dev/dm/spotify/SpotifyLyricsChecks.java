@@ -26,7 +26,15 @@ final class SpotifyLyricsChecks {
         check(line.index(1199)==-1&&line.index(1200)==0&&line.index(2339)==0&&line.index(2340)==1,"exact entry boundaries");
         check(line.index(6000)==5&&line.index(1200)==0,"seek backward never retains a later line");
         check(SpotifyLyrics.select(line,1199,10000,0)==null,"intro is blank");
-        check(SpotifyLyrics.select(line,4000,10000,0)==null,"instrumental break is blank");
+        check(SpotifyLyrics.select(line,4000,10000,0).text().equals("Repeated test line"),"blank boundary keeps the final syllable briefly");
+        check(SpotifyLyrics.select(line,4350,10000,0)==null,"instrumental break clears after bounded tail");
+        var gaps=LyricsTimeline.parse("[00:01]<00:01>One<00:02>\n[00:02.2]Two\n[00:03]\n[00:05]Three");
+        check(SpotifyLyrics.select(gaps,2100,6000,0).text().equals("One"),"explicit end stamps get a short grace period");
+        check(SpotifyLyrics.select(gaps,2200,6000,0).text().equals("Two"),"new lyric wins immediately over previous tail");
+        check(SpotifyLyrics.select(gaps,3349,6000,0).text().equals("Two")&&SpotifyLyrics.select(gaps,3350,6000,0)==null,"blank line tail is exactly bounded");
+        check(SpotifyLyrics.select(gaps,4000,6000,0)==null&&SpotifyLyrics.select(gaps,900,6000,0)==null,"seeking into a break or intro never retains stale lyrics");
+        check(SpotifyLyrics.select(gaps,6000,6000,0)==null,"track end clears the lyric");
+        check(SpotifyLyrics.select(gaps,2300,6000,-100).text().equals("Two"),"saved delay is honoured at line transition");
         check(SpotifyLyrics.select(line,6000,10000,0).text().equals("Final test line"),"current line only");
         check(SpotifyLyrics.select(line,1100,10000,100).at()==1200,"positive offset advances lyrics");
         check(SpotifyLyrics.select(line,1200,10000,-100)==null,"negative offset delays lyrics");

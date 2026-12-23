@@ -8,7 +8,7 @@ import java.nio.file.*;
 import java.util.*;
 
 /** Profit trackers, price lookups, SkyHanni import and item value, all from fixed fixtures. */
-final class ProfitChecks {
+final class EconomyToolsChecks {
     private static int checks;
     private static void check(boolean value,String label){checks++;if(!value)throw new AssertionError(label);}
     private static boolean near(double a,double b){return Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b));}
@@ -114,105 +114,6 @@ final class ProfitChecks {
         var legacy=new CompoundTag();var extra=new CompoundTag();extra.putString("id","NULL_SPHERE");legacy.put("ExtraAttributes",extra);
         check(SkyItems.baseId(legacy.contains("id")?legacy:legacy.getCompoundOrEmpty("ExtraAttributes")).equals("NULL_SPHERE"),"legacy wrapper");
 
-        // ---- sacks ----
-        var sack=ItemGainFeed.sackChanges("Added items:\n  +64 Null Sphere (Combat Sack)\n  +2 Summoning Eye (Combat Sack)\n  -5 Null Sphere (Combat Sack)\nThis message can be disabled");
-        check(sack.size()==2&&sack.get(0).equals(Map.entry("NULL_SPHERE",64L))&&sack.get(1).equals(Map.entry("SUMMONING_EYE",2L)),"sack hover parsing keeps gains only");
-        check(ItemGainFeed.SACK_MOVE.matcher("Moved 64 Null Sphere from your Sacks to your inventory.").matches(),"sack withdraw recognised");
-
-        // ---- engine ----
-        var t=new SlayerProfit();
-        t.setContext(SlayerData.Kind.ENDERMAN,4,true,true);
-        t.gain(new ItemGainFeed.Gain("NULL_SPHERE",10,ItemGainFeed.Source.SACKS,null));
-        t.gain(new ItemGainFeed.Gain("SUMMONING_EYE",1,ItemGainFeed.Source.INVENTORY,null));
-        t.gain(new ItemGainFeed.Gain("ENCHANTED_ENDSTONE",64,ItemGainFeed.Source.INVENTORY,null));
-        t.chat("  SLAYER QUEST COMPLETE!");
-        t.chat("Took 2.4k coins from your bank for auto-slayer...");
-        var d=t.view(false);
-        check(d.items.get("NULL_SPHERE").totalAmount==10&&d.items.get("SUMMONING_EYE").timesGained==1,"slayer drops recorded");
-        check(!d.items.containsKey("ENCHANTED_ENDSTONE"),"items off the slayer list ignored");
-        check(d.counter("kills")==1&&d.counter("spawnCost")==2400,"kills and auto-slayer cost");
-        check(near(t.profit(d),10*2000+1_500_000-2400),"slayer profit");
-        check(t.view(true).counter("kills")==1,"session mirrors totals");
-        t.toggleHidden("SUMMONING_EYE");check(near(t.itemValue(t.view(false)),20_000),"hidden items excluded");
-        t.toggleHidden("SUMMONING_EYE");
-        t.resetSession();check(t.view(true).items.isEmpty()&&t.view(false).counter("kills")==1,"session reset keeps totals");
-        t.setContext(SlayerData.Kind.ENDERMAN,4,true,false);
-        t.gain(new ItemGainFeed.Gain("NULL_SPHERE",5,ItemGainFeed.Source.SACKS,null));
-        check(t.view(false).items.get("NULL_SPHERE").totalAmount==10,"outside slayer area ignored");
-        var s=new ProfitTrackers.Settings();
-        check(SlayerProfit.correctArea(SlayerData.Kind.ENDERMAN,"combat_3","Void Sepulture",s),"voidgloom area");
-        check(SlayerProfit.correctArea(SlayerData.Kind.ENDERMAN,"combat_3","",s),"voidgloom no-area option");
-        check(!SlayerProfit.correctArea(SlayerData.Kind.ENDERMAN,"combat_3","Dragon's Nest",s),"nest off by default");
-        check(SlayerProfit.correctArea(SlayerData.Kind.ZOMBIE,"hub","Graveyard",s)&&!SlayerProfit.correctArea(SlayerData.Kind.ZOMBIE,"dynamic","Graveyard",s),"graveyard only on hub");
-        check(SlayerProfit.correctArea(SlayerData.Kind.BLAZE,"crimson_isle","Scarlet Fields",s)&&!SlayerProfit.correctArea(SlayerData.Kind.BLAZE,"hub","Village",s),"inferno anywhere on Crimson Isle");
-        check(SlayerProfit.correctArea(SlayerData.Kind.ZOMBIE,"hub","Coal Mine",s)&&SlayerProfit.correctArea(SlayerData.Kind.ZOMBIE,"","Graveyard",s),"revenant hub areas and fallback");
-        check(SlayerProfit.correctArea(SlayerData.Kind.SPIDER,"combat_1","Gravel Mines",s)&&SlayerProfit.correctArea(SlayerData.Kind.SPIDER,"crimson_isle","Burning Desert",s)&&!SlayerProfit.correctArea(SlayerData.Kind.SPIDER,"hub","Village",s),"tarantula areas");
-        check(SlayerProfit.correctArea(SlayerData.Kind.WOLF,"foraging_1","Birch Park",s)&&SlayerProfit.correctArea(SlayerData.Kind.WOLF,"hub","Ruins",s)&&!SlayerProfit.correctArea(SlayerData.Kind.WOLF,"hub","Village",s),"sven areas");
-        check(SlayerProfit.correctArea(SlayerData.Kind.VAMPIRE,"rift","Stillgore Château",s)&&SlayerProfit.correctArea(SlayerData.Kind.VAMPIRE,"rift","Wyld Woods",s)&&!SlayerProfit.correctArea(SlayerData.Kind.VAMPIRE,"hub","Village",s),"riftstalker areas");
-        check(SlayerProfit.PURSE.matcher("Purse: 12,345,678 (+5)").find()&&SlayerProfit.PURSE.matcher("Piggy: 100").find(),"purse line");
-        var lines=List.of("SKYBLOCK","⏣ Void Sepulture","Purse: 1");
-        check(ProfitTracker.area(lines).equals("Void Sepulture"),"area line");
-
-        // ---- fishing ----
-        var fc=FishingProfit.COINS.matcher(" GOOD CATCH! You caught 12,500 Coins!");
-        check(fc.matches()&&fc.group(1).equals("12,500"),"fishing coins");
-
-        // ---- corpse ----
-        var c=new CorpseProfit();
-        for(String l:List.of("▬".repeat(64),"  TUNGSTEN CORPSE LOOT! ","","  REWARDS","    Glacite Powder x3,000","    Glacite Jewel x2","    Opal Crystal","    Enchanted Book (Ice Cold I)","▬".repeat(64),"    Opal Crystal"))c.handle(l);
-        c.handle("LUCKY! Your Resourceful perk saved your key from being consumed!");
-        var cd=c.view(false);
-        check(cd.counter("looted:TUNGSTEN")==1&&cd.counter("saved:TUNGSTEN")==1,"corpse counted and key saved");
-        check(cd.items.get("GLACITE_JEWEL").totalAmount==2&&cd.items.get("OPAL_CRYSTAL").totalAmount==1&&cd.items.get("ICE_COLD;1").totalAmount==1,"corpse loot lines");
-        check(!cd.items.containsKey("GLACITE_POWDER"),"powder skipped");
-        check(near(c.costs(cd),0),"saved key costs nothing");
-        c.handle("  TUNGSTEN CORPSE LOOT!");c.handle("▬".repeat(64));
-        check(near(c.costs(c.view(false)),200_000),"used key costs its price");
-        check(!c.alerts(),"corpse loot never alerts");
-
-        // ---- excavator ----
-        var x=new ExcavatorProfit();
-        for(String l:List.of("▬".repeat(64),"  EXCAVATION COMPLETE ","","  REWARDS","    Glacite Powder x1,500","    Fossil Dust x250","    Claw Fossil","▬".repeat(64)))x.handle(l);
-        x.handle("You didn't find anything. Maybe next time!");
-        var xd=x.view(false);
-        check(xd.counter("excavations")==2&&xd.counter("glacitePowder")==1500&&xd.counter("fossilDust")==250,"excavator counters");
-        check(xd.items.get("CLAW_FOSSIL").totalAmount==1,"fossil recorded");
-        check(near(x.costs(xd),100_000),"scrap cost per excavation");
-        check(near(x.itemValue(xd),30_000_000+250*50_000/500.0),"dust valued at scrap/500");
-
-        // ---- big-drop alert ----
-        check(BigDropAlert.qualifies(5_000_000,5_000_000)&&!BigDropAlert.qualifies(4_999_999,5_000_000)&&!BigDropAlert.qualifies(1e9,0),"alert threshold");
-        check(BigDropAlert.chatText("JUDGEMENT_CORE",1,80_000_000).equals("§a+Tracker Drop§7: §6Judgement Core §7(§680M§7)"),"alert text");
-        check(BigDropAlert.chatText("NULL_SPHERE",64,128_000).startsWith("§a+Tracker Drop§7: §764x §aNull Sphere"),"alert amount");
-        var gate=new RareDropGate();check(gate.accept("A#1",0)&&!gate.accept("A#1",1000),"one alert per pickup");
-
-        // ---- SkyHanni import ----
-        try{
-            var dir=Files.createTempDirectory("dm-import");var file=dir.resolve("config.json");
-            Files.writeString(file,"""
-                {"storage":{"players":{"aa4d":{"profiles":{"lime":{
-                 "slayerProfitData":{
-                  "Voidgloom Seraph IV":{"slayerSpawnCost":-131841437,"slayerCompletedCount":3373,"items":{"NULL_SPHERE":{"timesGained":3000,"totalAmount":398708,"hidden":false}},"sessionUptime":[[{"type":"normal","session":"NORMAL"},"220297702"]]},
-                  "":{"slayerSpawnCost":0,"slayerCompletedCount":0,"items":{}}},
-                 "fishing":{"fishingProfitTracker":{"totalCatchAmount":79277,"items":{"BOBBIN_SCRIPTURES":{"timesGained":2,"totalAmount":2,"hidden":true}}}},
-                 "mining":{"mineshaft":{"corpseProfitTracker":{"corpsesLooted":{"LAPIS":303,"TUNGSTEN":44},"keysSaved":{"TUNGSTEN":3},"bucketedItems":{"TUNGSTEN":{"OPAL_CRYSTAL":{"timesGained":5,"totalAmount":5}}},"items":{}}},
-                  "fossilExcavatorProfitTracker":{"timesExcavated":1166,"glacitePowderGained":1828704,"fossilDustGained":0,"items":{"CLAW_FOSSIL":{"timesGained":3,"totalAmount":3}}}}}}}}}}
-                """);
-            var found=SkyHanniImport.scan(file);
-            check(found.size()==1&&found.get(0).name().equals("lime"),"import finds the profile");
-            var r=SkyHanniImport.read(found.get(0));
-            var v=r.get("slayer").get("Voidgloom Seraph IV");
-            check(v.counter("kills")==3373&&v.counter("spawnCost")==131_841_437L&&v.items.get("NULL_SPHERE").totalAmount==398_708,"slayer import totals");
-            check(v.uptimeMs==220_297_702L&&!r.get("slayer").containsKey(""),"slayer uptime and blank key skipped");
-            check(r.get("fishing").get("").counter("catches")==79_277&&r.get("fishing").get("").items.get("BOBBIN_SCRIPTURES").hidden,"fishing import");
-            check(r.get("corpse").get("TUNGSTEN").counter("looted:TUNGSTEN")==44&&r.get("corpse").get("TUNGSTEN").counter("saved:TUNGSTEN")==3&&r.get("corpse").get("LAPIS").counter("looted:LAPIS")==303,"corpse import");
-            check(r.get("corpse").get("TUNGSTEN").items.get("OPAL_CRYSTAL").totalAmount==5,"bucketed corpse items");
-            check(r.get("excavator").get("").counter("excavations")==1166&&r.get("excavator").get("").counter("glacitePowder")==1_828_704,"excavator import");
-            check(found.get(0).summary().contains("3,373 slayer bosses")&&found.get(0).summary().contains("1,166 excavations"),"import preview");
-            check(SkyHanniImport.scan(dir.resolve("missing.json")).isEmpty(),"missing file is empty");
-            Files.delete(file);Files.delete(dir);
-        }catch(java.io.IOException e){throw new AssertionError(e);}
-
         // ---- item value ----
         var hype=new CompoundTag();
         hype.putString("id","HYPERION");hype.putInt("rarity_upgrades",1);hype.putInt("hot_potato_count",15);hype.putInt("upgrade_level",7);
@@ -222,7 +123,7 @@ final class ProfitChecks {
         var unlocked=new ListTag();unlocked.add(StringTag.valueOf("SAPPHIRE_0"));unlocked.add(StringTag.valueOf("COMBAT_0"));gems.put("unlocked_slots",unlocked);
         hype.put("gems",gems);
         var r=ItemValue.of(hype);
-        double sell=ProfitTrackers.settings().valueSource==SkyData.Source.INSTANT_SELL?1:0;
+        double sell=EconomyTools.settings().valueSource==SkyData.Source.INSTANT_SELL?1:0;
         check(sell==1,"value uses instant sell by default");
         double expected=900_000_000                         // base (BIN)
             +6_500_000                                       // recomb
@@ -300,37 +201,6 @@ final class ProfitChecks {
         check(LastSold.age(5*60_000).equals("5m")&&LastSold.age(30*3600_000L).equals("30h")&&LastSold.age(5*86_400_000L).equals("5d"),"sale age format");
         LastSold.install("UNLISTED_RELIC",null);
 
-        // ---- interactive tracker ----
-        var it=new SlayerProfit();it.setContext(SlayerData.Kind.ENDERMAN,4,true,true);
-        it.gain(new ItemGainFeed.Gain("NULL_SPHERE",10,ItemGainFeed.Source.SACKS,null));
-        it.gain(new ItemGainFeed.Gain("SUMMONING_EYE",1,ItemGainFeed.Source.SACKS,null));
-        it.chat("SLAYER QUEST COMPLETE!");
-        var rowsI=it.build(it.view(true),true);
-        check(rowsI.get(1).kind()==ProfitTracker.Kind.CONTROLS&&it.build(it.view(true),false).stream().noneMatch(row->row.kind()==ProfitTracker.Kind.CONTROLS),"controls only when interactive");
-        java.util.function.ToIntFunction<String> w6=str->SkyText.clean(str).length()*6;
-        check(ProfitTracker.control(20,w6)==0&&ProfitTracker.control(80,w6)==1&&ProfitTracker.control(140,w6)==-1,"control hit areas");
-        var controlsRow=rowsI.get(1);
-        check(it.click(controlsRow,80,false,w6)==null&&!it.hud.session,"all-time button");
-        check(it.click(controlsRow,20,false,w6)==null&&it.hud.session,"session button");
-        var eyeRow=rowsI.stream().filter(row->"SUMMONING_EYE".equals(row.item())).findFirst().orElseThrow();
-        check("Summoning Eye x1 1.5M".equals(it.click(eyeRow,0,true,w6))&&!it.view(false).items.get("SUMMONING_EYE").hidden,"right-click copies only that item line");
-        check(ProfitTracker.itemText("JUDGEMENT_CORE",11).equals("Judgement Core x11 880M")&&ProfitTracker.itemText("SKYBLOCK_COIN",1_234_567).equals("Coins 1.23M"),"line copy format");
-        var sphereRow=rowsI.stream().filter(row->"NULL_SPHERE".equals(row.item())).findFirst().orElseThrow();
-        check("§7(2k each)".equals(it.eachText(sphereRow))&&it.eachText(eyeRow)==null,"hovered item shows price each only when more than one");
-        var killsRow=rowsI.stream().filter(row->row.kind()==ProfitTracker.Kind.COUNTER).findFirst().orElseThrow();
-        check("Bosses killed: 1".equals(it.click(killsRow,0,true,w6))&&it.click(killsRow,0,false,w6)==null,"counter line copies its own text");
-        var totalRow=rowsI.stream().filter(row->row.text().startsWith("§eTotal Profit")).findFirst().orElseThrow();
-        check("Total Profit: +1.52M".equals(it.click(totalRow,0,true,w6)),"profit line copies its own text");
-        check(it.click(rowsI.get(0),0,true,w6)==null,"heading copies nothing");
-        var tip=it.tooltip(eyeRow);
-        check(tip.contains("§eThis session")&&tip.contains("§eAll-time")&&tip.stream().anyMatch(l->l.contains("1x §7in §f1§7 drops"))&&tip.contains("§bRight-click to copy this line")&&tip.contains("§cClick to hide this item"),"item hover details");
-        check(it.click(eyeRow,0,false,w6)==null&&it.view(false).items.get("SUMMONING_EYE").hidden,"click hides");
-        check(it.build(it.view(true),true).stream().anyMatch(row->"SUMMONING_EYE".equals(row.item())&&row.text().contains("hidden"))&&it.build(it.view(true),false).stream().noneMatch(row->"SUMMONING_EYE".equals(row.item())),"hidden items stay clickable in the inventory view");
-        check(it.click(eyeRow,0,false,w6)==null&&!it.view(false).items.get("SUMMONING_EYE").hidden,"click shows again");
-        var profitRow=rowsI.stream().filter(row->row.kind()==ProfitTracker.Kind.PROFIT).findFirst().orElseThrow();
-        var ptip=it.tooltip(profitRow);
-        check(ptip.indexOf("§eThis session")<ptip.indexOf("§eAll-time")&&ptip.stream().anyMatch(l->l.contains("Bosses killed")),"profit hover compares session and all-time");
-
         // ---- enchanted books ----
         var mixed=new CompoundTag();mixed.putString("id","ENCHANTED_BOOK");var me=new CompoundTag();me.putInt("ultimate_wise",5);me.putInt("sharpness",6);mixed.put("enchantments",me);
         check(near(ItemValue.of(mixed).total(),150_000+40_000),"mixed book is the sum of its enchants");
@@ -339,123 +209,7 @@ final class ProfitChecks {
         String bookStrip=ItemValueTooltip.build(single,1)[0].get(0).getString();
         check(bookStrip.contains("§7buy §6200k")&&bookStrip.contains("§7sell §6150k")&&bookStrip.contains("spread §c-25%"),"book shows bazaar buy/sell "+bookStrip);
 
-        // ---- tooltip scrolling ----
-        TooltipScroll.test=true;TooltipScroll.reset();TooltipScroll.settingsForTests(100,3,3);
-        check(!TooltipScroll.wheel(0,1,false,false,System.nanoTime()),"no tooltip on screen keeps the wheel");
-        TooltipScroll.track(100,500,400,300,4,System.nanoTime());
-        check(!TooltipScroll.wheel(0,1,false,false,System.nanoTime())&&TooltipScroll.dy()==0,"top already showing: wheel up goes to the menu");
-        check(TooltipScroll.wheel(0,-1,false,false,System.nanoTime())&&TooltipScroll.dy()==-12,"wheel down scrolls a tall tooltip");
-        check(TooltipScroll.wheel(0,-1,true,false,System.nanoTime())&&TooltipScroll.dy()==-24,"shift + wheel still scrolls up and down");
-        check(TooltipScroll.wheel(-1,0,true,false,System.nanoTime())&&TooltipScroll.dy()==-36,"mac shift + wheel (horizontal) scrolls up and down");
-        for(int i=0;i<200;i++)TooltipScroll.wheel(0,-1,false,false,System.nanoTime());
-        check(TooltipScroll.dy()==300-4-500-4,"stops with the bottom edge showing");
-        check(!TooltipScroll.wheel(0,-1,false,false,System.nanoTime()),"at the bottom the wheel goes to the menu");
-        TooltipScroll.track(100,500,400,300,4,System.nanoTime());
-        check(TooltipScroll.dy()==300-4-500-4,"same tooltip keeps its place");
-        TooltipScroll.track(100,80,400,300,40,System.nanoTime());
-        check(TooltipScroll.dy()==0&&!TooltipScroll.wheel(0,-1,false,false,System.nanoTime()),"a tooltip that fits never moves or takes the wheel");
-        check(TooltipScroll.wheel(0,1,false,true,System.nanoTime())&&Math.abs(TooltipScroll.scale()-1.15f)<1e-4,"ctrl + wheel zooms");
-        TooltipScroll.track(120,80,400,300,40,System.nanoTime());
-        check(TooltipScroll.dy()==0&&TooltipScroll.scale()==1f,"a different tooltip starts fresh");
-        TooltipScroll.settingsForTests(150,3,3);
-        check(TooltipScroll.scale()==1.5f,"base tooltip scale");
-        for(int i=0;i<100;i++)TooltipScroll.wheel(0,1,false,true,System.nanoTime());
-        check(TooltipScroll.scale()==TooltipScroll.MAX_SCALE,"zoom is capped");
-        TooltipScroll.settingsForTests(100,3,3);TooltipScroll.reset();
-        String noamm="{\"version\":1,\"config\":[{\"name\":\"Other\",\"enabled\":true},{\"name\":\"Item Tooltip\",\"enabled\":%s,\"configSettings\":{\"Scrollable Tooltips\":%s,\"Tooltip Scale\":100}}]}";
-        check(TooltipScroll.noammFlag(noamm.formatted("true","true")),"noamm scrolling detected");
-        check(!TooltipScroll.noammFlag(noamm.formatted("false","true"))&&!TooltipScroll.noammFlag(noamm.formatted("true","false")),"noamm feature or setting off");
-        check(!TooltipScroll.noammFlag("not json")&&!TooltipScroll.noammFlag("{}"),"unreadable noamm config");
-        check(TooltipScroll.athenFlag("{\"scrollableTooltip\":true,\"scrollableTooltip.vertical\":true,\"customTooltip\":false}"),"athen scrollable tooltip detected");
-        check(TooltipScroll.athenFlag("{\"scrollableTooltip\":false,\"customTooltip\":true,\"customTooltip.scroll$vertical\":true}"),"athen custom tooltip scrolling detected");
-        check(!TooltipScroll.athenFlag("{\"scrollableTooltip\":false,\"customTooltip\":true,\"customTooltip.scroll$vertical\":false}")&&!TooltipScroll.athenFlag("nope"),"athen custom tooltip without scrolling");
-
-        // ---- wiki drop odds and luck ----
-        String wiki="""
-            <tabber>
-            |-|Tier 3=
-            {{Mob Drops Table
-            |{{Mob Drops Row
-             |drop = Null Sphere
-             |count = 2-4
-             |chance = 100%
-             }}
-            |{{Mob Drops Row
-             |drop = Summoning Eye
-             |count = 1
-             |chance = 1%
-             }}
-            }}
-            |-|Tier 4=
-            {{Mob Drops Table
-            |{{Mob Drops Row
-             |drop = Judgement Core
-             |count = 1
-             |chance = 0.075%
-             |requirement = Enderman Slayer 7
-             }}
-            |{{Mob Drops Row
-             |drop = Enchanted Book &Ultimate Wise V&
-             |count = 1
-             |chance = 1/400
-             }}
-            }}
-            </tabber>
-            == Behavior ==""";
-        var parsed=SlayerDrops.parse(wiki);
-        check(parsed.keySet().equals(java.util.Set.of(3,4))&&parsed.get(3).size()==2&&parsed.get(4).size()==2,"wiki tiers "+parsed);
-        check("JUDGEMENT_CORE".equals(parsed.get(4).get(0).itemId())&&near(parsed.get(4).get(0).chance(),0.075),"wiki drop to id and chance "+parsed.get(4));
-        check(near(parsed.get(4).get(1).chance(),0.25)&&"Enchanted Book (Ultimate Wise V)".equals(parsed.get(4).get(1).name()),"fraction odds and book names");
-        check("ENDERSNAKE_RUNE;1".equals(SlayerDrops.resolve("Endersnake Rune"))&&"DYE_BYZANTIUM".equals(SlayerDrops.resolve("Byzantium Dye"))&&"JUDGEMENT_CORE".equals(SlayerDrops.resolve("Judgement Core")),"wiki names for runes and dyes");
-        check(near(SlayerDrops.percent("0.0004%"),0.0004)&&SlayerDrops.percent("rare")==0,"percent parsing");
-        SlayerDrops.install("Voidgloom Seraph",parsed);
-        var st=ProfitTrackers.settings();double oldMf=st.magicFind;boolean oldAuto=st.magicFindAuto;
-        st.magicFind=100;
-        var luck=SlayerDrops.luck("Voidgloom Seraph",4,"JUDGEMENT_CORE",2000,3);
-        check(luck!=null&&near(luck.expected(),2000*0.00075*2)&&near(luck.ratio(),1.0),"luck uses kills × chance × (1 + MF/100)");
-        check(SlayerDrops.luckLine(luck).equals("§7Luck §e100% §8(3 vs 3.00 expected)"),"luck line "+SlayerDrops.luckLine(luck));
-        check(SlayerDrops.luck("Voidgloom Seraph",3,"NULL_SPHERE",100,100)==null,"common drops have no luck line");
-        check(SlayerLuckPage.pct(3,2).equals("§a150% luck")&&SlayerLuckPage.pct(1,2).equals("§c50% luck")&&SlayerLuckPage.pct(1,0).equals("§7—"),"luck page percentages");
-        var sp=SlayerDrops.split("Voidgloom Seraph IV");check("Voidgloom Seraph".equals(sp[0])&&(int)sp[1]==4,"bucket split");
-        st.magicFindAuto=true;SlayerTimer.readMagicFind(java.util.List.of(" Strength: ❁300","§b Magic Find: §b✯245"));
-        check(st.magicFind==245,"magic find from tab list");
-        st.magicFindAuto=false;SlayerTimer.readMagicFind(java.util.List.of(" Magic Find: ✯10"));
-        check(st.magicFind==245,"manual magic find is kept");
-        st.magicFind=100;
-
-        // ---- kill timing and sessions ----
-        SlayerTimer.reset();SlayerSessions.resetForTests();
-        var sl=new SlayerProfit();sl.setContext(SlayerData.Kind.ENDERMAN,4,true,true);
-        long t0=System.currentTimeMillis()-60_000;
-        SlayerTimer.started(t0);
-        SlayerTimer.sidebar("Voidgloom Seraph IV",java.util.List.of("Slayer Quest","Voidgloom Seraph IV","Combat XP"),t0+20_000);
-        check(SlayerTimer.spawnedAt()==0,"no spawn before Slay the boss!");
-        SlayerTimer.sidebar("Voidgloom Seraph IV",java.util.List.of("Slayer Quest","Voidgloom Seraph IV","Slay the boss!"),t0+30_000);
-        SlayerTimer.completed("Voidgloom Seraph IV",t0+48_500);
-        var tt=SlayerTimer.peek("Voidgloom Seraph IV");
-        check(tt.lastKill==18_500&&tt.lastQuest==48_500&&tt.best==18_500&&tt.kills==1,"kill and quest time");
-        check(SlayerTimer.seconds(18_500).equals("18.5s")&&SlayerTimer.seconds(125_000).equals("2m 05s")&&SlayerTimer.seconds(-1).equals("—"),"time format");
-        sl.count("Voidgloom Seraph IV","spawnCost",100_000);
-        sl.gain(new ItemGainFeed.Gain("JUDGEMENT_CORE",1,ItemGainFeed.Source.SACKS,null));
-        long realNow=System.currentTimeMillis();
-        sl.count("Voidgloom Seraph IV","kills",1);
-        SlayerSessions.kill(sl,"Voidgloom Seraph IV",realNow);
-        var open=SlayerSessions.open();
-        check(open!=null&&open.kills==1&&near(open.profit,80_000_000-100_000)&&open.drops.containsKey("JUDGEMENT_CORE"),"first boss's drops and spawn cost count in its session "+(open==null?null:open.profit));
-        sl.count("Voidgloom Seraph IV","kills",1);
-        SlayerSessions.kill(sl,"Voidgloom Seraph IV",realNow);
-        check(SlayerSessions.open().kills==2,"second kill extends the session");
-        sl.count("Voidgloom Seraph III","kills",1);
-        check(SlayerSessions.done().size()==1&&SlayerSessions.open().bucket.equals("Voidgloom Seraph III"),"switching tier starts a new session");
-        SlayerSessions.tick(sl,System.currentTimeMillis()+SlayerSessions.IDLE_MS+1);
-        check(SlayerSessions.open()==null&&SlayerSessions.done().size()==2&&SlayerSessions.done().get(0).kills==2,"idle closes the session");
-        var first=SlayerSessions.done().get(0);first.activeMs=3_600_000;
-        check(near(first.perHour(),80_000_000-100_000),"profit per hour");
-        var luckTip=sl.itemExtra("JUDGEMENT_CORE",sl.view(true),sl.view(false));
-        st.luckTooltip=false;check(sl.itemExtra("JUDGEMENT_CORE",sl.view(true),sl.view(false)).isEmpty(),"luck hover lines can be switched off");st.luckTooltip=true;
-        check(luckTip.size()>=3&&luckTip.get(0).contains("0.075% base, 100 MF")&&luckTip.stream().anyMatch(l->l.contains("Luck §a")),"luck on the tracker hover "+luckTip);
-        st.magicFind=oldMf;st.magicFindAuto=oldAuto;SlayerSessions.resetForTests();SlayerTimer.reset();
-
+        var st=EconomyTools.settings();
         // ---- craft flips ----
         var bz=new java.util.HashMap<String,SkyData.Bazaar>();
         bz.put("ENCHANTED_COAL",new SkyData.Bazaar(200,190,500_000,500_000));
@@ -511,13 +265,34 @@ final class ProfitChecks {
         st.flipTax=oldTax;st.flipMinWeek=oldWeek;
         check(CraftFlips.bazaarMenu("Bazaar ➜ Mining")&&!CraftFlips.bazaarMenu("Large Chest"),"bazaar menu titles");
 
-        // ---- storage value ----
-        check(ChestValue.storage("Large Chest")&&ChestValue.storage("Backpack (Slot #2)")&&ChestValue.storage("Ender Chest (1/9)")&&ChestValue.storage("Personal Vault")
-            &&!ChestValue.storage("Bazaar ➜ Mining")&&!ChestValue.storage("SkyBlock Menu")&&!ChestValue.storage("Enchanted Agronomy Sack"),"which menus are storage");
-        var cvRows=ChestValue.rows(new ChestValue.Total(81_000_000,java.util.List.of(new ChestValue.Line("JUDGEMENT_CORE","Judgement Core",1,80_000_000),new ChestValue.Line("NULL_SPHERE","Null Sphere",500,1_000_000)),2),1);
-        check(cvRows.size()==3&&cvRows.get(0)[1].equals("§681M")&&cvRows.get(1)[0].equals("§fJudgement Core")&&cvRows.get(2)[0].equals("§8+1 more items"),"storage rows");
-        SkyData.install(new SkyData.Prices(Map.of(),Map.of(),0),new SkyData.Items(Map.of(),Map.of(),Map.of(),Set.of(),Map.of()));
 
+        var migrated=EconomyTools.decode("{\"settings\":{\"panelX\":0.4,\"panelScale\":1.5,\"flipTax\":0.75,\"valuePanel\":false},\"trackers\":{\"slayer\":{\"secretData\":1}}}",true);
+        check(near(migrated.panelX,.4)&&near(migrated.panelScale,1.5)&&near(migrated.flipTax,.75)&&!migrated.valuePanel,"retained tools read their old settings without importing tracker history");
+        var names=DmHome.catalog().stream().map(DmHome.Feature::id).toList();
+        check(names.containsAll(List.of("craft-flips","item-value","tooltip-scroll","chat-copy")),"all four requested tool entry points remain");
+        for(String removed:List.of("ProfitTrackers","SlayerProfit","FishingProfit","CorpseProfit","ExcavatorProfit","ItemGainFeed","SlayerTimer","SlayerSessions","SlayerLuckPage","ProfitDashboardPage","DrtPanelRenderer","ChestValue"))
+            check(EconomyToolsChecks.class.getClassLoader().getResource("dev/dm/spotify/"+removed+".class")==null,"removed replacement is absent, not just hidden: "+removed);
+        var oldOff=EconomyTools.decode("{\"valueTooltip\":false,\"valuePanel\":true,\"panelX\":0.4,\"panelScale\":1.5}",false);
+        check(!oldOff.itemValuesEnabled&&oldOff.valuePanel&&!oldOff.valueTooltip&&near(oldOff.panelX,.4)&&near(oldOff.panelScale,1.5),"old module Off applies to both displays without resetting appearance preferences");
+        var explicit=EconomyTools.decode("{\"itemValuesEnabled\":true,\"valueTooltip\":false,\"valuePanel\":true}",false);
+        check(explicit.itemValuesEnabled&&!explicit.valueTooltip&&explicit.valuePanel,"new explicit master keeps independent tooltip/panel preferences");
+        var oldLegacyOff=EconomyTools.decode("{\"settings\":{\"valueTooltip\":false,\"valuePanel\":true}}",true);
+        check(!oldLegacyOff.itemValuesEnabled,"legacy price settings also retain the old disabled module state");
+        var current=EconomyTools.settings();boolean master=current.itemValuesEnabled,tooltip=current.valueTooltip,side=current.valuePanel;
+        var card=DmHome.catalog().stream().filter(f->f.id().equals("item-value")).findFirst().orElseThrow();
+        var editor=ItemValueScreens.panelModel();double beforeX=current.panelX,beforeScale=current.panelScale;
+        try{
+            for(boolean enabled:new boolean[]{false,true})for(boolean lore:new boolean[]{false,true})for(boolean panelOn:new boolean[]{false,true}){
+                current.itemValuesEnabled=enabled;current.valueTooltip=lore;current.valuePanel=panelOn;
+                check(card.state().getAsBoolean()==enabled&&editor.enabled().getAsBoolean()==enabled,"library and editor share the same module switch");
+                check(EconomyTools.tooltipValuesVisible()==(enabled&&lore)&&EconomyTools.sideValuePanelVisible()==(enabled&&panelOn),"master switch gates both displays while retaining separate options");
+                if(!EconomyTools.sideValuePanelVisible()){
+                    editor.draw(null); // A disabled preview must not access its renderer/font at all.
+                    check(true,"disabled side-panel preview performs no rendering");
+                }
+            }
+            check(current.panelX==beforeX&&current.panelScale==beforeScale,"visibility changes do not move or resize the panel");
+        }finally{current.itemValuesEnabled=master;current.valueTooltip=tooltip;current.valuePanel=side;}
         return checks;
     }
 }

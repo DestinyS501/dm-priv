@@ -1,94 +1,55 @@
 # Changelog
 
-## 0.37.2+26.3 — Slayer tracker areas
+## 0.33.10 — Performance and reliability pass
 
-- Fixed: the Revenant, Tarantula, Sven, Inferno and Riftstalker profit trackers now show (and count drops) anywhere on their slayer's island: the Hub (Graveyard still follows its setting), Spider's Den plus the Burning Desert, the Park plus the Hub Ruins, Crimson Isle, and the Rift. The old area lists used names that aren't on the scoreboard. When the island isn't known, the scoreboard area is used as a fallback. Voidgloom is unchanged.
-- New General → **Scrollable tooltips** module (`/dm scrolltooltips gui`), replacing the old "Scroll long tooltips" option: in inventories and menus the wheel scrolls item tooltips taller than the screen, stopping at their top and bottom (Shift held or not), and Ctrl/⌘ + wheel zooms while keeping them on screen. Tooltips that fit never move, and the wheel goes to the menu whenever the tooltip has nothing left to scroll; Tooltip scale, Scroll speed and Scale speed settings; resets on a new tooltip. Idea from NoammAddons (CC0), own implementation. Works with Athen's custom tooltips too. Pauses itself while NoammAddons' Scrollable Tooltips or Athen's Scrollable Tooltip is on, so they never fight over the wheel. Settings in `config/dm-tooltip-scroll.json`.
-- Fixed: Chat highlights now match your name in any case (Match case applies to keywords only), so party mentions like "yourname" or "YOURNAME" highlight.
-- New Chat → **Right-click copy** (`/dm chatcopy gui`, on by default): with chat open, right-click a message to copy it as plain text; wrapped messages copy whole, without DM's repeat counter.
-- Library cards no longer show a hover box repeating their title and description.
+- Validate market/recipe responses before replacing disk caches; retain valid snapshots when a source fails and avoid version bumps when both price sources fail.
+- Back off failed recipe and last-sale requests; malformed history is an error, not a day-long never-sold result.
+- Recompute craft flips for small tax/filter changes and full recipe versions. Use separate tooltip setting/data versions, preserving legacy item data.
+- Retain only needed gemstone/star metadata; reuse immutable hovered-item data between the tooltip and side panel; parse refresh bodies once.
+- Fit long labels and chat-copy previews without splitting emoji. Ignore brief Dark End sidebar gaps without delaying activation, disabling or world changes.
+- No new gameplay features, installation, publication or live FPS claims.
 
-## 0.37.1 — No cursor reset (26.3)
+## 0.33.9 — RNG switch-off reminder
 
-- New General → No cursor reset (`/dm nocursorreset gui`), on by default: when a menu opens within 150 ms (adjustable 0–1000 ms) of the previous one closing, the cursor stays where it was instead of jumping to the centre. Optionally limited to container menus (default). Settings in `config/dm-cursor.json`.
-- Independent implementation of the idea behind Odin's No Cursor Reset (BSD-3-Clause, credited in THIRD-PARTY-NOTICES). One `MouseHandler` mixin: remembers the position as the mouse is captured and restores it after release; no tick hook.
+- Support all six Slayers, all fourteen Dungeon floors, Experimentation Table RNG, Crystal Nucleus, Frozen Corpses and other named RNG-meter menus. Use selected-item live XP ratios and named server totals, with isolated per-meter latches; do not guess unknown progress or boosts.
 
-## 0.37.0 — Library reorganised, /dm <name> gui (26.3)
+- Make RNG goal the single entry for the selected-item switch-off reminder, for any observed RNG meter, with configurable minimum/maximum progress and crossing tolerance. Keep the existing image, boom, preferences, tracking and once-per-item latches.
+- Show TURN OFF RNG METER with the item and actual percentage. Keep full-meter XP/boss/ETA estimates behind a clearly labelled optional link.
 
-- Eight sections: Slayer, Mining (now including Hollows), Fishing, Economy, Combat, Chat, Spotify and General (Tools is split up). 31 cards instead of 52.
-- Combined cards for closely related features: Boss spawn, Boss highlights, Voidgloom, Progress and RNG, Corpses, Mining reminders, Hollows landmarks, Item and storage value, Ability timers, Groups and compacting, GIFs and emoji, Spotify account. A combined card opens a small page with each feature's switch and a link to its menu.
-- Dark End moved to Slayer.
-- Command-only: Trevor rarity title (`/dm trevortitle gui`), Copy coordinates (`/dm coords` copies, `/dm coords gui`), Personal reminders (`/dm reminders gui`) and Edit all HUDs (`/dm gui`, `/dm huds`, plus a HUDs button in the library header).
-- `/dm <name> gui` opens one feature's menu on its own (no library tabs; Escape closes it). Every feature and combined card has a name; tab completion lists them.
+## 0.33.8 — Compact settings window
 
-## 0.36.1 — Flip competition, recipe cache, command-only slayer menus (26.3)
+- Updated bundled Parallax to 2026.12.3 for Minecraft 26.3; Cascade 2026.12.2 remains the latest compatible published release.
+- Review fixes: keep subtitles out of short-window controls, fit bold page headers to their actual glyph width, constrain colour samples while keeping the controls reachable, keep cached sliders in sync with linked range/size edits, and clear hidden library row focus after manual scrolling.
 
-- Craft flips show weekly sales and a Low/Medium/High competition rating from the sell-offer side (number of offers, offers within 0.1% of the best price, and days of stock already listed). Optional "Hide crowded flips".
-- Craft flip recipes are kept in one index (`dm-skydata/flip-recipes.json`) and load in a single step on later starts; week-old entries refresh quietly in the background, failed fetches retry daily instead of every session.
-- The forge toggle now recomputes the list straight away.
-- `/dm slayer profit` and `/dm slayer luck` are command-only menus: no library cards or cross-links, no category tabs, and Back/Escape close them. New switches: "Record slayer sessions" and "Drop luck in tracker hovers" (Slayer profit tracker settings; each menu also has its own).
-- Fixed the profit/hour graph drawing one session as a full-width block under the "top" label.
+- `/dm` now opens a centred window (at most 500 × 316, smaller than the screen at every GUI scale) with a category sidebar, always-available search and one row per feature. Clicking a row opens its settings; its switch toggles without navigating. Arrow keys select, Enter opens, Space toggles, typing searches, Esc clears search then closes.
+- Feature pages share the window: Back, breadcrumb, title and the feature's switch in the header; settings in one column, with details/position docked beside them when there is room or appended below when not. Back returns to the same category, search, scroll position and selected row.
+- Smooth, clipped scrolling everywhere: fractional trackpad input, a visible draggable scrollbar, partly visible next rows, PageUp/PageDown/Home/End, and keyboard focus scrolls hidden controls into view. Controls scrolled out of view can no longer be clicked or show tooltips.
+- HUD pages no longer draw the HUD automatically. "Move & resize" (full-screen, drag, continuous wheel/trackpad resize, arrow-key nudges, centre and reset) sits beside each HUD's settings; position, size, centring and saved layouts are unchanged. Exact size shows its allowed range.
+- Spotify editor keeps its draft/Apply/Revert model with a permanent draft status; Compare (saved vs draft) is now an explicit toggle. Commands, gameplay features, saved settings and the tooltip, artwork and RNG fixes from 0.33.7 are unchanged; no settings files change format.
 
-## 0.36.0 — Compact DM window (26.3)
+## 0.33.7 — Tooltip stability, artwork recovery and configurable RNG range
 
-- `/dm`, every feature settings page, Slayer profit, Drop luck and Craft flips now open in a centred window (about 78% x 80% of the screen, at most 760x460 GUI pixels) over a lightly dimmed game, instead of covering the whole screen. Small GUIs (high GUI scale or a small game window) use nearly the whole screen.
-- Vanilla's menu background is skipped for these pages; a single translucent fill dims the game (no blur).
-- Library cards keep a partly visible next row when there is more to scroll, without shrinking below the size that shows a description line.
-- HUD placement editors (Move and resize, Song display, `/dm gui`) still use the whole game area.
-- New layout checks cover 10 game window sizes at GUI scales 1-6: window on screen, centred and capped; tabs, cards, workspace and sidebar inside it and never overlapping.
+- Preserve tooltip position through same-item lore updates; distinguish changed UUID-less item data and reset on real replacements. Reverse width-capped zoom without a dead zone.
+- Share failure/backoff state across Spotify artwork download, queue and texture-upload paths; prevent stale failures cancelling newer covers.
+- Add draft minimum/maximum RNG percentages, crossing tolerance and Apply range. Keep original defaults/latches, image and sound; show actual progress in the alert.
 
-## 0.35.2 — Drop luck fixes (26.3)
+## 0.33.6 — Album themes and lyric continuity
 
-- Match wiki drop names that differ from item names: runes ("Endersnake Rune" → ENDERSNAKE_RUNE;1), dyes and pet skins (Void Conqueror Enderman Skin), so they appear in Drop luck and tracker hovers.
-- Drops the slayer tracker never records are left out, and a drop expected 5+ times but never recorded is marked "not recorded" and kept out of the overall luck (runes often go straight to a sack).
+- Keep Glass gradients within the album artwork palette, including neutral covers and single-colour artwork. Extract colours only when artwork loads.
+- Keep the last lyric for up to 350 ms after an end/blank timestamp; new lines, track ends, long breaks and seeks still clear correctly. Existing lyric offsets and word timings are preserved.
 
-## 0.35.1 — Drop luck menu (26.3)
+## 0.33.4 — Item-price visibility switch
 
-- Drop luck has its own menu: `/dm slayer luck` (also "Drop luck" in the Slayer section). A tab per slayer and a tier picker; every rare drop rarest first with its base chance, your odds with magic find ("1 in N"), price, drops against expected and luck. Overall luck and coin-weighted luck at the top. Magic find settings in the side panel.
-- Slayer profit (`/dm slayer profit`) is now profit, sessions and kill times only, with a link to Drop luck.
+- Use one module switch in the library and editor for both tooltip estimates and the side breakdown panel. Add explicit per-display options, and honour disabled state in the editor preview.
+- Preserve existing disabled module states, saved positions/sizes and independent Bazaar settings when migrating old item-tool preferences.
 
-## 0.35.0 — Slayer stats, luck, sessions, flips and storage value (26.3)
 
-- Revamped Slayer HUD: boss and tier with this launch's kill count, slayer XP (with the last gain), kill time (spawn → kill, from the sidebar's "Slay the boss!"), average and best kill, average quest time, bosses per hour, XP per hour, and the RNG meter target with progress and ETA. Same position, editor and toggle as before.
-- Drop luck: hovering a rare slayer drop in the tracker shows your drops against the expected count, using the wiki's base drop chance per tier × (1 + magic find/100). Magic find is read from the tab list's Stats widget, or set by hand.
-- `/dm slayer profit` (also "Slayer profit history" in the DM menu): a section per slayer with all-time totals per tier, kill times, a profit/hour graph of recent sessions, the session list and a rare-drop luck table. Sessions are saved from now on (config/dm-slayer-sessions.json); one session per sitting at a boss tier, ending after 10 minutes without a kill.
-- Craft flips: bazaar items worth more than their bazaar ingredients (instant buy in, sell offer out, minus tax), filtered by weekly sales. Listed beside the bazaar menu (hover for the recipe, click to search it) and on the new Craft flips page. Recipes load slowly in the background the first time and are cached for a week.
-- Storage value: total value and top items beside chests, backpacks, ender chest and vault. Settings on the Item value page.
+## 0.33.3 — Restored pre-tracker base with selected tools
 
-## 0.34.4 — Price each on hover (26.3)
+- Restore the complete 0.33.2 gameplay/UI baseline. Remove all four profit trackers, dashboards, loot-feed scanning, session/kill history, drop luck, storage value and tracker-triggered drop alerts.
+- Keep the requested Bazaar/craft flipper, item-price breakdown/panel, scrollable tooltips and right-click chat copy. Price settings now live in dm-item-tools.json, with read-only migration from the old settings and no saved-history deletion.
+- Preserve audited notices and packaging checks. DM-Sky remains separate; existing Spotify and other personal settings are preserved.
 
-- Hovering an item in a profit tracker shows its price each in small text when you have more than one, e.g. "Judgement Core x11 1.1B (100M each)".
-- Profit trackers hide while Tab (player list) is held, so they don't cover the list.
-
-## 0.34.3 — Right-click to copy (26.3)
-
-- Profit trackers hide while you hover an item that has a value, so the tooltip and breakdown panel aren't covered; they return when you move off it.
-- Plain bazaar items (raw materials like Toxic Arrow Poison, books) show only the buy / sell / spread / npc line: no Shift breakdown, craft cost or side panel.
-- Tracker lines are copied with right-click; left-click on an item hides or shows it, as before 0.34.2.
-
-## 0.34.2 — Copy one tracker line (26.3)
-
-- Add `/dm gui` (also "Edit all HUDs" in the DM menu): every DM HUD on one screen, including the profit trackers and the item value panel. Drag to move, scroll to resize, R resets, X / Y centres the one under the mouse; disabled HUDs are marked "(off)".
-- Item value gets its own page from its DM card (it used to open Profit tracker settings): tooltip options plus Move & resize for the breakdown panel. Dragging pins the panel in place; "Beside the inventory" or Reset returns it to following the inventory.
-- Items with no current bazaar order or BIN listing now use their most recent sale price (Coflnet sale history, looked up in the background and cached for 3 hours). Tooltips mark these "(sold 3h ago)".
-- Clicking a tracker line now copies only that line: items as "Judgement Core x11 1B", other lines as shown ("Total Profit: +1.52M"). The copy-everything button is gone; right-click an item to hide or show it. The chat confirmation shows what was copied.
-
-## 0.34.1 — Interactive trackers and value panel (26.3)
-
-- With an inventory or chat open, each profit tracker becomes interactive: hover an item for its session and all-time amounts, drops, price each and share of value; hover the profit lines for session versus all-time profit, profit per hour, uptime and counters. Session / All-time / Copy buttons switch the view and copy a plain-text summary; click an item to hide or show it, right-click to copy its line. Hidden items stay listed (struck through) in this view so they can be shown again.
-- Add a breakdown panel beside inventories for the hovered item: DM value, bazaar buy/sell/spread, NPC price, every upgrade with the total it adds up to, and every craft material with materials + upgrades = craft total. Placed on the side clear of a tracker HUD, scaled down to fit. Toggle in Profit tracker settings.
-- SkyHanni removed from slayyyy (jar kept in `dm-backups/skyhanni-removed-*`, `config/skyhanni` untouched).
-
-## 0.34.0 — Profit trackers, item value and big-drop alerts (26.3)
-
-- Add Slayer, Fishing, Mineshaft Corpse and Fossil Excavator profit trackers (Slayer, Fishing and Mining sections), reimplemented from SkyHanni's public behaviour without its code. Same public price sources: Hypixel bazaar, Elite lowest BIN, Hypixel item list, SkyHanni-REPO slayer/fishing drop lists and NEU reforge stones. Data is fetched on one low-priority background thread and cached in `config/dm-skydata/`.
-- Each tracker keeps all-time and session totals, active uptime with an AFK timeout, profit per hour, hidden items and a movable HUD. HUD text is rebuilt only when data or prices change (uptime once a second); totals are saved to `dm-profit-trackers.json`.
-- One shared item-gain feed ([Sacks] hover details plus an inventory diff that ignores menus, sack withdrawals and re-picked drops).
-- Read-only import of SkyHanni's tracker history from `config/skyhanni/config.json` (Tools → Profit tracker settings). SkyHanni's file is never written; importing replaces DM's all-time totals and can be repeated.
-- Big-drop alerts at 5M+ by default: "+Tracker Drop" chat line, title, totem-of-undying animation with the item (off by default while NoPo and SkyHanni are both installed) and the custom rare-drop sound (played by DM only when SkyHanni is absent). Preview button included. Corpse loot never alerts, as in SkyHanni.
-- Add DM's item value strip on SkyBlock tooltips: "◆ DM value │ craft │ npc", with buy, sell and spread for bazaar items (enchanted books included; mixed books add up each enchant). Shift expands a tree of base price, upgrades (recombobulator, potato books, enchantments, reforge stone, gemstones and unlocks, stars and master stars, drill parts, scrolls, dyes, skins, runes, pet items) and craft materials. Craft-up cost uses the NEU repo's crafting and Forge recipes, fetched on first hover, cached for a week and priced live, up to three ingredient levels deep.
-- Long tooltips taller than the screen scroll with the mouse wheel (`TooltipScrollMixin` on the tooltip position); other tooltips keep vanilla behaviour.
-- Headless checks cover parsing, prices, the engine, the import shape and item value. Live Hypixel behaviour, matching SkyHanni's numbers in game and FPS still need an in-game check.
 
 ## 0.33.2 — Slayer scan performance (26.3)
 

@@ -31,11 +31,95 @@ final class RngMilestoneChecks {
         var cache=new RngMilestoneState();check(!cache.update("p",r(700_000),false));check(cache.update("p",r(700_000),true));
         cache.alias("p","stable UUID");check(cache.aliases.get("p").equals("stable UUID"));check(!cache.update("stable UUID",r(700_000),true));check(!cache.entries.containsKey("p|dungeon:M7"));
         var aliases=new RngMilestoneState();aliases.update("name",r(700_000),true);aliases.update("uuid",r(698_000),false);aliases.alias("name","uuid");check(!aliases.update("uuid",r(700_000),true));
-        for(int score=270;score<300;score++)check(RngMilestoneState.runGain(score,"S")==score*7/10);
+        var strict=new RngAlertRange(80,82,0);var custom=new RngMilestoneState();
+        check(!custom.update("p",r(799_999),true,strict));check(custom.update("p",r(800_000),true,strict));
+        check(!custom.update("p",r(810_000),true,strict));
+        check(!new RngMilestoneState().update("p",r(820_001),true,strict));
+        var jumped=new RngMilestoneState();jumped.update("p",r(790_000),true,strict);check(!jumped.update("p",r(830_000),true,strict));
+        var tolerant=new RngAlertRange(80,82,1);var crossing=new RngMilestoneState();crossing.update("p",r(790_000),true,tolerant);check(crossing.update("p",r(830_000),true,tolerant));
+        check(!new RngMilestoneState().update("p",r(830_000),true,tolerant));
+        check(!custom.update("p",r(700_000),true,RngAlertRange.DEFAULT)); // changing range does not replay a latched item
+        custom.reset("p","dungeon:M7");check(custom.update("p",r(810_000),true,strict));
+        check(!custom.update("p",r(690_000),true,strict));check(custom.update("p",r(810_000),true,strict));
+        // Live target corrections compare percentages in each reading's own units.
+        var corrected=new RngMilestoneState();corrected.update("p",new RngMeterReading("other:crystal_nucleus","Alloy",800_000,2_000_000,false),true);
+        check(corrected.update("p",new RngMeterReading("other:crystal_nucleus","Alloy",702_000,1_000_000,false),true));
+        var revised=new RngMilestoneState();revised.update("p",new RngMeterReading("other:crystal_nucleus","Alloy",600_000,500_000,false),true);
+        check(!revised.update("p",new RngMeterReading("other:crystal_nucleus","Alloy",702_000,1_000_000,false),true));
+        var settings=new Gson().fromJson("{\"seconds\":3}",RngMilestoneAlerts.Settings.class);settings.sanitize();
+        check(settings.range.equals(RngAlertRange.DEFAULT));check(settings.range.resetBelow()==.60);
+        var bad=new RngAlertRange(120,-5,Double.NaN);check(bad.minimum()==0&&bad.maximum()==100&&bad.crossingTolerance()==.4);
+        var point=new RngAlertRange(50,50,0);check(point.near(.5)&&!point.near(.501)&&point.sample(1000)==500);
+                for(int score=270;score<300;score++)check(RngMilestoneState.runGain(score,"S")==score*7/10);
         for(int score=300;score<=317;score++)check(RngMilestoneState.runGain(score,"S+")==score);
         check(RngMilestoneState.runGain(269,"S")==0);check(RngMilestoneState.runGain(300,"A")==0);check(RngMilestoneState.runGain(99,"S+")==0);
+        check(RngMeterReading.SWITCH_OFF_TITLE.equals("TURN OFF RNG METER"));
+        check(r(700_000).alertDetail().equals("M7 · Necron's Handle · 70.00%"));
+        check(new RngMeterReading("slayer:ENDERMAN","Judgement Core",800_000,1_000_000,true).alertDetail().contains("Judgement Core · ~80.00%"));
+        // A custom cutoff replaces 70%; the same persisted latch still prevents repeat reminders.
+        var cutoff=new RngAlertRange(74,76,0);var goalReminder=new RngMilestoneState();
+        check(!goalReminder.update("goal profile",r(700_000),true,cutoff));
+        check(goalReminder.update("goal profile",r(740_000),true,cutoff));
+        check(!goalReminder.update("goal profile",r(760_000),true,cutoff));
+        var restoredGoal=new Gson().fromJson(new Gson().toJson(goalReminder),RngMilestoneState.class);
+        check(!restoredGoal.update("goal profile",r(750_000),true,cutoff));
+        var customized=new Gson().fromJson("{\"enabled\":false,\"image\":false,\"minPercent\":74,\"maxPercent\":76,\"crossingTolerance\":0}",RngMilestoneAlerts.Settings.class);customized.sanitize();
+        check(!customized.enabled&&!customized.image&&customized.range.equals(cutoff));
+        allMeterChecks();
         menuChecks();
         return checks;
+    }
+    private static void allMeterChecks(){
+        var selected=new RngMeterReading.Item("Any selected reward","NEW_ITEM",List.of("RNG Meter XP: 700,000/1,000,000","SELECTED"));
+        var unselected=new RngMeterReading.Item("Other reward","OTHER_ITEM",List.of("RNG Meter XP: 700,000/1,000,000","Click to select!"));
+        var readings=new ArrayList<RngMeterReading>();
+        for(var kind:SlayerData.Kind.values()){
+            var rows=RngMeterReading.menu(kind.boss+" RNG Meter",List.of(selected,unselected));
+            check(rows.size()==1&&rows.getFirst().meter().equals("slayer:"+kind.name()));readings.add(rows.getFirst());
+        }
+        for(String mode:List.of("F","M"))for(int n=1;n<=7;n++){
+            String floor=mode+n;var rows=RngMeterReading.menu("Catacombs ("+floor+") RNG Meter",List.of(selected));
+            check(rows.size()==1&&rows.getFirst().meter().equals("dungeon:"+floor));readings.add(rows.getFirst());
+        }
+        String[][] other={{"(2/3) Experimentation Table RNG","other:experimentation_table","Experimentation XP: 700,000/1,000,000"},
+            {"Crystal Nucleus RNG Meter","other:crystal_nucleus","700,000/1,000,000 Nucleus XP"},
+            {"Frozen Corpses RNG Meter","other:frozen_corpses","Frozen Corpse XP: 700,000/1,000,000"},
+            {"Future Activity RNG Meter","other:future_activity","Progress: 700,000/1,000,000"}};
+        for(var family:other){
+            var item=new RngMeterReading.Item("Any selected reward","NEW_ITEM",List.of(family[2],"SELECTED!"));
+            var rows=RngMeterReading.menu(family[0],List.of(item,unselected));
+            check(RngMeterReading.isMenu(family[0])&&rows.size()==1&&rows.getFirst().meter().equals(family[1]));
+            check(rows.getFirst().goal()==1_000_000&&rows.getFirst().value()==700_000&&!rows.getFirst().estimated());
+            readings.add(rows.getFirst());
+        }
+        // Every family uses an independent persistent latch, including future meter names.
+        var book=new RngMilestoneState();var range=new RngAlertRange(69,71,0);
+        for(var row:readings){check(book.update("all meters",row,true,range));check(!book.update("all meters",row,true,range));}
+        check(book.entries.size()==24);
+        var persisted=new Gson().fromJson(new Gson().toJson(book),RngMilestoneState.class);
+        for(var row:readings){check(!persisted.update("all meters",row,true,range));check(persisted.update("different profile",row,true,range));}
+        var overview=RngMeterReading.menu("RNG Meters",List.of(new RngMeterReading.Item("Crystal Nucleus","",List.of("Selected Drop","Divan's Alloy","Stored Nucleus XP: 700,000","700,000/1,000,000"))));
+        check(overview.size()==1&&overview.getFirst().meter().equals("other:crystal_nucleus"));
+        var slayerOverview=RngMeterReading.menu("Slayer RNG Meter",List.of(new RngMeterReading.Item("Voidgloom Seraph","",List.of("Selected Drop","Judgement Core","RNG Meter XP: 700,000/1,000,000"))));
+        check(slayerOverview.size()==1&&slayerOverview.getFirst().meter().equals("slayer:ENDERMAN"));
+        check(RngMeterReading.menu("Random Chest",List.of(selected)).isEmpty());
+        check(RngMeterReading.menu("Frozen Corpses RNG Meter",List.of(unselected)).isEmpty());
+        check(RngMeterReading.menu("Experimentation Table RNG",List.of(new RngMeterReading.Item("Chance","",List.of("Drop chance: 70.00%","SELECTED")))).isEmpty());
+        check(RngMeterReading.menu("Future Activity RNG Meter",List.of(new RngMeterReading.Item("No Selected Drop","",List.of("Progress: 70/100","SELECTED")))).isEmpty());
+        check(RngMeterReading.meter("Experimentation").equals(RngMeterReading.meter("Experimentation Table")));
+        check(RngMeterReading.meter("Frozen Corpse").equals(RngMeterReading.meter("Frozen Corpses")));
+        var total=RngMeterReading.namedProgress("Frozen Corpses RNG Meter - 750,000 Stored XP");
+        check(total!=null&&total.meter().equals("other:frozen_corpses")&&total.value()==750_000);
+        check(RngMeterReading.namedProgress("Guild > Someone: Frozen Corpses RNG Meter - 750,000 Stored XP")==null);
+        check(RngMeterReading.namedProgress("RNG Meter - 750,000 Stored XP")==null);
+        check(RngMeterReading.namedProgress("Future Activity RNG Meter - 750,000 Stored XP").meter().equals("other:future_activity"));
+        var defaults=new Gson().fromJson("{\"seconds\":3}",RngMilestoneAlerts.Settings.class);defaults.sanitize();
+        for(var row:readings)check(defaults.allows(row.meter()));
+        defaults.slayers=false;check(!defaults.allows("slayer:ENDERMAN")&&defaults.allows("other:crystal_nucleus"));
+        defaults.otherMeters=false;check(!defaults.allows("other:crystal_nucleus")&&!defaults.allows("other:future_activity")&&defaults.allows("dungeon:M7"));
+        defaults.enabled=false;check(!defaults.allows("dungeon:M7"));
+        var saved=new Gson().fromJson("{\"otherMeters\":false,\"minPercent\":60,\"maxPercent\":65}",RngMilestoneAlerts.Settings.class);saved.sanitize();
+        check(!saved.otherMeters&&saved.range.minimum()==60&&saved.range.maximum()==65);
     }
     private static void menuChecks(){
         var selected=new RngMeterReading.Item("§dJudgement Core","JUDGEMENT_CORE",List.of("RNG Meter XP: 700,000/1,000,000","§a§lSELECTED"));

@@ -14,13 +14,19 @@
     "spotify-dm.mixins.json"
   ],
   "jars": [
-    { "file": "META-INF/jars/parallax-2026.12.1+26.3.jar" }
+    {
+      "file": "META-INF/jars/parallax-2026.12.3+26.3.jar"
+    },
+    {
+      "file": "META-INF/jars/cascade-2026.12.2+26.3.jar"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "26.3",
     "java": ">=25",
     "fabric-api": "*",
-    "fabric-language-kotlin": "*"
+    "fabric-language-kotlin": "*",
+    "cascade": ">=2026.12.2"
   }
 }

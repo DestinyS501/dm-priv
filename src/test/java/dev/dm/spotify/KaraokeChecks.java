@@ -40,7 +40,8 @@ final class KaraokeChecks {
         check(gap.from()==0&&gap.to()==6&&gap.fraction()==1,"explicit gap holds completed words, no invented advance");
         var b=highlight(timeline,3500,false);
         check(b.from()==6&&b.to()==11&&b.fraction()==.5,"second word starts at its timestamp");
-        check(SpotifyLyrics.select(timeline,5000,12000,0)==null&&SpotifyLyrics.select(timeline,6999,12000,0)==null,"explicit line end hides during instrumental gap");
+        check(SpotifyLyrics.select(timeline,5000,12000,0)!=null&&highlight(timeline,5349,false).fraction()==1,"end grace retains the completed last word without changing word timestamps");
+        check(SpotifyLyrics.select(timeline,5350,12000,0)==null&&SpotifyLyrics.select(timeline,6999,12000,0)==null,"explicit line end clears after a short grace, not across the instrumental gap");
         check(highlight(timeline,1500,false).equals(a),"seeking back restores the matching word immediately");
         check(LyricHighlight.at(SpotifyLyrics.select(timeline,1400,12000,100),false).equals(a),"manual offset also applies to karaoke");
         var noEnd=parse(FILE.replaceAll("(?m)^[ ]+end_ms: (2000|4000)\\R",""));
@@ -68,7 +69,7 @@ final class KaraokeChecks {
         check(parse(FILE+"padding: "+"a".repeat(262144)).lines.isEmpty(),"YAML size bounded");
         var enhanced=LyricsTimeline.parse("[00:01]<00:01>Hello <00:02>world<00:03>\n[00:04][00:08]<00:04>Once <00:05>again<00:06>");
         check(enhanced.wordSynced()&&enhanced.lines.getFirst().words().size()==2&&enhanced.lines.getFirst().end()==3000,"enhanced LRC preserves word timings and terminal end tag");
-        check(SpotifyLyrics.select(enhanced,3000,12000,0)==null,"enhanced LRC terminal timestamp hides completed line");
+        check(SpotifyLyrics.select(enhanced,3349,12000,0)!=null&&SpotifyLyrics.select(enhanced,3350,12000,0)==null,"enhanced LRC terminal timestamp has the same bounded grace as structured lyrics");
         check(enhanced.lines.get(2).words().getFirst().at()==8000&&enhanced.lines.get(2).end()==10000,"repeated enhanced line offsets all word times");
         check(!LyricsTimeline.parse("[00:01]<00:02>A <00:01>B").wordSynced(),"decreasing enhanced times fall back to neutral/estimated");
         var emoji=LyricsTimeline.parse("[00:00]\uD83C\uDFB5 x\n[00:04]");

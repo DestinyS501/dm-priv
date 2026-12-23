@@ -52,9 +52,16 @@ final class SpotifyLyrics {
     }
     static Frame select(LyricsTimeline timeline,long progress,long duration,double offset){
         long position=Math.clamp(progress+(Double.isFinite(offset)?(long)Math.clamp(offset,-3000,3000):0),0,Math.max(0,duration));int index=timeline.index(position);
-        if(index<0)return null;var line=timeline.lines.get(index);
-        long end=timeline.end(index,duration);
-        return line.text().isBlank()||line.end()>=0&&position>=end?null:new Frame(line,end,position);
+        if(index<0||position>=duration)return null;
+        // Tiny provider gaps/end stamps can clip the last sung syllable. Keep a bounded,
+        // seek-safe tail; a real next lyric always takes over at its own timestamp.
+        if(timeline.lines.get(index).text().isBlank()){
+            if(index==0||timeline.lines.get(index-1).text().isBlank())return null;
+            index--;
+        }
+        var line=timeline.lines.get(index);long end=timeline.end(index,duration);
+        long tailEnd=Math.min(duration,end+350);
+        return position>=tailEnd?null:new Frame(line,end,position);
     }
     private static final LyricsTimeline SAMPLE=LyricsTimeline.parse("[00:00]<00:00>A <00:00.30>lyric <00:00.90>line <00:01.50>follows <00:02.30>your <00:02.90>song<00:04>\n[00:04]");
     static Frame sample(long now){return select(SAMPLE,(now/1_000_000)%4000,4000,0);}

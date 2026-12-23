@@ -23,6 +23,7 @@ public final class DarkEnd {
     private static volatile boolean active;
     private static Object world;
     private static int ticks;
+    private static final PalettePresence presence=new PalettePresence();
     private static Path file(){return FabricLoader.getInstance().getConfigDir().resolve("dm-dark-end.json");}
     static boolean enabled(){return settings.enabled;}
     public static BlockState replacement(BlockState source){return active?PALETTE.get(source):null;}
@@ -54,10 +55,12 @@ public final class DarkEnd {
     }
     private static void update(){
         var mc=Minecraft.getInstance();world=mc.level;
-        boolean next=false;
-        if(enabled()&&mc.level!=null&&mc.player!=null&&mc.getResourcePackRepository().getSelectedIds().contains(PACK)){
-            var q=SlayerContext.get();next=q.skyblock()&&(q.lines().stream().anyMatch(DarkEnd::endArea)||RogueReminder.skyHanniEnd());
+        boolean seen=false;
+        boolean allowed=enabled()&&mc.level!=null&&mc.player!=null&&mc.getResourcePackRepository().getSelectedIds().contains(PACK);
+        if(allowed){
+            var q=SlayerContext.get();seen=q.skyblock()&&(q.lines().stream().anyMatch(DarkEnd::endArea)||RogueReminder.skyHanniEnd());
         }
+        boolean next=presence.update(mc.level,allowed,seen);
         boolean changed=active!=next;active=next;
         // Meshes are rebuilt once on a palette transition; no world/block scan or per-frame work.
         if(changed&&mc.level!=null)mc.levelExtractor.allChanged();

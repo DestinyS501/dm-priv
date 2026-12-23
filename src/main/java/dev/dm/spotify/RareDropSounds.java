@@ -46,7 +46,7 @@ public final class RareDropSounds {
         RareDropAudio.importFile(source,name->{settings.audioFile=name;RareDropAudio.stop();save();status="Imported "+name+". Preview to listen.";if(Minecraft.getInstance().gui.screen()==page)page.refresh();},error->{status=error;if(Minecraft.getInstance().gui.screen()==page)page.refresh();});
     }
     static void open(){FormPage.show(RareDropSounds::page);}
-    private static FormPage page(){return new FormPage("Rare drop sounds","SkyHanni rare-drop tracker alerts, with your own audio.",DmHome.Category.SLAYER,(p,w,i)->{
+    private static FormPage page(){return new FormPage("Rare drop sounds","SkyHanni rare-drop tracker alerts, with your own audio.",DmHome.Category.TOOLS,(p,w,i)->{
         w.header("Playback");
         w.toggle("Enabled",null,RareDropSounds::enabled,RareDropSounds::toggle);
         var choices=new ArrayList<String>();choices.add("");choices.addAll(WispAudioFiles.files(folder()));if(!choices.contains(settings.audioFile))choices.add(settings.audioFile);

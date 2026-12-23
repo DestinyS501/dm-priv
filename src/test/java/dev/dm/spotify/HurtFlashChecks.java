@@ -35,7 +35,7 @@ final class HurtFlashChecks {
             check(mapped==(row==3?u|1<<16:original),"only vanilla red row is redirected for mobs");
         }
         var feature=DmHome.catalog().stream().filter(f->f.id().equals("hurt-flash")).findFirst().orElseThrow();
-        check(feature.category()==DmHome.Category.COMBAT&&feature.toggle()!=null&&feature.open()!=null,"one adjustable card in Combat");
+        check(feature.category()==DmHome.Category.TOOLS&&feature.toggle()!=null&&feature.open()!=null,"one adjustable card in Tools");
         var renderer=read("net/minecraft/client/renderer/entity/LivingEntityRenderer");
         check(renderer.methods.stream().anyMatch(m->m.name.equals("extractRenderState")&&m.desc.equals("(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V")),"capture hook matches concrete overload, not the Entity bridge");
         var overlay=renderer.methods.stream().filter(m->m.name.equals("getOverlayCoords")&&m.desc.equals("(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)I")).toList();

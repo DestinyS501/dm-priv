@@ -1,85 +1,144 @@
 diff --git a/build.gradle b/build.gradle
-index 6c5ff40..a05363e 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -1,18 +1,18 @@
+@@ -1,14 +1,14 @@
  plugins { id 'net.fabricmc.fabric-loom' version '1.17.20' }
--version = '0.37.1+26.3'
-+version = '0.37.1+26.2'
+-version = '0.33.10+26.3'
++version = '0.33.10+26.2'
  group = 'dev.dm'
  base { archivesName = 'dm' }
  repositories { mavenCentral() }
--def parallaxJar = 'parallax-2026.12.1+26.3.jar'
+-def parallaxJar = 'parallax-2026.12.3+26.3.jar'
 +def parallaxJar = 'parallax-2026.11.1+26.2.jar'
  dependencies {
+-    implementation files('libs/cascade-2026.12.2+26.3.jar')
 -    minecraft 'com.mojang:minecraft:26.3'
 -    implementation 'net.fabricmc:fabric-loader:0.20.1'
 -    implementation 'net.fabricmc.fabric-api:fabric-api:0.169.0+26.3'
++    implementation files('libs/cascade-2026.11.3+26.2.jar')
 +    minecraft 'com.mojang:minecraft:26.2'
 +    implementation 'net.fabricmc:fabric-loader:0.19.5'
 +    implementation 'net.fabricmc.fabric-api:fabric-api:0.161.0+26.2'
      // Safe YAML 1.2 loading for public Lyricsfile word timestamps; nested in every DM jar.
      include(implementation('org.snakeyaml:snakeyaml-engine:3.2'))
      // Compile the optional RFU placeholder hook against Kotlin's exact array signature.
-     // Runtime Kotlin is already supplied by Fabric Language Kotlin (nested in friend exports).
--    compileOnly files('libs/kotlin-stdlib-2.5.0.jar')
-+    compileOnly files('libs/kotlin-stdlib-2.4.21.jar')
- }
- java { toolchain.languageVersion = JavaLanguageVersion.of(25); withSourcesJar() }
- tasks.withType(JavaCompile).configureEach { options.release = 25 }
-@@ -145,7 +145,7 @@ tasks.register('checkThirdPartyPackaging') {
- check.dependsOn checkThirdPartyPackaging
+@@ -44,7 +44,7 @@
+ tasks.named('jar') {
+     dependsOn prepareSvenSourceArchive
+     from("libs/${parallaxJar}") { into 'META-INF/jars' }
+-    from('libs/cascade-2026.12.2+26.3.jar') { into 'META-INF/jars' }
++    from('libs/cascade-2026.11.3+26.2.jar') { into 'META-INF/jars' }
+     from('research/caribou-sven/dm-source.zip') { into 'META-INF' }
+     from(['THIRD-PARTY-NOTICES.md','LICENSE-AUDIT.md']) { into 'META-INF' }
+ 
+@@ -147,7 +147,7 @@
+ 
  
  // Single-file export. Preserve each dependency as a Fabric nested mod, including its licenses.
 -def friendLibraries = ['fabric-api-0.169.0+26.3.jar', 'fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar']
-+def friendLibraries = ['fabric-api-0.161.0+26.2.jar', 'fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar']
++def friendLibraries = ['fabric-api-0.161.0+26.2.jar', 'fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar']
  def friendMetadata = layout.buildDirectory.dir('friend-metadata')
  tasks.register('prepareFriendMetadata') {
      dependsOn jar
+@@ -199,10 +199,10 @@
+     doLast {
+         new java.util.zip.ZipFile(tasks.jar.archiveFile.get().asFile).withCloseable { zip ->
+             def metadata = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
+-            def path = 'META-INF/jars/cascade-2026.12.2+26.3.jar'
++            def path = 'META-INF/jars/cascade-2026.11.3+26.2.jar'
+             assert metadata.jars.any { it.file == path }
+-            assert metadata.depends.cascade == '>=2026.12.2'
+-            assert java.util.Arrays.equals(zip.getInputStream(zip.getEntry(path)).bytes, file('libs/cascade-2026.12.2+26.3.jar').bytes)
++            assert metadata.depends.cascade == '>=2026.11.3'
++            assert java.util.Arrays.equals(zip.getInputStream(zip.getEntry(path)).bytes, file('libs/cascade-2026.11.3+26.2.jar').bytes)
+             assert zip.getEntry('META-INF/licenses/Cascade-BSD-3-Clause.txt') != null
+             assert zip.getEntry('META-INF/licenses/Cascade-Fonts-OFL-1.1.txt') != null
+             logger.lifecycle('Shared Cascade renderer, exact dependency bytes and BSD/OFL notices verified.')
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # DM
+ 
+-DM 0.33.10+26.3 keeps the restored pre-tracker features with a compact settings interface.
++DM 0.33.10+26.2 keeps the restored pre-tracker features with a compact settings interface.
+ 
+ The requested exceptions remain under `/dm` → Tools: Bazaar flipper, item-price breakdown and the scrollable tooltip module. Right-click copy remains under Chat. Item prices, upgrades and craft-material estimates use cached public data. Shift expands item details; the wheel scrolls and Ctrl/Command + wheel zooms tooltips.
+ 
+@@ -40,7 +40,7 @@
+ No new Spotify scopes/polls or lyrics requests are added. Lyrics retain their
+ existing timing, word highlighting, offset and approximation indicator.
+ 
+-Cascade 2026.12.2+26.3 is nested once as a shared Fabric dependency; Athen/Ionic
++Cascade 2026.11.3+26.2 is nested once as a shared Fabric dependency; Athen/Ionic
+ can supply the same library. BSD-3-Clause and the bundled font's OFL attribution
+ are included. Thumbnails skip blur/shadow. Blur strength 0 disables its GPU pass;
+ turning off shadow disables that pass too. Native visuals and FPS require a game
+@@ -62,7 +62,7 @@
+ 
+ Settings scroll smoothly with a wheel or trackpad, with a visible scrollbar and keyboard navigation. HUD pages show settings first: choose **Move & resize** to display and position a HUD. Scroll to resize continuously, use arrow keys to nudge, and use Exact size for a precise percentage. Existing HUD positions and centre locks are preserved. Spotify appearance stays a draft until Apply; Compare preview is optional.
+ 
+-Parallax is updated to 2026.12.3+26.3. Cascade 2026.12.2+26.3 is already the latest compatible published version. Gameplay, tooltip identity/zoom, artwork retries, RNG range/latches, commands and DM-Sky separation remain unchanged. This candidate passed local headless checks; native rendering, feel and FPS remain unmeasured.
++Parallax is updated to 2026.12.3+26.3. Cascade 2026.11.3+26.2 is already the latest compatible published version. Gameplay, tooltip identity/zoom, artwork retries, RNG range/latches, commands and DM-Sky separation remain unchanged. This candidate passed local headless checks; native rendering, feel and FPS remain unmeasured.
+ 
+ ## 0.33.9 — RNG goal reminder
+ 
+diff --git a/THIRD-PARTY-NOTICES.md b/THIRD-PARTY-NOTICES.md
+--- a/THIRD-PARTY-NOTICES.md
++++ b/THIRD-PARTY-NOTICES.md
+@@ -92,14 +92,14 @@
+ 
+ ### Parallax — BSD-3-Clause
+ 
+-Parallax 2026.12.3+26.3 is distributed unchanged as a nested Fabric mod.
++Parallax 2026.11.1+26.2 is distributed unchanged as a nested Fabric mod.
+ Copyright (c) 2025, Starred. Source:
+ <https://github.com/skies-starred/Parallax>.
+ Its full notice is `Parallax.txt`; it was checked against upstream.
+ 
+ ### Fabric API and Fabric Language Kotlin — Apache-2.0
+ 
+-Portable exports nest the original Fabric API 0.169.0+26.3 and Fabric Language
++Portable exports nest the original Fabric API 0.161.0+26.2 and Fabric Language
+ Kotlin 1.14.4+kotlin.2.5.0 jars, including their original Fabric module notices.
+ Sources: <https://github.com/FabricMC/fabric> and
+ <https://github.com/FabricMC/fabric-language-kotlin>.
+@@ -180,7 +180,7 @@
+ 
+ ## Glass music card renderer (0.33.5)
+ 
+-Cascade 2026.12.2+26.3 by Starred is included as its original nested Fabric
++Cascade 2026.11.3+26.2 by Starred is included as its original nested Fabric
+ library (BSD-3-Clause, Copyright (c) 2025 Starred). The glass card layout and
+ settings are DM's own implementation from the user's visual reference.
+ The Cascade sans fonts are derivative works based on Geist (Vercel) and Google
+diff --git a/LICENSE-AUDIT.md b/LICENSE-AUDIT.md
+--- a/LICENSE-AUDIT.md
++++ b/LICENSE-AUDIT.md
+@@ -177,7 +177,7 @@
+ 
+ ## Glass music card renderer (0.33.5)
+ 
+-Cascade 2026.12.2+26.3 by Starred is included as its original nested Fabric
++Cascade 2026.11.3+26.2 by Starred is included as its original nested Fabric
+ library (BSD-3-Clause, Copyright (c) 2025 Starred). The glass card layout and
+ settings are DM's own implementation from the user's visual reference.
+ The Cascade sans fonts are derivative works based on Geist (Vercel) and Google
 diff --git a/research/caribou-sven/SOURCE.md b/research/caribou-sven/SOURCE.md
-index 503eb59..9973bae 100644
 --- a/research/caribou-sven/SOURCE.md
 +++ b/research/caribou-sven/SOURCE.md
-@@ -1,7 +1,7 @@
--DM corresponding source / Minecraft 26.3
-+DM corresponding source / Minecraft 26.2
+@@ -1,5 +1,5 @@
+-DM 0.32.0 / Minecraft 26.3 source
++DM 0.32.0 / Minecraft 26.2 source
  
- The META-INF/dm-source.zip archive contains all DM main source and resources, tests, the Gradle wrapper and build files, README, third-party notices and license-audit status. The Sven adaptations are LGPL-3.0-only, derived from Siroz555/CaribouStonks at commit 1bb30d19c096c302ec8bb5b83d599d497c78079c. The three retained upstream Java files and their original LICENSE are included. Keep file-specific licenses and notices. The archive supplies source bytes; see LICENSE-AUDIT.md for the unresolved project terms and media permissions. Its presence is not a claim of complete redistribution clearance.
+ The META-INF/dm-source.zip archive contains all DM main source and resources, tests, the Gradle wrapper and build files. The Sven adaptations are LGPL-3.0-only, derived from Siroz555/CaribouStonks at commit 1bb30d19c096c302ec8bb5b83d599d497c78079c. Upstream originals and licenses are included.
  
--To rebuild: extract this archive to a new folder; use Java 25. Extract META-INF/jars/parallax-2026.12.1+26.3.jar from the matching original DM jar into libs/. Obtain kotlin-stdlib-2.5.0.jar from Maven Central (org.jetbrains.kotlin:kotlin-stdlib:2.5.0), or extract META-INF/jars/kotlin-stdlib-2.5.0.jar from Fabric Language Kotlin, and put it in libs/. On macOS/Linux run chmod +x gradlew if extraction did not preserve executable permissions, or invoke the wrapper as bash gradlew. Run ./gradlew build for the normal jar. Gradle downloads the Minecraft/Fabric/SnakeYAML build dependencies if not cached; it also regenerates the source ZIP automatically.
-+To rebuild: extract this archive to a new folder; use Java 25. Extract META-INF/jars/parallax-2026.11.1+26.2.jar from the matching original DM jar into libs/. Obtain kotlin-stdlib-2.5.0.jar from Maven Central (org.jetbrains.kotlin:kotlin-stdlib:2.5.0), or extract META-INF/jars/kotlin-stdlib-2.5.0.jar from Fabric Language Kotlin, and put it in libs/. On macOS/Linux run chmod +x gradlew if extraction did not preserve executable permissions, or invoke the wrapper as bash gradlew. Run ./gradlew build for the normal jar. Gradle downloads the Minecraft/Fabric/SnakeYAML build dependencies if not cached; it also regenerates the source ZIP automatically.
- 
- For the portable friendJar/checkFriendJar tasks, additionally put fabric-api-0.169.0+26.3.jar and fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar in libs/. They are nested in the matching portable DM export, or can be obtained from their original Fabric releases. Then run ./gradlew build checkFriendJar. Do not confuse the external dependencies of a normal jar with libraries embedded in the portable export. The optional Python pack-source.py helper emits the same required source/notice file set as the Gradle task. No private config or credentials are included.
-diff --git a/src/main/java/dev/dm/mixin/CursorKeepMixin.java b/src/main/java/dev/dm/mixin/CursorKeepMixin.java
-index 6d0e1c3..c263731 100644
---- a/src/main/java/dev/dm/mixin/CursorKeepMixin.java
-+++ b/src/main/java/dev/dm/mixin/CursorKeepMixin.java
-@@ -29,6 +29,6 @@ public abstract class CursorKeepMixin {
-         double[] p=CursorKeep.released(minecraft.gui.screen());
-         if(p==null)return;
-         xpos=p[0];ypos=p[1];
--        InputConstants.releaseMouse(minecraft.getWindow(),p[0],p[1]);
-+        InputConstants.grabOrReleaseMouse(minecraft.getWindow(),InputConstants.CURSOR_NORMAL,p[0],p[1]);
-     }
- }
-diff --git a/src/main/java/dev/dm/spotify/BigDropAlert.java b/src/main/java/dev/dm/spotify/BigDropAlert.java
-index 0566aa8..93c049f 100644
---- a/src/main/java/dev/dm/spotify/BigDropAlert.java
-+++ b/src/main/java/dev/dm/spotify/BigDropAlert.java
-@@ -42,7 +42,7 @@ final class BigDropAlert {
-             mc.gui.hud.setTitle(Component.literal("§a+ "+(amount>1?SkyText.grouped(amount)+"x ":"")+SkyData.displayName(id)));
-             mc.gui.hud.setSubtitle(Component.literal(SkyText.coins(value)+" coins").withStyle(ChatFormatting.GOLD));
-         }
--        if(totem)try{p.displayItemActivation(stack!=null&&!stack.isEmpty()?stack.copyWithCount(1):SkyItems.icon(id));}catch(RuntimeException ignored){}
-+        if(totem)try{mc.gameRenderer.displayItemActivation(stack!=null&&!stack.isEmpty()?stack.copyWithCount(1):SkyItems.icon(id));}catch(RuntimeException ignored){}
-         // While SkyHanni is installed its own alert already plays the custom sound through DM's mixin.
-         if(sound&&!FabricLoader.getInstance().isModLoaded("skyhanni"))RareDropSounds.detected(id);
-     }
+-To rebuild: extract this archive to a new folder; use Java 25. Extract META-INF/jars/parallax-2026.12.3+26.3.jar from the original DM jar into libs/. For friendJar also extract the nested Fabric API and Fabric Language Kotlin jars there. Extract META-INF/jars/kotlin-stdlib-2.5.0.jar from the Fabric Language Kotlin jar into libs/kotlin-stdlib-2.5.0.jar (or obtain that exact standard library from Maven). Run python3 research/caribou-sven/pack-source.py, then ./gradlew build checkFriendJar. Gradle downloads the Minecraft and Fabric build dependencies if not already cached. No private config or credentials are included.
++To rebuild: extract this archive to a new folder; use Java 25. Extract META-INF/jars/parallax-2026.11.1+26.2.jar from the original DM jar into libs/. For friendJar also extract the nested Fabric API and Fabric Language Kotlin jars there. Extract META-INF/jars/kotlin-stdlib-2.5.0.jar from the Fabric Language Kotlin jar into libs/kotlin-stdlib-2.5.0.jar (or obtain that exact standard library from Maven). Run python3 research/caribou-sven/pack-source.py, then ./gradlew build checkFriendJar. Gradle downloads the Minecraft and Fabric build dependencies if not already cached. No private config or credentials are included.
 diff --git a/src/main/java/dev/dm/spotify/CommandBindings.java b/src/main/java/dev/dm/spotify/CommandBindings.java
-index fee3520..1dbc421 100644
 --- a/src/main/java/dev/dm/spotify/CommandBindings.java
 +++ b/src/main/java/dev/dm/spotify/CommandBindings.java
-@@ -105,7 +105,7 @@ public final class CommandBindings {
+@@ -105,7 +105,7 @@
      }
      public static boolean keyboard(long window,int action,KeyEvent event){return input(window,InputConstants.getKey(event).getName(),modifiers(event.modifiers()),action);}
      public static boolean mouse(long window,MouseButtonInfo event,int action){return input(window,InputConstants.Type.MOUSE.getOrCreate(event.button()).getName(),modifiers(event.modifiers()),action);}
@@ -89,10 +148,9 @@ index fee3520..1dbc421 100644
          return ((nativeMask&InputConstants.MOD_SHIFT)!=0?1:0)|((nativeMask&InputConstants.MOD_CONTROL)!=0?2:0)
              |((nativeMask&InputConstants.MOD_ALT)!=0?4:0)|((nativeMask&InputConstants.MOD_SUPER)!=0?8:0);
 diff --git a/src/main/java/dev/dm/spotify/CommandKeybindEditor.java b/src/main/java/dev/dm/spotify/CommandKeybindEditor.java
-index 50f2215..b154ab8 100644
 --- a/src/main/java/dev/dm/spotify/CommandKeybindEditor.java
 +++ b/src/main/java/dev/dm/spotify/CommandKeybindEditor.java
-@@ -53,7 +53,7 @@ final class CommandKeybindEditor extends DmStudio {
+@@ -53,7 +53,7 @@
          int code=event.key();
          if(code==InputConstants.KEY_ESCAPE){capturing=false;status="";refresh();return true;}
          if(code==InputConstants.KEY_BACKSPACE||code==InputConstants.KEY_DELETE){key="";modifiers=0;capturing=false;status="";refresh();return true;}
@@ -102,10 +160,9 @@ index 50f2215..b154ab8 100644
      }
      @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
 diff --git a/src/main/java/dev/dm/spotify/DarkEnd.java b/src/main/java/dev/dm/spotify/DarkEnd.java
-index 113f030..216ff01 100644
 --- a/src/main/java/dev/dm/spotify/DarkEnd.java
 +++ b/src/main/java/dev/dm/spotify/DarkEnd.java
-@@ -13,7 +13,7 @@ import java.util.*;
+@@ -13,7 +13,7 @@
  
  /** End-only model palette. Never changes client/server block states or physics. */
  public final class DarkEnd {
@@ -115,10 +172,9 @@ index 113f030..216ff01 100644
      public static final BlockState STONE_MODEL=Blocks.TEST_BLOCK.defaultBlockState().setValue(TestBlock.MODE,TestBlockMode.START);
      private static final BlockState OBSIDIAN_MODEL=Blocks.TEST_BLOCK.defaultBlockState().setValue(TestBlock.MODE,TestBlockMode.LOG);
 diff --git a/src/main/java/dev/dm/spotify/DragonTracker.java b/src/main/java/dev/dm/spotify/DragonTracker.java
-index f39ba52..3193133 100644
 --- a/src/main/java/dev/dm/spotify/DragonTracker.java
 +++ b/src/main/java/dev/dm/spotify/DragonTracker.java
-@@ -101,7 +101,7 @@ public final class DragonTracker {
+@@ -101,7 +101,7 @@
      }
      public static void removed(ClientboundRemoveEntitiesPacket p) {
          if (!enabled()) return;
@@ -128,10 +184,9 @@ index f39ba52..3193133 100644
              if(tracked==null)continue;
              if(Objects.equals(locked,id))locked=null;
 diff --git a/src/main/java/dev/dm/spotify/FireVeil.java b/src/main/java/dev/dm/spotify/FireVeil.java
-index edff0bd..5f7f76b 100644
 --- a/src/main/java/dev/dm/spotify/FireVeil.java
 +++ b/src/main/java/dev/dm/spotify/FireVeil.java
-@@ -58,8 +58,8 @@ public final class FireVeil {
+@@ -58,8 +58,8 @@
      /** Runs before particle rendering filters, even when the particle setting is minimal. */
      public static boolean particle(ClientboundLevelParticlesPacket packet){
          var mc=Minecraft.getInstance();if(!enabled()||!mc.isSameThread()||mc.player==null||!hypixel())return false;
@@ -143,12 +198,11 @@ index edff0bd..5f7f76b 100644
          sync();long now=System.nanoTime();timeline.flame(now);
          return settings.hideFlames&&settings.shape!=Shape.NONE&&timeline.active(now);
 diff --git a/src/main/java/dev/dm/spotify/InventoryHud.java b/src/main/java/dev/dm/spotify/InventoryHud.java
-index 3daf99a..fe0d39e 100644
 --- a/src/main/java/dev/dm/spotify/InventoryHud.java
 +++ b/src/main/java/dev/dm/spotify/InventoryHud.java
-@@ -54,7 +54,7 @@ final class InventoryHud {
+@@ -54,7 +54,7 @@
      static void open(){DmStudio.show(InventoryHud::optionsPage);}
-     static void openEditor(){HudStudio.open(model(),DmHome.Category.GENERAL);}
+     static void openEditor(){HudStudio.open(model(),DmHome.Category.TOOLS);}
      static void openImage(){DmStudio.show(InventoryHud::imagePage);}
 -    static void imageFolder(){try{InventoryImageLayer.ensureFolder();org.lwjgl.sdl.SDLMisc.SDL_OpenURL(InventoryImageLayer.FOLDER.toUri().toString());}catch(Exception e){DmChat.send("Could not open the inventory image folder.");}}
 +    static void imageFolder(){try{InventoryImageLayer.ensureFolder();net.minecraft.util.Util.getPlatform().openUri(InventoryImageLayer.FOLDER.toUri());}catch(Exception e){DmChat.send("Could not open the inventory image folder.");}}
@@ -156,10 +210,9 @@ index 3daf99a..fe0d39e 100644
          try{if(Files.exists(FILE)){var loaded=JSON.fromJson(Files.readString(FILE),Settings.class);if(loaded!=null)settings=loaded;}}catch(Exception ignored){}
          settings.sanitize();refreshGrid();
 diff --git a/src/main/java/dev/dm/spotify/InventoryImageLayer.java b/src/main/java/dev/dm/spotify/InventoryImageLayer.java
-index 18e9238..39a9bfc 100644
 --- a/src/main/java/dev/dm/spotify/InventoryImageLayer.java
 +++ b/src/main/java/dev/dm/spotify/InventoryImageLayer.java
-@@ -2,7 +2,7 @@ package dev.dm.spotify;
+@@ -2,7 +2,7 @@
  
  import com.mojang.blaze3d.platform.NativeImage;
  import com.mojang.blaze3d.systems.RenderSystem;
@@ -169,10 +222,9 @@ index 18e9238..39a9bfc 100644
  import net.fabricmc.loader.api.FabricLoader;
  import net.minecraft.client.Minecraft;
 diff --git a/src/main/java/dev/dm/spotify/RareDropSounds.java b/src/main/java/dev/dm/spotify/RareDropSounds.java
-index c43f702..ec940be 100644
 --- a/src/main/java/dev/dm/spotify/RareDropSounds.java
 +++ b/src/main/java/dev/dm/spotify/RareDropSounds.java
-@@ -57,7 +57,7 @@ public final class RareDropSounds {
+@@ -57,7 +57,7 @@
          w.header("Import audio");
          w.field("File path",()->importPath,2048,s->true,s->importPath=s);
          w.button("Import file",DmUi.Kind.PRIMARY,()->{try{String path=importPath.strip();if(path.startsWith("\"")&&path.endsWith("\"")&&path.length()>1)path=path.substring(1,path.length()-1);if(path.startsWith("~/"))path=System.getProperty("user.home")+path.substring(1);importAudio(Path.of(path),p);}catch(Exception e){status="Enter a valid audio file path.";p.refresh();}});
@@ -182,10 +234,9 @@ index c43f702..ec940be 100644
          i.header("Status");i.note(status);
          i.note(FabricLoader.getInstance().isModLoaded("skyhanni")?"SkyHanni is installed. Uses its tracker rare-drop titles and minimum-value setting.":"SkyHanni is not installed. Preview works; automatic rare-drop playback needs SkyHanni.");
 diff --git a/src/main/java/dev/dm/spotify/RareSeaPulse.java b/src/main/java/dev/dm/spotify/RareSeaPulse.java
-index 882d809..6a3588a 100644
 --- a/src/main/java/dev/dm/spotify/RareSeaPulse.java
 +++ b/src/main/java/dev/dm/spotify/RareSeaPulse.java
-@@ -3,7 +3,7 @@ package dev.dm.spotify;
+@@ -3,7 +3,7 @@
  import com.google.gson.GsonBuilder;
  import com.mojang.blaze3d.platform.NativeImage;
  import com.mojang.blaze3d.systems.RenderSystem;
@@ -195,10 +246,9 @@ index 882d809..6a3588a 100644
  import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
  import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 diff --git a/src/main/java/dev/dm/spotify/SlayerSpawnMarker.java b/src/main/java/dev/dm/spotify/SlayerSpawnMarker.java
-index af1af31..80c46b4 100644
 --- a/src/main/java/dev/dm/spotify/SlayerSpawnMarker.java
 +++ b/src/main/java/dev/dm/spotify/SlayerSpawnMarker.java
-@@ -55,9 +55,9 @@ public final class SlayerSpawnMarker {
+@@ -55,9 +55,9 @@
      public static void particle(ClientboundLevelParticlesPacket packet){
          var mc=Minecraft.getInstance();if(!mc.isSameThread())return;
          sync();if(!settings.enabled||!quest||mc.player==null)return;
@@ -211,10 +261,9 @@ index af1af31..80c46b4 100644
      }
      public static void damage(ClientboundDamageEventPacket p){
 diff --git a/src/main/java/dev/dm/spotify/SpotifyArtwork.java b/src/main/java/dev/dm/spotify/SpotifyArtwork.java
-index 1887271..527bcc3 100644
 --- a/src/main/java/dev/dm/spotify/SpotifyArtwork.java
 +++ b/src/main/java/dev/dm/spotify/SpotifyArtwork.java
-@@ -2,7 +2,7 @@ package dev.dm.spotify;
+@@ -2,7 +2,7 @@
  
  import com.mojang.blaze3d.platform.NativeImage;
  import com.mojang.blaze3d.systems.RenderSystem;
@@ -224,10 +273,9 @@ index 1887271..527bcc3 100644
  import net.minecraft.client.Minecraft;
  import net.minecraft.client.gui.GuiGraphicsExtractor;
 diff --git a/src/main/java/dev/dm/spotify/SpotifyKeys.java b/src/main/java/dev/dm/spotify/SpotifyKeys.java
-index 08f8ce6..8867b64 100644
 --- a/src/main/java/dev/dm/spotify/SpotifyKeys.java
 +++ b/src/main/java/dev/dm/spotify/SpotifyKeys.java
-@@ -14,7 +14,7 @@ final class SpotifyKeys {
+@@ -14,7 +14,7 @@
      static void initialize() {
          var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("spotify_dm", "spotify"));
          var key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.spotify_dm.next_song",
@@ -237,10 +285,9 @@ index 08f8ce6..8867b64 100644
          ClientTickEvents.END_CLIENT_TICK.register(client -> {
              boolean clicked = key.consumeClick();
 diff --git a/src/main/java/dev/dm/spotify/SvenSolver.java b/src/main/java/dev/dm/spotify/SvenSolver.java
-index 961e10f..482c739 100644
 --- a/src/main/java/dev/dm/spotify/SvenSolver.java
 +++ b/src/main/java/dev/dm/spotify/SvenSolver.java
-@@ -111,8 +111,8 @@ public final class SvenSolver {
+@@ -111,8 +111,8 @@
          }
      }
      public static void particle(ClientboundLevelParticlesPacket p){
@@ -252,10 +299,9 @@ index 961e10f..482c739 100644
      /** Read-only render hooks: never change entity flags or send packets. */
      public static boolean highlighted(Entity e){return settings.enabled&&settings.outline&&active&&!ended&&e==target&&live(e)&&!Minecraft.getInstance().gui.hud.isHidden();}
 diff --git a/src/main/java/dev/dm/spotify/VoidgloomBoss.java b/src/main/java/dev/dm/spotify/VoidgloomBoss.java
-index 7b1f1a9..e50e09c 100644
 --- a/src/main/java/dev/dm/spotify/VoidgloomBoss.java
 +++ b/src/main/java/dev/dm/spotify/VoidgloomBoss.java
-@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+@@ -6,7 +6,7 @@
  import net.minecraft.client.Minecraft;
  import net.minecraft.world.entity.Entity;
  import net.minecraft.world.entity.decoration.ArmorStand;
@@ -264,7 +310,7 @@ index 7b1f1a9..e50e09c 100644
  import java.util.*;
  
  /** Shared personal-boss identity for katana and laser colour. No phase-skip schedule or overlay. */
-@@ -15,7 +15,7 @@ public final class VoidgloomBoss {
+@@ -15,7 +15,7 @@
      private static final SlayerTargets ownedTargets=new SlayerTargets();
      private static final Map<Integer,Integer> pending=new LinkedHashMap<>();
      private static Object world;
@@ -273,7 +319,7 @@ index 7b1f1a9..e50e09c 100644
      private static boolean seeded,collecting,ended;
      private static int ticks;
      private static boolean tracking(){return KatanaAbility.enabled()||EmanLasers.enabled()||VoidgloomLaserTimer.enabled();}
-@@ -47,10 +47,10 @@ public final class VoidgloomBoss {
+@@ -47,10 +47,10 @@
              if(!own(name(e)))continue;
              for(var label:mc.level.getEntities(e,e.getBoundingBox().inflate(.4,3,.4),v->v instanceof ArmorStand&&v.hasCustomName())){
                  if(!name(label).contains("Voidgloom Seraph"))continue;
@@ -286,7 +332,7 @@ index 7b1f1a9..e50e09c 100644
              }
          }
      }
-@@ -69,7 +69,7 @@ public final class VoidgloomBoss {
+@@ -69,7 +69,7 @@
          if(!seeded){seeded=true;for(var e:mc.level.getEntities(mc.player,mc.player.getBoundingBox().inflate(64),e->e instanceof ArmorStand&&e.hasCustomName()))metadata(e.getId());}
          if(!live(boss)){if(boss!=null){clearFight();ended=true;return;}if(ticks%5==0){
              discover();
@@ -296,10 +342,9 @@ index 7b1f1a9..e50e09c 100644
          if(live(boss)&&boss.distanceToSqr(mc.player)>64*64){clearFight();ended=true;}
          if(VoidgloomLaserTimer.enabled()){
 diff --git a/src/main/java/dev/dm/spotify/WispLantern.java b/src/main/java/dev/dm/spotify/WispLantern.java
-index ba657b2..a1d1313 100644
 --- a/src/main/java/dev/dm/spotify/WispLantern.java
 +++ b/src/main/java/dev/dm/spotify/WispLantern.java
-@@ -133,7 +133,7 @@ public final class WispLantern {
+@@ -133,7 +133,7 @@
          w.header("Import music");
          w.field("File path",()->importPath,2048,s->true,s->importPath=s);
          w.button("Import file",DmUi.Kind.PRIMARY,()->{try{String path=importPath.strip();if(path.startsWith("\"")&&path.endsWith("\"")&&path.length()>1)path=path.substring(1,path.length()-1);if(path.startsWith("~/"))path=System.getProperty("user.home")+path.substring(1);importAudio(Path.of(path),p);}catch(Exception e){audioStatus="Enter a valid audio file path.";p.refresh();}});
@@ -308,16 +353,45 @@ index ba657b2..a1d1313 100644
          w.note("WAV, OGG and AIFF; MP3/M4A on macOS. Imports keep the first 5 seconds. Maximum source size: 20 MB. Your original file stays unchanged.");
          i.header("Status");i.note(audioStatus);i.note("Audio stays on your computer. Custom files are not included when exporting the DM jar. Use the same volume and mute controls as Bonk.");
      }){@Override public void onFilesDrop(java.util.List<Path> paths){if(!paths.isEmpty())importAudio(paths.getFirst(),this);}};}
+diff --git a/src/main/resources/META-INF/third-party-components.json b/src/main/resources/META-INF/third-party-components.json
+--- a/src/main/resources/META-INF/third-party-components.json
++++ b/src/main/resources/META-INF/third-party-components.json
+@@ -38,8 +38,8 @@
+       "license": "BSD-3-Clause",
+       "scope": "nested rendering library",
+       "source": "https://github.com/skies-starred/Parallax",
+-      "version": "2026.12.3+26.3",
+-      "revision": "cc895303b0c7058f9db0dcdcecd59a3c8fcfe693"
++      "version": "2026.11.1+26.2",
++      "binarySha256": "0222ebd8cff3cad61b98463a7a6613a518bdfb90f41e905fde839e20b8ff95d5"
+     },
+     {
+       "id": "Athen",
+@@ -101,8 +101,8 @@
+       "license": "BSD-3-Clause",
+       "scope": "Shared renderer for the DM glass music card",
+       "source": "https://github.com/skies-starred/cascade",
+-      "revision": "aa3248d26c80542b025498149702916c022795e7",
+-      "version": "2026.12.2+26.3"
++      "version": "2026.11.3+26.2",
++      "binarySha256": "fde7ff7360f32924833e64aecca8f88c548193cff8c9ca17d17fd5a4278e2398"
+     },
+     {
+       "id": "Cascade fonts",
 diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
-index 75c0c0f..d0f2ece 100644
 --- a/src/main/resources/fabric.mod.json
 +++ b/src/main/resources/fabric.mod.json
-@@ -14,11 +14,11 @@
-     "spotify-dm.mixins.json"
+@@ -15,18 +15,18 @@
    ],
    "jars": [
--    { "file": "META-INF/jars/parallax-2026.12.1+26.3.jar" }
-+    { "file": "META-INF/jars/parallax-2026.11.1+26.2.jar" }
+     {
+-      "file": "META-INF/jars/parallax-2026.12.3+26.3.jar"
++      "file": "META-INF/jars/parallax-2026.11.1+26.2.jar"
+     },
+     {
+-      "file": "META-INF/jars/cascade-2026.12.2+26.3.jar"
++      "file": "META-INF/jars/cascade-2026.11.3+26.2.jar"
+     }
    ],
    "depends": {
 -    "fabricloader": ">=0.20.1",
@@ -326,4 +400,8 @@ index 75c0c0f..d0f2ece 100644
 +    "minecraft": "26.2",
      "java": ">=25",
      "fabric-api": "*",
-     "fabric-language-kotlin": "*"
+     "fabric-language-kotlin": "*",
+-    "cascade": ">=2026.12.2"
++    "cascade": ">=2026.11.3"
+   }
+ }

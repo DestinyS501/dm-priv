@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import java.nio.file.*;
 import java.util.List;
 
-/** Current RNG goal only: no history, notebook, recap or clipboard operations. */
+/** RNG cutoff reminder entry point, with the existing full-meter estimates available separately. */
 final class SlayerGoalTools {
     private static final Path FILE=FabricLoader.getInstance().getConfigDir().resolve("dm-goals.json");
     private static final Gson JSON=new Gson();
@@ -34,11 +34,12 @@ final class SlayerGoalTools {
     static boolean noticeEnabled(){return settings.readyNotice;}
     private static FormPage activePage;
     static boolean pageOpen(){return activePage!=null&&Minecraft.getInstance().gui.screen()==activePage;}
-    static void open(){DmStudio.show(()->activePage=page());}
+    static void open(){RngMilestoneAlerts.open();}
+    static void openProgress(){DmStudio.show(()->activePage=page());}
     private static void save(){try{Files.createDirectories(FILE.getParent());var tmp=FILE.resolveSibling("dm-goals.json.tmp");Files.writeString(tmp,JSON.toJson(settings));Files.move(tmp,FILE,StandardCopyOption.REPLACE_EXISTING);}catch(Exception e){DmChat.send("Could not save RNG goal preferences.");}}
     private static FormPage page(){
         List<String>[] lines=new List[]{SlayerHud.goalReport()};
-        return new FormPage("RNG goal","Remaining meter XP, measured bosses left and ETA.",DmHome.Category.SLAYER,(p,w,i)->{
+        return new FormPage("Full-meter progress","Remaining XP, bosses and ETA to a full 100% meter.",DmHome.Category.SLAYER,(p,w,i)->{
             w.header("Current meter");
             w.custom(Math.max(1,lines[0].size())*14+6,(g,x,y,width,mx,my)->{
                 var current=lines[0];
@@ -46,7 +47,7 @@ final class SlayerGoalTools {
                 for(int k=0;k<current.size();k++)DmUi.text(g,DmUi.fit(current.get(k),width-16),x+8,y+5+k*14,k==0?DmUi.PINK:DmUi.TEXT);
             });
             i.header("Notice");
-            i.toggle("RNG ready notice","Tells you when the selected drop is guaranteed.",()->settings.readyNotice,()->{settings.readyNotice=!settings.readyNotice;save();});
+            i.toggle("100% meter notice","Optional full-meter notice; separate from your cutoff reminder.",()->settings.readyNotice,()->{settings.readyNotice=!settings.readyNotice;save();});
             i.gap(4);
             i.note("DM reads your RNG Meter selection; it never changes it. Estimates use RNG XP observed per completed boss.");
         }).ticker(p->{var next=SlayerHud.goalReport();if(next.size()!=lines[0].size()){lines[0]=next;p.refresh();}else lines[0]=next;});

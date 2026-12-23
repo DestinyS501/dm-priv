@@ -95,7 +95,7 @@ final class ChatLogic {
                     var img=e.getAsJsonObject();String url=img.get("url").getAsString();
                     int w=img.has("width")&&!img.get("width").isJsonNull()?img.get("width").getAsInt():640;
                     // Smallest image that is still at least 64 px, else the smallest one.
-                    int score=w>=64?w:10_000+w;
+                    int score=w>=256?w-256:10_000+256-w;
                     if(artworkUrl(url)&&score<best){best=score;art=url;}
                 }
             }

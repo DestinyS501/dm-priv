@@ -85,7 +85,7 @@ final class SpotifyHud {
     static Content content(Look look,boolean allowSample){
         var t=service==null?SpotifyService.Track.NONE:service.track();long now=System.nanoTime();
         if(t.fresh(now)){
-            if(look.preset()!=Preset.CLASSIC&&look.art())SpotifyArtwork.request(t.artUrl());
+            if(look.preset()!=Preset.CLASSIC&&(look.art()||look.preset()==Preset.GLASS&&look.glass().albumColors()))SpotifyArtwork.request(t.artUrl());
             var line=look.lyrics()?SpotifyLyrics.frame(t,now,look.lyricOffsetMs()):null;
             if(line==null&&look.lyrics()&&allowSample)line=SpotifyLyrics.sample(now);
             return new Content(t.title(),t.artist(),t.artUrl(),t.positionMs(now),t.durationMs(),false,line);
@@ -101,7 +101,7 @@ final class SpotifyHud {
     }
 
     // ---- geometry ---------------------------------------------------------------------------------
-    private static Component styled(String text,boolean cursive){
+    static Component styled(String text,boolean cursive){
         return Component.literal(text).withStyle(s->s.withFont(cursive
             ?new FontDescription.Resource(Identifier.fromNamespaceAndPath("spotify_dm","chancery"))
             :FontDescription.DEFAULT));
@@ -111,7 +111,7 @@ final class SpotifyHud {
     private static int guiScale(){return Math.max(1,Minecraft.getInstance().getWindow().getGuiScale());}
     /** Whole-pixel scale steps keep the font crisp, as in the original HUD. */
     private static int pixelStep(Look look){int gui=guiScale();return (int)clamp(Math.round(look.scale()*gui),(gui+1)/2,3*gui);}
-    static double renderScale(Look look){return (double)pixelStep(look)/guiScale();}
+    static double renderScale(Look look){if(look.preset()==Preset.GLASS){var window=Minecraft.getInstance().getWindow();return SpotifyGlassLayout.fitScale(look,window.getGuiScaledWidth(),window.getGuiScaledHeight());}return (double)pixelStep(look)/guiScale();}
     private static double clamp(double n,double min,double max){return Math.max(min,Math.min(max,n));}
     static int[] parse(String value){return SpotifyLook.colors(value);}
     /** The saved tag colours/gradient, animated exactly as before. */
@@ -139,6 +139,7 @@ final class SpotifyHud {
     }
     /** Unscaled size of the HUD content: {width, height}. */
     static int[] size(Look look,Content c,int screenW){
+        if(look.preset()==Preset.GLASS){var plan=SpotifyGlassLayout.plan(look);return new int[]{plan.width(),plan.height()};}
         int[] size=baseSize(look,c,screenW);
         if(look.lyrics())size[1]+=3+(int)Math.ceil(textHeight(look.cursive())*lyricScale(look))+4;
         return size;
@@ -147,6 +148,7 @@ final class SpotifyHud {
     private static int[] baseSize(Look look,Content c,int screenW){
         boolean cur=look.cursive();int th=textHeight(cur);
         return switch(look.preset()){
+            case GLASS->{var plan=SpotifyGlassLayout.plan(look);yield new int[]{plan.width(),plan.baseHeight()};}
             case CLASSIC->new int[]{textWidth(TAG+" "+classicTitle(look,c.title,screenW),cur),th};
             case COMPACT->{
                 int text=Math.max(40,Math.min(140,Math.max(textWidth(c.title,cur),textWidth(c.artist.isEmpty()?" ":c.artist,cur))));
@@ -175,7 +177,8 @@ final class SpotifyHud {
         drawAt(g,look,c,b[0],b[1],g.guiWidth());
     }
     /** Draws the HUD with its top-left at (x, y), at the look's crisp pixel scale. */
-    static void drawAt(GuiGraphicsExtractor g,Look look,Content c,int x,int y,int screenW){
+    static void drawAt(GuiGraphicsExtractor g,Look look,Content c,int x,int y,int screenW){drawAt(g,look,c,x,y,screenW,true);}
+    static void drawAt(GuiGraphicsExtractor g,Look look,Content c,int x,int y,int screenW,boolean effects){
         var pose=g.pose();pose.pushMatrix();
         try{
             pose.translate(x,y);float k=(float)renderScale(look);pose.scale(k,k);
@@ -183,8 +186,12 @@ final class SpotifyHud {
                 case CLASSIC->classic(g,look,classicTitle(look,c.title,screenW));
                 case COMPACT->card(g,look,c,false,screenW);
                 case DETAILED->card(g,look,c,true,screenW);
+                case GLASS->{
+                    if(SpotifyGlass.available())try{SpotifyGlass.draw(g,look,c,effects);}catch(RuntimeException|LinkageError failure){SpotifyGlass.failed(failure);card(g,look,c,true,screenW);}
+                    else card(g,look,c,true,screenW);
+                }
             }
-            if(look.lyrics()&&c.lyric!=null)lyric(g,look,c,screenW);
+            if(look.lyrics()&&c.lyric!=null&&(look.preset()!=Preset.GLASS||!SpotifyGlass.available()))lyric(g,look,c,screenW);
         }finally{pose.popMatrix();}
     }
     private static void shade(GuiGraphicsExtractor g,Look look,int left,int top,int right,int bottom){

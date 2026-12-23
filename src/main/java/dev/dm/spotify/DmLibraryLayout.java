@@ -2,76 +2,97 @@ package dev.dm.spotify;
 
 import java.util.*;
 
-/** Screen-space geometry shared by the native library and its input checks. No game state. */
+/**
+ * Screen-space geometry for DM's compact settings window. Pure integer maths with no game state,
+ * so every size, clip and hit rule is checked headlessly at small and large GUI scales.
+ */
 final class DmLibraryLayout {
+    private DmLibraryLayout(){}
     record Rect(int x,int y,int w,int h){
         int right(){return x+w;}int bottom(){return y+h;}
         boolean contains(double mx,double my){return mx>=x&&mx<right()&&my>=y&&my<bottom();}
         Rect intersect(Rect other){int left=Math.max(x,other.x),top=Math.max(y,other.y);return new Rect(left,top,Math.max(0,Math.min(right(),other.right())-left),Math.max(0,Math.min(bottom(),other.bottom())-top));}
     }
-    record Tabs(List<Rect> items,int bottom){}
-    /**
-     * The centred DM window for a scaled screen: about 78% x 80%, capped so large displays don't get a huge
-     * menu, and nearly the whole screen when the GUI is small (high GUI scale or a small game window).
-     */
-    static Rect window(int sw,int sh){
-        int w=sw<=520?sw-8:Math.min(sw-16,Math.clamp(Math.round(sw*0.78f),512,760));
-        int h=sh<=300?sh-8:Math.min(sh-16,Math.clamp(Math.round(sh*0.80f),292,460));
-        w=Math.max(1,Math.min(sw,w));h=Math.max(1,Math.min(sh,h));
+    static final int MAX_W=500,MAX_H=316,HEADER=26,GUTTER=7;
+
+    /** The centred DM window: comfortably smaller than the screen, never wider than 500 x 316. */
+    static Rect window(int screenW,int screenH){
+        int sw=Math.max(1,screenW),sh=Math.max(1,screenH);
+        int mx=sw<360?2:Math.max(8,sw/14),my=sh<220?2:Math.max(8,sh/14);
+        int w=Math.max(1,Math.min(MAX_W,sw-2*mx)),h=Math.max(1,Math.min(MAX_H,sh-2*my));
         return new Rect((sw-w)/2,(sh-h)/2,w,h);
     }
-    static Tabs tabs(int width,int top,int[] textWidths){return tabs(0,width,top,textWidths);}
-    /** Category tabs wrapped inside a region starting at {@code left}. */
-    static Tabs tabs(int left,int width,int top,int[] textWidths){
-        int margin=8,gap=4,x=left+margin,y=top,row=20;var items=new ArrayList<Rect>();
-        for(int tw:textWidths){
-            int w=Math.min(Math.max(1,width-2*margin),Math.max(30,tw+26));
-            if(x>left+margin&&x+w>left+width-margin){x=left+margin;y+=row+gap;}
-            items.add(new Rect(x,y,w,row));x+=w+gap;
-        }
-        return new Tabs(List.copyOf(items),textWidths.length==0?top:y+row);
+    /** Narrow windows show the category sidebar as an icon rail. */
+    static boolean rail(Rect window){return window.w()<380;}
+
+    /** Areas of the home screen inside the window. */
+    record Home(Rect header,Rect search,Rect close,Rect sidebar,Rect title,Rect list,Rect footer,boolean rail){}
+    static Home home(Rect win){
+        boolean rail=rail(win);
+        int footerH=win.h()>=200?14:0,top=win.y()+HEADER+1;
+        var close=new Rect(win.right()-22,win.y()+4,18,18);
+        int sw=Math.min(180,Math.max(60,win.w()*2/5)),sx=close.x()-6-sw;
+        var search=new Rect(Math.max(win.x()+44,sx),win.y()+4,Math.max(1,close.x()-6-Math.max(win.x()+44,sx)),18);
+        int sideW=rail?26:Math.min(108,Math.max(86,win.w()/5));
+        var sidebar=new Rect(win.x(),top,sideW,Math.max(1,win.bottom()-top-footerH));
+        int cx=sidebar.right()+8,cw=Math.max(1,win.right()-8-cx);
+        int titleH=win.h()<180?12:24;
+        var title=new Rect(cx,top+5,cw,titleH);
+        int ly=title.bottom()+4;
+        var list=new Rect(cx,ly,cw,Math.max(1,win.bottom()-footerH-4-ly));
+        var footer=new Rect(win.x()+8,win.bottom()-12,Math.max(1,win.w()-16),footerH==0?0:10);
+        return new Home(new Rect(win.x(),win.y(),win.w(),HEADER),search,close,sidebar,title,list,footer,rail);
     }
-    /** Workspace and docked inspector of a settings page inside {@code win}; the inspector is null when hidden. */
-    record Studio(Rect work,Rect inspector){}
-    static Studio studio(Rect win,int top,int titleHeight,int inspectorWidth,boolean inspectorOpen,boolean roomy,boolean windowed){
-        int gap=8,right=win.right(),bottom=win.bottom();
-        int workX=win.x()+gap,workY=top+titleHeight;
-        int workW=Math.max(24,right-workX-gap-(inspectorOpen?inspectorWidth+gap:0)),workH=Math.max(1,bottom-workY-gap);
-        int edge=roomy?gap:windowed?1:0,inspY=top+4;
-        var inspector=inspectorOpen?new Rect(right-inspectorWidth-edge,inspY,inspectorWidth,Math.max(1,bottom-inspY-(roomy?gap:windowed?2:0))):null;
-        return new Studio(new Rect(workX,workY,workW,workH),inspector);
+    /** Category buttons down the sidebar; they shrink on short windows and never overlap. */
+    static List<Rect> sidebar(Rect area,int count){
+        if(count<=0)return List.of();
+        int row=Math.max(1,Math.min(20,(area.h()-4)/count)),gap=row>=16?2:0;var out=new ArrayList<Rect>();
+        for(int i=0;i<count;i++)out.add(new Rect(area.x()+3,area.y()+2+i*row,Math.max(1,area.w()-6),Math.max(1,row-gap)));
+        return List.copyOf(out);
     }
-    record Grid(Rect area,int columns,int rows,int cardW,int cardH,int gap,int count,int scroll){
-        int totalRows(){return (count+columns-1)/columns;}
-        int contentHeight(){return totalRows()==0?0:totalRows()*(cardH+gap)-gap;}
+
+    /** One-column feature rows with pixel scrolling. Rows after the viewport stay partly visible. */
+    record Rows(Rect area,int count,int rowH,int gap,int scroll){
+        int contentHeight(){return count==0?0:count*(rowH+gap)-gap;}
         int maxScroll(){return Math.max(0,contentHeight()-area.h);}
-        int first(){int row=scroll/(cardH+gap);if(scroll%(cardH+gap)>=cardH)row++;return Math.min(count,row*columns);}
-        int visible(){int lastRow=Math.min(totalRows(),(scroll+area.h+cardH+gap-1)/(cardH+gap));return Math.max(0,Math.min(lastRow*columns,count)-first());}
-        Rect card(int index){return new Rect(area.x+index%columns*(cardW+gap),area.y+index/columns*(cardH+gap)-scroll,cardW,cardH);}
-        Rect cell(int slot){return card(first()+slot);}
+        int rowWidth(){return Math.max(1,area.w-(maxScroll()>0?GUTTER:0));}
+        Rect row(int index){return new Rect(area.x,area.y+index*(rowH+gap)-scroll,rowWidth(),rowH);}
+        boolean visible(int index){var r=row(index).intersect(area);return r.w()>0&&r.h()>0;}
+        int first(){return Math.min(count,Math.max(0,scroll/(rowH+gap)));}
+        int end(){return Math.min(count,(scroll+area.h+rowH+gap-1)/(rowH+gap));}
     }
-    static Grid cards(int width,int height,int top,int count,int requestedScroll){return cards(new Rect(0,0,width,height),top,count,requestedScroll);}
-    /** Feature cards inside {@code frame}, from absolute y {@code top} down to a 20px footer. */
-    static Grid cards(Rect frame,int top,int count,int requestedScroll){
-        int width=frame.w,height=frame.h;
-        int margin=width<420?8:14,gap=8,aw=Math.max(1,width-2*margin),ah=Math.max(1,frame.bottom()-20-top);
-        int cols=Math.clamp((aw+gap)/(148+gap),1,3),desired=height<300?78:108;
-        int rows=Math.max(1,(ah+gap)/(desired+gap)),ch=desired,cw=Math.max(1,(aw-(cols-1)*gap)/cols);
-        int total=(Math.max(0,count)+cols-1)/cols;
-        // When more rows exist, make sure the next row visibly peeks in, so scrolling is obvious.
-        int peek=ah-rows*(desired+gap);
-        if(total>rows&&peek<24){
-            // Shrink slightly (cards keep their description line), or show one row fewer at full size plus a larger partial row.
-            int shorter=(ah-24)/rows-gap;
-            // 78px still fits a title and one description line, so large cards may shrink that far.
-            if(shorter>=(desired>=108?78:desired-10))ch=shorter;
-            else if(rows>1){ch=Math.max(desired,Math.min(desired+30,(ah-40)/(rows-1)-gap));rows=Math.max(1,(ah+gap)/(ch+gap));}
+    static Rows rows(Rect area,int count,int requestedScroll){
+        int rowH=area.h()<100?22:28,gap=3,n=Math.max(0,count);
+        int content=n==0?0:n*(rowH+gap)-gap,scroll=Math.clamp(requestedScroll,0,Math.max(0,content-area.h()));
+        return new Rows(area,n,rowH,gap,scroll);
+    }
+    static Rect toggle(Rect row){return new Rect(row.right()-34,row.y()+(row.h()-14)/2,28,14);}
+    enum Hit { NONE,ROW,TOGGLE }
+    static Hit hit(Rect row,Rect toggle,double x,double y){return !row.contains(x,y)?Hit.NONE:toggle!=null&&toggle.contains(x,y)?Hit.TOGGLE:Hit.ROW;}
+    static Hit hit(Rect viewport,Rect row,Rect toggle,double x,double y){return viewport.contains(x,y)?hit(row,toggle,x,y):Hit.NONE;}
+
+    /** A colour sample must leave enough room below it to scroll the actual controls. */
+    static int colorPreviewTop(int workHeight){return Math.min(70,Math.max(0,workHeight-48));}
+    /** Scale both width and height into the sample panel; never enlarge past the original 2x. */
+    static float sampleScale(int textWidth,int availableWidth,int availableHeight){
+        return Math.max(0,Math.min(2f,Math.min((float)Math.max(0,availableWidth)/Math.max(1,textWidth),(float)Math.max(0,availableHeight)/9)));
+    }
+
+    /** Feature pages: header, then one or two columns, optionally with a fixed footer for Apply/Revert. */
+    record Page(Rect header,Rect info,Rect work,Rect side,Rect footer,boolean twoColumn){}
+    static Page page(Rect win,int footerH,int infoH){
+        int top=win.y()+HEADER+1,pad=8;
+        var info=new Rect(win.x()+pad,top+3,Math.max(1,win.w()-2*pad),infoH);
+        int y=info.bottom()+(infoH>0?4:2),bottom=win.bottom()-pad;
+        boolean two=win.w()>=400&&win.h()>=150;
+        if(two){
+            int sideW=Math.max(140,Math.min(184,win.w()*9/25));
+            int workW=Math.max(1,win.w()-3*pad-sideW),sx=win.x()+2*pad+workW;
+            var side=new Rect(sx,y,sideW,Math.max(1,bottom-y-footerH));
+            var footer=new Rect(sx,bottom-footerH,sideW,footerH);
+            return new Page(new Rect(win.x(),win.y(),win.w(),HEADER),info,new Rect(win.x()+pad,y,workW,Math.max(1,bottom-y)),side,footer,true);
         }
-        int content=total==0?0:total*(ch+gap)-gap,scroll=Math.clamp(requestedScroll,0,Math.max(0,content-ah));
-        return new Grid(new Rect(frame.x+margin,top,aw,ah),cols,rows,cw,ch,gap,Math.max(0,count),scroll);
+        var work=new Rect(win.x()+pad,y,Math.max(1,win.w()-2*pad),Math.max(1,bottom-y-footerH));
+        return new Page(new Rect(win.x(),win.y(),win.w(),HEADER),info,work,new Rect(work.x(),work.bottom(),work.w(),0),new Rect(work.x(),bottom-footerH,work.w(),footerH),false);
     }
-    static Rect toggle(Rect card){return new Rect(card.right()-38,card.bottom()-23,28,14);}
-    enum Hit { NONE,CARD,TOGGLE }
-    static Hit hit(Rect card,Rect toggle,double x,double y){return !card.contains(x,y)?Hit.NONE:toggle!=null&&toggle.contains(x,y)?Hit.TOGGLE:Hit.CARD;}
-    static Hit hit(Rect viewport,Rect card,Rect toggle,double x,double y){return viewport.contains(x,y)?hit(card,toggle,x,y):Hit.NONE;}
 }

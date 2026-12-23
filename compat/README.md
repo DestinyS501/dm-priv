@@ -1,18 +1,21 @@
-# Minecraft 26.2 compatibility
+# Minecraft 26.2 compatibility — DM 0.33.10
 
-DM 0.37.1 supplies matching 26.2 and 26.3 release jars. The main source targets 26.3; the 26.2 jar bundles its already-ported source in `META-INF/dm-source.zip`.
+The main source targets Minecraft 26.3. `minecraft-26.2.patch` contains the reviewed target-specific changes used for the 26.2 release, including its build metadata, renderer inventory and packet/input/platform API differences. Both target builds passed 514,695 behavior assertions and source/dependency/packaging checks. Native UI, live Hypixel and FPS were not tested.
 
-To build 26.2 from this checkout, use a separate clean checkout/copy and apply:
+Use a separate clean copy of the 0.33.10 source for the port; do not apply the patch to your normal 26.3 working folder:
 
 ```sh
 git apply --check compat/minecraft-26.2.patch
 git apply compat/minecraft-26.2.patch
+./gradlew build checkFriendJar
 ```
 
-Place these exact jars in `libs/`: `fabric-api-0.161.0+26.2.jar`, `fabric-language-kotlin-1.14.2+kotlin.2.4.21.jar`, `kotlin-stdlib-2.4.21.jar` and `parallax-2026.11.1+26.2.jar`. The API, Kotlin and Parallax jars are nested under `META-INF/jars/` in the 26.2 release jar. Kotlin's standard library is nested inside Fabric Language Kotlin. Keep the original 26.3 dependencies intact.
+Java 25 is required. Before building, put the exact target libraries in `libs/`:
 
-Use Java 25 and run `./gradlew build checkFriendJar`. The portable output is `build/libs/dm-0.37.1+26.2-friend.jar`; its release name is `dm-0.37.1+26.2.jar`.
+- `parallax-2026.11.1+26.2.jar`
+- `cascade-2026.11.3+26.2.jar`
+- `fabric-api-0.161.0+26.2.jar`
 
-The patch adapts build metadata, entity/particle APIs (including `EnderMan`), GLFW input and cursor release, the totem animation call, texture filters, folder opening and the optional Dark End pack name. Feature logic, settings and UI assets match 26.3. No user configuration is included.
+Their original bytes are available under `META-INF/jars/` in the matching portable `dm-0.33.10+26.2.jar` release. Keep the existing Kotlin 2.5.0 and Fabric Language Kotlin 1.14.4 libraries from the main source. Gradle resolves Minecraft 26.2, Fabric Loader 0.19.5 and SnakeYAML Engine 3.2 normally. Preserve bundled notices and corresponding source.
 
-For 0.37.1 both targets passed 73,558 headless behavior assertions and packaging checks. The new native UI, live Hypixel behavior and FPS remain unverified. SkyHanni's rare-drop hook signature matches the installed 9.5.0 (26.2) and 9.8.0 (26.3) builds. Noamm 1.3.7 for the matching Minecraft version is recommended; 1.3.5 has a known title-hook incompatibility.
+Alternatively, the release jar's `META-INF/dm-source.zip` contains the exact already-ported source and build files. Extract it into a separate copy and supply the libraries above. Do not apply the patch again to already-ported source.

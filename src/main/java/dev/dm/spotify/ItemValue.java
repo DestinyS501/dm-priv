@@ -18,14 +18,14 @@ final class ItemValue {
     private ItemValue(){}
 
     static double price(String id){
-        var src=ProfitTrackers.settings().valueSource;
+        var src=EconomyTools.settings().valueSource;
         return Math.max(SkyData.marketPrice(id,src),SkyData.npc(id));
     }
 
     static Result of(CompoundTag tag){
         String raw=SkyItems.baseId(tag);if(raw.isEmpty())return null;
         String id=SkyItems.trackerId(tag);
-        var s=ProfitTrackers.settings();
+        var s=EconomyTools.settings();
         var parts=new ArrayList<Part>();
         double base=price(id);
         if(base<=0&&!id.equals(raw))base=price(raw);
@@ -116,9 +116,9 @@ final class ItemValue {
         var info=SkyData.info(raw);
         var unlocked=new HashSet<String>();var list=gems.getListOrEmpty("unlocked_slots");
         for(int i=0;i<list.size();i++)unlocked.add(list.getStringOr(i,""));
-        if(info!=null&&!unlocked.isEmpty()&&info.raw().has("gemstone_slots")){
+        if(info!=null&&!unlocked.isEmpty()&&info.gemstoneSlots()!=null){
             var counts=new HashMap<String,Integer>();
-            for(var el:info.raw().getAsJsonArray("gemstone_slots")){
+            for(var el:info.gemstoneSlots()){
                 var slot=el.getAsJsonObject();String type=slot.get("slot_type").getAsString();
                 int index=counts.merge(type,1,Integer::sum)-1;
                 if(!slot.has("costs")||!unlocked.contains(type+"_"+index))continue;
@@ -140,7 +140,7 @@ final class ItemValue {
         int level=Math.max(tag.getIntOr("upgrade_level",0),tag.getIntOr("dungeon_item_level",0));
         if(level<=0)return;
         var info=SkyData.info(raw);
-        var upgrades=info!=null&&info.raw().has("upgrade_costs")?info.raw().getAsJsonArray("upgrade_costs"):null;
+        var upgrades=info!=null&&info.upgradeCosts()!=null?info.upgradeCosts():null;
         int normal=upgrades==null?0:Math.min(level,upgrades.size());
         double essence=0;var materials=new LinkedHashMap<String,Double>();
         for(int i=0;i<normal;i++)for(var c:upgrades.get(i).getAsJsonArray()){

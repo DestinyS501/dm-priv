@@ -45,7 +45,7 @@ public final class ChatCopy {
         String text=ChatTools.copyText(message);
         if(text.isEmpty())return false;
         mc.keyboardHandler.setClipboard(text);
-        String preview=text.length()>48?text.substring(0,47)+"…":text;
+        String preview=TextFit.preview(text,48);
         mc.gui.hud.setOverlayMessage(Component.literal("Copied: ").withStyle(ChatFormatting.GREEN).append(Component.literal(preview).withStyle(ChatFormatting.GRAY)),false);
         return true;
     }

@@ -203,9 +203,8 @@ public final class SlayerHud {
         else return number(value);
         return String.format(Locale.US,"%.2f",(double)value/divisor).replaceAll("\\.?0+$","")+suffix;
     }
-    /** One text cell: x offset, row y, text, colour. */
-    private record Cell(int x,int y,String text,int color) {}
-    private record View(List<Cell> cells,boolean bar,double progress,int barY,int width,int height) {}
+    private record View(List<String> labels,List<String> values,String target,String progressText,String delta,
+                        boolean bar,double progress,int width,int height) {}
     private static View renderedView;
     private static SlayerData.Stats renderedStats;
     private static SlayerData.Kind renderedKind;
@@ -219,81 +218,47 @@ public final class SlayerHud {
         }
         return renderedView;
     }
-    private static final int GOLD=0xFFF5C76B,FAINT=0xFF7D8899;
-    /** Kill timing for the HUD: the live tier's times, or an example in the editor. */
-    private static SlayerTimer.Times timesFor(SlayerData.Kind kind,int[] tierOut){
-        int tier=0;
-        try{var q=SlayerContext.get();if(q.kind()==kind)tier=q.tier();}catch(RuntimeException ignored){}
-        String b=SlayerTimer.bucket();
-        if(tier==0&&b.startsWith(kind.boss+" "))tier=SkyText.roman(b.substring(kind.boss.length()+1));
-        tierOut[0]=tier;
-        var t=tier>0?SlayerTimer.peek(kind.boss+" "+SkyText.toRoman(tier)):null;
-        if(t==null&&data.current==null){
-            var e=new SlayerTimer.Times();e.kills=42;e.lastKill=18_200;e.best=15_000;e.lastQuest=52_000;
-            for(long k:new long[]{24_000,21_500,18_200})e.kills20.add(k);for(long k:new long[]{58_000,55_000,52_000})e.quests20.add(k);
-            tierOut[0]=tierOut[0]==0?5:tierOut[0];return e;
-        }
-        return t;
-    }
     private static View view(SlayerData.Kind kind,SlayerData.Stats v){
         boolean bar=v.goalKnown&&!v.item.isEmpty()&&v.goal>0;
         long now=System.nanoTime();
-        int available=Math.max(30,(int)((Minecraft.getInstance().getWindow().getGuiScaledWidth()-16)/scale()));
-        int width=Math.min(200,available),col=width/3;
-        var cells=new ArrayList<Cell>();
-        int[] tier=new int[1];var t=timesFor(kind,tier);
-        // Title: boss and tier, session kills; right: slayer XP (with the last gain).
-        String title=(kind.boss+(tier[0]>0?" "+SkyText.toRoman(tier[0]):"")).toUpperCase(Locale.ROOT);
-        String kills=t!=null&&t.kills>0?" · "+number(t.kills):"";
-        String delta=v.delta>0&&now-v.deltaAt<4_000_000_000L?"+"+compact(v.delta)+" ":"";
-        String xp=v.xp>=0?compact(v.xp)+" XP":v.toNext>=0?compact(v.toNext)+" to next":"";
-        int xpWidth=Minecraft.getInstance().font.width(delta+xp);
-        cells.add(new Cell(0,0,fit(title+kills,Math.max(0,width-xpWidth-6)),CYAN));
-        if(!delta.isEmpty())cells.add(new Cell(width-xpWidth,0,delta,GREEN));
-        cells.add(new Cell(width-Minecraft.getInstance().font.width(xp),0,xp,MUTED));
-        // Kill times: spawn to kill.
-        double avg=t==null?-1:t.avgKill();long last=t==null?-1:t.lastKill,best=t==null?-1:t.best;
-        String[] l1={"KILL","AVG KILL","BEST"},v1={SlayerTimer.seconds(last),SlayerTimer.seconds(avg),SlayerTimer.seconds(best)};
-        int[] c1={last>0&&avg>0&&last<=avg?GREEN:WHITE,WHITE,GOLD};
-        // Pace.
+        String xp=v.xp>=0?compact(v.xp):v.toNext>=0?compact(v.toNext)+" left":"Syncing";
         double pace=v.rate.killsPerHour(now);
-        double avgQuest=t==null?-1:t.avgQuest();
-        String perHour=Double.isFinite(pace)?number(Math.round(pace)):avgQuest>0?"~"+number(Math.round(3_600_000/avgQuest)):"—";
-        long xpPerKill=v.delta>0?v.delta:0;
-        double bosses=Double.isFinite(pace)?pace:avgQuest>0?3_600_000/avgQuest:Double.NaN;
-        String xpHour=xpPerKill>0&&Double.isFinite(bosses)?compact(Math.round(xpPerKill*bosses)):"—";
-        String[] l2={"QUEST","BOSSES/H","XP/H"},v2={SlayerTimer.seconds(avgQuest),perHour,xpHour};
-        for(int i=0;i<3;i++){
-            cells.add(new Cell(i*col,13,fit(l1[i],col-5),FAINT));cells.add(new Cell(i*col,23,fit(v1[i],col-5),c1[i]));
-            cells.add(new Cell(i*col,36,fit(l2[i],col-5),FAINT));cells.add(new Cell(i*col,46,fit(v2[i],col-5),WHITE));
-        }
-        // RNG meter.
-        String target=v.item.isEmpty()?"RNG meter":v.item;
+        String kills=Double.isFinite(pace)?number(Math.round(pace)):"Collecting";
         double seconds=v.rate.etaSeconds(v.meter,v.goal,now);
-        String eta=!bar?"":v.meter<0?"":seconds==0?" · ready":v.rate.paused(now)?"":" · "+SlayerRate.duration(seconds);
-        String progress=v.meter<0?"Syncing":bar?String.format(Locale.US,"%.1f%%",100*SlayerData.ratio(v.meter,v.goal))+eta
-            :v.item.isEmpty()?compact(v.meter)+" XP stored":compact(v.meter)+" XP";
-        progress=fit(progress,Math.max(0,width/2));
-        cells.add(new Cell(width-Minecraft.getInstance().font.width(progress),59,progress,WHITE));
-        cells.add(new Cell(0,59,fit(target,Math.max(0,width-Minecraft.getInstance().font.width(progress)-8)),v.item.isEmpty()?MUTED:GOLD));
-        return new View(List.copyOf(cells),bar,SlayerData.ratio(v.meter,v.goal),71,width,bar?75:69);
+        String eta=!bar?"Select item":v.meter<0?"Syncing":seconds==0?"Ready":v.rate.paused(now)?"Waiting":SlayerRate.duration(seconds);
+        String target=v.item.isEmpty()?"Stored RNG XP":v.item;
+        String progressText=v.meter<0?"Syncing":bar?String.format(Locale.US,"%.1f%%",100*SlayerData.ratio(v.meter,v.goal))
+            :v.item.isEmpty()?number(v.meter):compact(v.meter)+" XP";
+        String delta=v.delta>0&&now-v.deltaAt<4_000_000_000L?"+"+compact(v.delta):"";
+        int available=Math.max(30,(int)((Minecraft.getInstance().getWindow().getGuiScaledWidth()-16)/scale()));
+        int width=Math.min(210,available),column=width/3;
+        var labels=List.of(kind.label.toUpperCase(Locale.ROOT)+" XP","KILLS/H","METER ETA").stream().map(text->fit(text,Math.max(0,column-7))).toList();
+        var values=List.of(xp,kills,eta).stream().map(text->fit(text,Math.max(0,column-7))).toList();
+        progressText=fit(progressText,Math.max(0,width/2));
+        target=fit(target,Math.max(0,width-Minecraft.getInstance().font.width(progressText)-8));
+        delta=fit(delta,Math.max(0,column-7));
+        return new View(labels,values,target,progressText,delta,bar,SlayerData.ratio(v.meter,v.goal),width,bar?49:43);
     }
     private static int left(int width,int hudWidth){return (int)clamp(settings.x*width,0,Math.max(0,width-hudWidth*scale()));}
     private static int top(int height,int hudHeight){return (int)clamp(settings.y*height,0,Math.max(0,height-hudHeight*scale()));}
     private static void draw(GuiGraphicsExtractor g,SlayerData.Kind kind,SlayerData.Stats v){
         var view=renderView(kind,v);var font=Minecraft.getInstance().font;var pose=g.pose();
         pose.pushMatrix();pose.translate(left(g.guiWidth(),view.width),top(g.guiHeight(),view.height));pose.scale((float)scale(),(float)scale());
-        g.fill(-3,-3,view.width+3,view.height+2,0x66000000);
-        g.fill(-3,-3,view.width+3,-2,0x6669DCEC);
-        g.fill(-1,10,view.width+1,11,0x33FFFFFF);
-        for(var c:view.cells)g.text(font,c.text(),c.x(),c.y(),c.color());
+        int column=view.width/3;
+        for(int i=0;i<3;i++){
+            g.text(font,view.labels.get(i),i*column,0,MUTED);
+            g.text(font,view.values.get(i),i*column,12,i==2||i==0&&!view.delta.isEmpty()?GREEN:WHITE);
+        }
+        if(!view.delta.isEmpty())g.text(font,view.delta,0,23,GREEN);
+        g.text(font,view.target,0,34,CYAN);
+        g.text(font,view.progressText,view.width-font.width(view.progressText),34,WHITE);
         if(view.bar){
-            int y=view.barY;
+            int y=46;
             g.fill(0,y,view.width,y+3,0xAA273344);
             int filled=(int)Math.round(view.width*view.progress);
             for(int x=0;x<filled;x++){
-                double tt=(double)x/Math.max(1,view.width-1);int color=0xFF000000;
-                for(int shift:new int[]{16,8,0})color|=(int)Math.round(((CYAN>>shift)&255)*(1-tt)+((GREEN>>shift)&255)*tt)<<shift;
+                double t=(double)x/Math.max(1,view.width-1);int color=0xFF000000;
+                for(int shift:new int[]{16,8,0})color|=(int)Math.round(((CYAN>>shift)&255)*(1-t)+((GREEN>>shift)&255)*t)<<shift;
                 g.fill(x,y,x+1,y+3,color);
             }
         }

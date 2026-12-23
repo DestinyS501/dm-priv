@@ -250,7 +250,7 @@ public final class ChatTools {
         FormPage.open("Chat highlights","A coloured backing for mentions of your name or chosen words.",DmHome.Category.CHAT,ChatTools::highlights,ChatTools::toggleHighlights,(p,w,i)->{
             w.toggle("Your name","Match your username in the message body, not the sender header.",()->settings.yourName,()->{settings.yourName=!settings.yourName;changed();});
             w.toggle("Whole words",null,()->settings.wholeWords,()->{settings.wholeWords=!settings.wholeWords;changed();});
-            w.toggle("Match case","Keywords only; your name always matches in any case.",()->settings.matchCase,()->{settings.matchCase=!settings.matchCase;changed();});
+            w.toggle("Match case",null,()->settings.matchCase,()->{settings.matchCase=!settings.matchCase;changed();});
             w.toggle("Mention sound","An optional local ping, limited to one per 0.75 seconds.",()->settings.mentionSound,()->{settings.mentionSound=!settings.mentionSound;changed();});
             w.link("Highlight colour",null,()->DmUi.hex(settings.highlightColor),()->ColorPage.open(p,"Chat highlight colour",settings.highlightColor,"Mention",rgb->{settings.highlightColor=rgb;changed();}));
             w.slider("Highlight opacity",.05,.8,.01,()->settings.highlightOpacity,v->{settings.highlightOpacity=v;changed();},v->Math.round(v*100)+"%");

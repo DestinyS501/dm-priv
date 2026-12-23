@@ -70,7 +70,7 @@ public final class LoadoutTitle {
             g.text(font,text,-font.width(text)/2,0,opacity|settings.color,true);
         }finally{pose.popMatrix();}
     }
-    static void open(){HudStudio.open(model(),DmHome.Category.GENERAL);}
+    static void open(){HudStudio.open(model(),DmHome.Category.TOOLS);}
     static HudStudio.Model model(){return new HudStudio.Model(){
         public String title(){return "Loadout change title";}
         public int[] bounds(int w,int h){return LoadoutTitle.bounds(w,h);}

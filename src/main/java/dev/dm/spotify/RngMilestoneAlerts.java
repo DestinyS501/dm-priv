@@ -21,9 +21,14 @@ import java.util.regex.*;
 /** Read-only meter observations, saved per account/profile and floor/boss. No automatic menu opening. */
 final class RngMilestoneAlerts {
     static final class Settings {
-        boolean enabled=true,slayers=true,dungeons=true,image=true,sound=true,independent=true;
-        double seconds=2.5,volume=.8;
-        void sanitize(){seconds=Math.clamp(Double.isFinite(seconds)?seconds:2.5,.5,5);volume=Math.clamp(Double.isFinite(volume)?volume:.8,0,1);}
+        boolean enabled=true,slayers=true,dungeons=true,otherMeters=true,image=true,sound=true,independent=true;
+        double seconds=2.5,volume=.8,minPercent=69.9,maxPercent=70.1,crossingTolerance=.4;
+        transient RngAlertRange range=RngAlertRange.DEFAULT;
+        boolean allows(String meter){
+            if(!enabled||meter==null)return false;
+            return meter.startsWith("slayer:")?slayers:meter.startsWith("dungeon:")?dungeons:meter.startsWith("other:")&&otherMeters;
+        }
+        void sanitize(){range=new RngAlertRange(minPercent,maxPercent,crossingTolerance);minPercent=range.minimum();maxPercent=range.maximum();crossingTolerance=range.crossingTolerance();seconds=Math.clamp(Double.isFinite(seconds)?seconds:2.5,.5,5);volume=Math.clamp(Double.isFinite(volume)?volume:.8,0,1);}
     }
     static Settings settings=new Settings();
     static RngMilestoneState book=new RngMilestoneState();
@@ -31,7 +36,7 @@ final class RngMilestoneAlerts {
     private static final Path CONFIG=FabricLoader.getInstance().getConfigDir().resolve("dm-rng-alert.json"),DATA=CONFIG.resolveSibling("dm-rng-progress.json");
     private static final Identifier CAT=Identifier.fromNamespaceAndPath("spotify_dm","textures/gui/rng70_cat.png");
     private static final ExecutorService disk=Executors.newSingleThreadExecutor(r->{var t=new Thread(r,"DM RNG save");t.setDaemon(true);return t;});
-    private static final Pattern TEAM=Pattern.compile("^Team Score: (\\d+) \\((S\\+?)\\)$"),SELECT=Pattern.compile("^You set your Catacombs \\(([FM][1-7])\\) RNG Meter to drop (.+)!$"),UNSELECT=Pattern.compile("^You reset your selected drop for your Catacombs \\(([FM][1-7])\\) RNG Meter!$");
+    private static final Pattern TEAM=Pattern.compile("^Team Score: (\\d+) \\((S\\+?)\\)$");
     private static final Pattern DROP=Pattern.compile("^RNG METER! Reselected the (.+?) for .+ CLICK HERE to select a new drop!$");
     private static final Pattern PROFILE=Pattern.compile("^(?:You are playing on profile: |Your profile was changed to: )([\\w -]+?)(?: \\(Co-op\\))?$"),START=Pattern.compile("^Dungeon starts in 1 second[.!]$");
     private static String scope="",profileName="",floor="",oldProfileApi="";
@@ -46,7 +51,7 @@ final class RngMilestoneAlerts {
     static RngMeterReading showing;
     static boolean enabled(){return settings.enabled;}
     static void toggle(){settings.enabled=!settings.enabled;if(!settings.enabled)clearAlert();saveSettings();}
-    private static boolean allowed(String meter){return settings.enabled&&(meter.startsWith("slayer:")?settings.slayers:settings.dungeons);}
+    private static boolean allowed(String meter){return settings.allows(meter);}
     private static boolean context(){return SlayerContext.get().skyblock();}
     static void profile(String key){
         // The API UUID is stable across launches; SH object identity is deliberately not a disk key.
@@ -76,7 +81,7 @@ final class RngMilestoneAlerts {
         // An unchanged optional mod cache is a baseline, never newer than saved live observations.
         if(!live&&prior!=null&&prior.value>=0)return;
         boolean changed=prior==null||prior.value!=reading.value()||prior.goal!=reading.goal()||!prior.name.equals(reading.name())||prior.estimated!=reading.estimated();
-        if(book.update(scope,reading,live)){if(queue.size()<20)queue.addLast(reading);dirty=true;}
+        if(book.update(scope,reading,live,settings.range)){if(queue.size()<20)queue.addLast(reading);dirty=true;}
         dirty|=changed;
     }
     static void message(String raw){
@@ -97,19 +102,32 @@ final class RngMilestoneAlerts {
                 ensureScope();continue;
             }
             if(!settings.enabled||!context())continue;ensureScope();
+            // All named meter families share the same selected-item and saved-latch path.
+            var selectedTarget=SlayerData.SELECT.matcher(s);
+            if(selectedTarget.matches()){
+                String key=RngMeterReading.meter(selectedTarget.group(1));
+                if(key!=null&&!scope.isEmpty()&&allowed(key)){
+                    var e=book.entry(scope,key);String name=selectedTarget.group(2);long goal=RngMeterGoals.goal(key,"",name);
+                    if(e.item.equals(RngMilestoneState.itemKey(name))&&goal<=0)goal=e.goal;
+                    if(key.startsWith("slayer:"))activeSlayer=SlayerData.Kind.find(selectedTarget.group(1));
+                    if(e.value>=0)accept(new RngMeterReading(key,name,e.value,goal,e.estimated),true);else{e.name=name;e.item=RngMilestoneState.itemKey(name);e.goal=goal;dirty=true;}
+                }
+                continue;
+            }
+            var resetTarget=SlayerData.RESET.matcher(s);
+            if(resetTarget.matches()){
+                String key=RngMeterReading.meter(resetTarget.group(1));
+                if(key!=null&&!scope.isEmpty()&&allowed(key)){var e=book.entry(scope,key);e.name="";e.item="";e.goal=-1;dirty=true;}
+                continue;
+            }
+            var namedProgress=RngMeterReading.namedProgress(s);
+            if(namedProgress!=null){
+                if(!scope.isEmpty()&&allowed(namedProgress.meter())){var e=book.entry(scope,namedProgress.meter());accept(new RngMeterReading(namedProgress.meter(),e.name,namedProgress.value(),e.goal,false),true);}
+                continue;
+            }
             if(settings.slayers&&!scope.isEmpty()){
                 var current=SlayerContext.get().kind();if(current!=null)activeSlayer=current;
                 var level=SlayerData.LEVEL.matcher(s);if(level.matches())activeSlayer=SlayerData.Kind.find(level.group(1));
-                var choice=SlayerData.SELECT.matcher(s);
-                if(choice.matches()){
-                    var kind=SlayerData.Kind.find(choice.group(1));if(kind!=null){activeSlayer=kind;String key="slayer:"+kind.name();var e=book.entry(scope,key);String name=choice.group(2);long goal=RngMeterGoals.goal(key,"",name);
-                        if(e.value>=0)accept(new RngMeterReading(key,name,e.value,goal,e.estimated),true);else{e.name=name;e.item=RngMilestoneState.itemKey(name);e.goal=goal;dirty=true;}}
-                    continue;
-                }
-                var reset=SlayerData.RESET.matcher(s);
-                if(reset.matches()){
-                    var kind=SlayerData.Kind.find(reset.group(1));if(kind!=null){var e=book.entry(scope,"slayer:"+kind.name());e.item="";e.name="";e.goal=-1;dirty=true;}continue;
-                }
                 var meter=SlayerData.METER.matcher(s);
                 if(meter.matches()&&activeSlayer!=null){
                     String key="slayer:"+activeSlayer.name();var e=book.entry(scope,key);
@@ -118,13 +136,6 @@ final class RngMilestoneAlerts {
             }
             if(START.matcher(s).matches()){resultSeen=false;pendingAt=0;continue;}
             if(!settings.dungeons||scope.isEmpty())continue;
-            var selected=SELECT.matcher(s);
-            if(selected.matches()){
-                String key="dungeon:"+selected.group(1);var e=book.entry(scope,key);long goal=RngMeterGoals.goal(key,"",selected.group(2));
-                if(e.value>=0)accept(new RngMeterReading(key,selected.group(2),e.value,goal,e.estimated),true);
-                else{e.name=selected.group(2);e.item=RngMilestoneState.itemKey(e.name);e.goal=goal;dirty=true;}continue;
-            }
-            var unselected=UNSELECT.matcher(s);if(unselected.matches()){var e=book.entry(scope,"dungeon:"+unselected.group(1));e.name="";e.item="";e.goal=-1;dirty=true;continue;}
             var drop=DROP.matcher(s);
             if(drop.matches()&&!floor.isEmpty()){
                 String key="dungeon:"+floor;var e=book.entry(scope,key);
@@ -159,7 +170,7 @@ final class RngMilestoneAlerts {
     }
     private static void readMenu(Minecraft mc){
         if(!(mc.gui.screen() instanceof AbstractContainerScreen<?> screen))return;
-        String title=screen.getTitle().getString();if(!title.contains("RNG Meter"))return;
+        String title=screen.getTitle().getString();if(!RngMeterReading.isMenu(title))return;
         var items=new ArrayList<RngMeterReading.Item>();int count=Math.min(90,Math.max(0,screen.getMenu().slots.size()-36));
         for(int i=0;i<count;i++){
             var stack=screen.getMenu().slots.get(i).getItem();var lore=stack.get(DataComponents.LORE);var custom=stack.get(DataComponents.CUSTOM_DATA);
@@ -168,7 +179,7 @@ final class RngMilestoneAlerts {
         for(var reading:RngMeterReading.menu(title,items))accept(reading,true);
     }
     private static void show(RngMeterReading reading,boolean sample){showing=reading;preview=sample;alertAt=System.nanoTime();if(settings.sound)RngMilestoneSound.play(settings.volume,settings.independent);}
-    static void preview(){show(new RngMeterReading("dungeon:M7","Necron's Handle",700_000,1_000_000,false),true);}
+    static void preview(){show(new RngMeterReading("dungeon:M7","Necron's Handle",settings.range.sample(1_000_000),1_000_000,false),true);}
     static void clearAlert(){boolean hadAlert=showing!=null||preview||!queue.isEmpty();showing=null;preview=false;queue.clear();if(hadAlert)RngMilestoneSound.stop();}
     static double alpha(long now){if(showing==null||now<alertAt)return 0;double t=(now-alertAt)/1e9;return t>=settings.seconds?0:Math.min(1,Math.min(t/.06,(settings.seconds-t)/.25));}
     private static void draw(GuiGraphicsExtractor g){
@@ -182,7 +193,7 @@ final class RngMilestoneAlerts {
         }
         // The original meme's face is left of centre. Anchor above its forehead, not screen centre.
         int cx=settings.image?(int)((w-iw)/2+iw*.34):w/2,by=settings.image?(int)((h-ih)/2+ih*.14):(int)(h*.14);
-        String title="RNG METER: 70%",sub=showing.label()+" · "+showing.name()+" · "+(showing.estimated()?"~":"")+String.format(Locale.ROOT,"%.2f%%",100d*showing.value()/showing.goal());
+        String title=RngMeterReading.SWITCH_OFF_TITLE,sub=showing.alertDetail();
         var font=TitleFonts.font();var heading=Component.literal(title).withStyle(net.minecraft.ChatFormatting.BOLD);int available=Math.max(16,2*Math.min(cx-8,w-8-cx));double scale=Math.max(.1,Math.min(2.4,available/(double)Math.max(1,font.width(heading))));var pose=g.pose();pose.pushMatrix();
         try{pose.translate(cx,by);pose.scale((float)scale,(float)scale);g.text(font,heading,-font.width(heading)/2,0,opacity|0xA2EDB0,true);}finally{pose.popMatrix();}
         sub=DmUi.fit(sub,available);g.text(font,sub,cx-font.width(sub)/2,Math.min(h-10,by+(int)Math.ceil(scale*12)),opacity|0xFFFFFF,true);
@@ -199,22 +210,32 @@ final class RngMilestoneAlerts {
     private static void write(Path path,String json){try{Files.createDirectories(path.getParent());Path tmp=path.resolveSibling(path.getFileName()+".tmp");Files.writeString(tmp,json);Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(Exception e){System.getLogger("DM RNG").log(System.Logger.Level.WARNING,"Could not save "+path.getFileName());}}
     private static void flush(){if(!dirty||disk.isShutdown())return;dirty=false;String json=JSON.toJson(book);disk.execute(()->write(DATA,json));}
     private static void saveSettings(){settings.sanitize();String json=JSON.toJson(settings);if(!disk.isShutdown())disk.execute(()->write(CONFIG,json));}
-    static void open(){FormPage.open("RNG 70% meme alert","Slayer and Catacombs selected-item milestones.",DmHome.Category.SLAYER,RngMilestoneAlerts::enabled,RngMilestoneAlerts::toggle,(p,w,i)->{
+    static void open(){var draft=new double[]{settings.minPercent,settings.maxPercent,settings.crossingTolerance};FormPage.open("RNG goal","Reminds you to turn off your selected meter at your chosen cutoff.",DmHome.Category.SLAYER,RngMilestoneAlerts::enabled,RngMilestoneAlerts::toggle,(p,w,i)->{
+        w.note("When your selected item reaches this progress range, DM reminds you: TURN OFF RNG METER. Works for any observed RNG meter and selected item; you change the selection yourself.");
+        w.header("Switch-off reminder range");
+        w.slider("Minimum progress",0,100,.1,()->draft[0],v->{draft[0]=v;draft[1]=Math.max(v,draft[1]);},v->String.format(Locale.ROOT,"%.1f%%",v));
+        w.slider("Maximum progress",0,100,.1,()->draft[1],v->{draft[1]=v;draft[0]=Math.min(v,draft[0]);},v->String.format(Locale.ROOT,"%.1f%%",v));
+        w.slider("Crossing tolerance",0,5,.1,()->draft[2],v->draft[2]=v,v->String.format(Locale.ROOT,"+%.1f percentage points",v));
+        w.button("Apply range",DmUi.Kind.PRIMARY,()->{settings.minPercent=draft[0];settings.maxPercent=draft[1];settings.crossingTolerance=draft[2];clearAlert();saveSettings();});
+        w.note("Range edits take effect after Apply range. Set tolerance to 0 for a strict range. A nonzero tolerance also catches a small measured crossing above the range; it never catches up on an initial reading above it.");
         w.header("Alert");
         w.toggle("Slayer meters",null,()->settings.slayers,()->{settings.slayers=!settings.slayers;clearAlert();saveSettings();});
         w.toggle("Dungeon meters",null,()->settings.dungeons,()->{settings.dungeons=!settings.dungeons;clearAlert();saveSettings();});
+        w.toggle("Other RNG meters","Experiments, Nucleus, Frozen Corpses and other named meters.",()->settings.otherMeters,()->{settings.otherMeters=!settings.otherMeters;clearAlert();saveSettings();});
         w.toggle("Fullscreen meme image","Existing surprised-cat meme; also draws over open menus.",()->settings.image,()->{settings.image=!settings.image;saveSettings();});
         w.slider("Alert duration",.5,5,.05,()->settings.seconds,v->{settings.seconds=v;saveSettings();},v->String.format(Locale.ROOT,"%.2fs",v));
         w.toggle("Boom sound",null,()->settings.sound,()->{settings.sound=!settings.sound;if(!settings.sound)RngMilestoneSound.stop();saveSettings();});
         w.toggle("Independent sound volume","Audible with Minecraft quiet. Respects system volume and mute.",()->settings.independent,()->{settings.independent=!settings.independent;RngMilestoneSound.stop();saveSettings();});
         w.slider("Boom volume",0,1,.01,()->settings.volume,v->{settings.volume=v;if(v<=0)RngMilestoneSound.stop();saveSettings();},v->Math.round(v*100)+"%");
-        w.button("Preview 70% alert",DmUi.Kind.PRIMARY,RngMilestoneAlerts::preview);
+        w.button("Preview switch-off reminder",DmUi.Kind.PRIMARY,RngMilestoneAlerts::preview);
+        w.link("Full-meter progress & ETA","Optional Slayer estimates to 100%.",null,SlayerGoalTools::openProgress);
         w.header("Tracking");
         int count=0;for(var entry:book.entries.entrySet())if(entry.getKey().startsWith(scope+"|")&&!scope.isEmpty()&&entry.getValue().goal>0&&!entry.getValue().name.isEmpty()){
             var e=entry.getValue();String meter=entry.getKey().substring(scope.length()+1);w.note(meter+" · "+e.name+" · "+(e.estimated?"~":"")+String.format(Locale.ROOT,"%.2f%%",100d*e.value/e.goal)+(e.alerted!=null&&e.alerted.contains(e.item)?" · already alerted":""));if(++count>=20)break;
         }
-        if(count==0)w.note("No selected meters synced yet. Uses known Slayer selections and RNG menus you normally open. No automatic menu opening.");
-        i.note("Triggers once at 69.9–70.1%, or the first small crossing of 70% up to 70.5%. A first reading above this range does not trigger. A confirmed reset below 60% re-arms it. Switching away and back does not repeat it.");
+        if(count==0)w.note("No selected meters synced yet. Reads selected items and XP from RNG menus you normally open and named server updates. No automatic menu opening.");
+        i.note("Triggers once per selected item and meter cycle in the chosen range. A confirmed progress reset roughly 10 percentage points below the minimum re-arms it. Changing this range or switching items away and back does not replay an alert already shown. Explicit drops/resets also re-arm it.");
+        i.note("Any named RNG meter is allowed. Unknown selections need one observed target/XP reading. Additional families sync from their menus and named server totals; DM does not guess hidden XP, rewards or boosts.");
         i.note("Dungeon totals need one observed starting reading, then gain score after completed S/S+ runs. ~ means locally tracked/rounded, not a new server reading. Fresh menu values correct the total. Progress/latches survive restarts and are separated by profile.");
         i.note("No clicks, menu opening, selection changes or gameplay actions are automated. The image does not intercept clicks.");
     });}

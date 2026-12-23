@@ -11,7 +11,11 @@ import java.util.*;
  * built once per price/recipe refresh and cached by uuid (or custom data) and stack size.
  */
 final class ItemValueTooltip {
-    private record Key(String key,int count,long version) {}
+    private record Key(String key,int count,long prices,long items,long sales,long recipes,long saleRetry,long recipeRetry,int enchantCap,int starCap,SkyData.Source source) {}
+    private static net.minecraft.world.item.component.CustomData lastData;
+    private static net.minecraft.nbt.CompoundTag lastTag;
+    private static String lastIdentity;
+    private static boolean skyItem;
     private record Node(String text,List<String> children) {}
     private static final Map<Key,List<Component>[]> CACHE=new LinkedHashMap<>(256,0.75f,true){
         @Override protected boolean removeEldestEntry(Map.Entry<Key,List<Component>[]> e){return size()>256;}
@@ -21,26 +25,36 @@ final class ItemValueTooltip {
 
     /** The cached lines for a stack: [compact, shift tree, side panel], or null for non-SkyBlock items. */
     static List<Component>[] lines(net.minecraft.world.item.ItemStack stack){
-        var tag=SkyItems.data(stack);if(tag==null||SkyItems.baseId(tag).isEmpty())return null;
-        String uuid=tag.getStringOr("uuid","");
-        var s=ProfitTrackers.settings();
-        long version=(SkyData.version()*31+CraftCost.version())*1000+s.enchantCap*10+s.starCap+(s.valueSource.ordinal()<<20);
-        var key=new Key(uuid.isEmpty()?tag.toString():uuid+"#"+tag.hashCode(),stack.getCount(),version);
+        if(stack==null||stack.isEmpty())return null;
+        return lines(stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),stack.getCount());
+    }
+    static synchronized List<Component>[] lines(net.minecraft.world.item.component.CustomData data,int count){
+        if(data==null)return null;
+        // CustomData is immutable: both tooltip and side panel can reuse one copied tag.
+        if(data!=lastData){
+            var root=data.copyTag();var tag=root.contains("id")?root:root.getCompoundOrEmpty("ExtraAttributes");lastData=data;lastTag=tag;
+            skyItem=!SkyItems.baseId(tag).isEmpty();
+            String uuid=tag.getStringOr("uuid","");lastIdentity=uuid.isEmpty()?tag.toString():uuid+"#"+tag.toString();
+        }
+        if(!skyItem)return null;
+        var s=EconomyTools.settings();
+        long now=System.currentTimeMillis();
+        var key=new Key(lastIdentity,count,SkyData.prices().version(),SkyData.itemVersion(),LastSold.version(),CraftCost.version(),LastSold.retryVersion(now),CraftCost.retryVersion(now),s.enchantCap,s.starCap,s.valueSource);
         var cached=CACHE.get(key);
-        if(cached==null){cached=build(tag,stack.getCount());CACHE.put(key,cached);}
+        if(cached==null){cached=build(lastTag,count);CACHE.put(key,cached);}
         return cached;
     }
     /** One item's value as the tooltip shows it: bazaar price for plain bazaar items, else the estimate. */
     static double unitValue(net.minecraft.nbt.CompoundTag tag){
         var r=ItemValue.of(tag);if(r==null)return 0;
-        var src=ProfitTrackers.settings().valueSource;
+        var src=EconomyTools.settings().valueSource;
         var bz=SkyData.prices().bazaar().get(SkyData.bazaarKey(r.id()));
         if(bz!=null&&(bz.buy()>0||bz.sell()>0)&&r.parts().isEmpty())return src==SkyData.Source.INSTANT_BUY?(bz.buy()>0?bz.buy():bz.sell()):(bz.sell()>0?bz.sell():bz.buy());
         return Math.max(r.total(),SkyData.npc(r.id()));
     }
     static void initialize(){
         ItemTooltipCallback.EVENT.register((stack,context,flag,lines)->{
-            if(!ProfitTrackers.settings().valueTooltip)return;
+            if(!EconomyTools.tooltipValuesVisible())return;
             try{
                 var cached=lines(stack);if(cached==null)return;
                 lines.addAll(Minecraft.getInstance().hasShiftDown()?cached[1]:cached[0]);
@@ -58,7 +72,7 @@ final class ItemValueTooltip {
     static List<Component>[] build(net.minecraft.nbt.CompoundTag tag,int count){
         var r=ItemValue.of(tag);
         if(r==null)return new List[]{List.of(),List.of(),List.of()};
-        var src=ProfitTrackers.settings().valueSource;
+        var src=EconomyTools.settings().valueSource;
         String id=r.id(),raw=SkyItems.baseId(tag);
         var bz=SkyData.prices().bazaar().get(SkyData.bazaarKey(id));
         boolean bazaar=bz!=null&&(bz.buy()>0||bz.sell()>0)&&r.parts().isEmpty();
