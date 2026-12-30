@@ -71,9 +71,11 @@ public final class DmHome extends Screen {
         f.add(feature(c,"chat-groups","Chat groups","Channel tabs and unread counts.",DmIcons.CHAT,ChatTools::tabs,ChatTools::toggleTabs,ChatTools::openTabs));
         f.add(feature(c,"chat-compact","Chat compacting","Combine repeated messages into a single counted line.",DmIcons.GRID,ChatTools::compact,ChatTools::toggleCompact,ChatTools::openCompact));
         f.add(feature(c,"chat-highlights","Chat highlights","Names, keywords, colours and mention sounds.",DmIcons.EYE,ChatTools::highlights,ChatTools::toggleHighlights,ChatTools::openHighlights));
+        f.add(feature(c,"word-replacements","Word replacements","Rename displayed words, named colours and animated rainbow.",DmIcons.FONT,Words::enabled,Words::toggle,Words::open));
         f.add(feature(c,"chat-gifs","Chat GIFs","Saved GIFs, import/export and hover previews.",DmIcons.GRID,ChatGifs::enabled,ChatGifs::toggle,ChatGifs::open));
         f.add(page(c,"emoji","Chat emoji","Browse and copy emoji shortcodes.",DmIcons.CHAT,ChatEmoji::open));
         var t=Category.TOOLS;
+        f.add(feature(t,"mob-nametags","Mob nametags","Hide ordinary names outside Dungeons; keep Slayer labels.",DmIcons.EYE,MobNames::enabled,MobNames::toggle,MobNames::open));
         f.add(feature(t,"hurt-flash","Mob damage flash","Adjust mob hit-flash colour and strength.",DmIcons.EYE,HurtFlash::enabled,HurtFlash::toggle,HurtFlash::open));
         f.add(feature(t,"loadout-title","Loadout change title","Your confirmed equipped loadout, clearly displayed over menus.",DmIcons.TARGET,LoadoutTitle::enabled,LoadoutTitle::toggle,LoadoutTitle::open));
         f.add(feature(t,"inventory","Inventory HUD","Rounded slots, grid, hotbar and your background image.",DmIcons.GRID,InventoryHud::enabled,InventoryHud::toggle,InventoryHud::open));
@@ -114,6 +116,7 @@ public final class DmHome extends Screen {
     private DmHome(Category c){super(Component.literal("DM Settings"));category=c;}
     static void registerCommands(com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource> d){
         d.register(literal("dm").executes(c->{open();return 1;}));
+        d.register(literal("dmwords").executes(c->{Words.open();return 1;}));
         d.register(literal("currentsong").executes(c->{SpotifyMod.menuCurrentSong();return 1;}));
     }
     static void initialize(){ClientCommandRegistrationCallback.EVENT.register((d,r)->registerCommands(d));}

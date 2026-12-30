@@ -40,6 +40,8 @@ final class LibraryChecks {
             check(ids.add(f.id())&&titles.add(f.title()),"Feature appears once in the library: "+f.id());
             check(f.open()!=null&&(f.toggle()==null||f.state()!=null),"Cards open settings and independent toggles have state");
         }
+        check(catalog.stream().anyMatch(f->f.id().equals("word-replacements")&&f.category()==DmHome.Category.CHAT),"Word editor has one Chat entry");
+        check(catalog.stream().filter(f->f.id().equals("mob-nametags")&&f.category()==DmHome.Category.TOOLS).count()==1,"Mob nametag filter has one Tools entry");
         check(ids.containsAll(Set.of("inventory","spotify-hud","loadout-title","boss-title","trevor","wisp","katana","slayer-progress","fire-veil","ragnarok","title-font")),"Removing HUD navigation preserves all HUD entry points");
         check(!ids.contains("eman")&&catalog.stream().anyMatch(f->f.id().equals("loadout-title")&&f.category()==DmHome.Category.TOOLS),"Loadout confirmation replaces the retired skip-helper card");
         var rngGoal=catalog.stream().filter(f->f.id().equals("rng-goal")).toList();

@@ -97,6 +97,8 @@ public final class BehaviorTest {
         assertions+=LibraryChecks.run();
         assertions+=EconomyToolsChecks.run();
         assertions+=ReliabilityChecks.run();
+        assertions+=WordChecks.run();
+        assertions+=MobNameChecks.run();
         assertions+=TooltipScrollChecks.run();
         assertions+=RngMilestoneChecks.run();
         assertions+=KatanaChecks.run();

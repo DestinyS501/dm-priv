@@ -32,7 +32,17 @@
     "HurtFlashTextureMixin",
     "ChatCopyMixin",
     "TooltipScrollMixin",
-    "ContainerScreenAccessor"
+    "ContainerScreenAccessor",
+    "WordsFontMixin",
+    "WordsLanguageMixin",
+    "WordsSplitterMixin",
+    "WordsComponentCacheMixin",
+    "WordsEditBoxMixin",
+    "SkyHanniWordsMixin",
+    "WordsSignEditMixin",
+    "WordsMultilineEditMixin",
+    "WordsMultilineFieldMixin",
+    "MobNamesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

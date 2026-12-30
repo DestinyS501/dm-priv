@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.33.12 — Mob nametag filter
+
+- Add one Tools switch to hide standard mob name/health labels outside Dungeons while preserving Slayer bosses, minibosses and support labels. Keep Dungeon name filtering independent.
+- Use existing location snapshots and bounded name classification; no scans, entity mutation or extra rendering. Default Off outside the requested slayyyy setup.
+- Native appearance and cross-mod interactions need an in-game check.
+
+## 0.33.11 — Word replacements
+
+- Add `/dmwords` and a single Chat settings entry for visual word replacement/recolouring, with named colours, a custom colour mixer, animated rainbow, live preview and Apply/Cancel.
+- Import local SkyHanni `/shwords` rules without changing its file, duplicating phrases or replacing local edits. Keep Athen nickname preferences untouched.
+- Preserve raw item/message/command data, rich text actions and editable inputs. Handle replacement lengths before vanilla wrapping; prevent repeated replacements on continuation lines and keep cached rainbows animated.
+- Bound matcher/cache work and save preferences off the render thread. No new dependencies or copied external implementation code.
+- Minecraft 26.3 candidate; local headless checks do not establish native rendering, live compatibility or FPS.
+
 ## 0.33.10 — Performance and reliability pass
 
 - Validate market/recipe responses before replacing disk caches; retain valid snapshots when a source fails and avoid version bumps when both price sources fail.

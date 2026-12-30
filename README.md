@@ -13,6 +13,23 @@ License notices are retained in THIRD-PARTY-NOTICES.md and META-INF/licenses; LI
 The Item price breakdown module switch controls both tooltip prices and the side panel. Under Display, Show side breakdown panel and Show tooltip estimates can be set independently. A disabled side panel is also hidden in its editor preview. Existing Off states from 0.33.3 are migrated without moving or resizing the panel.
 
 
+
+## Mob nametags (0.33.12, Minecraft 26.3)
+
+`/dm` → Tools → Mob nametags → Hide outside Dungeons hides standard `[Lv...]` mob name/health labels on known SkyBlock islands. It preserves all supported Slayer bosses (including other players' bosses), minibosses, Blaze demons, cocoons, timer and ownership labels. Players, NPC prompts, pets and unrelated holograms stay visible. Noamm's Dungeon filters remain independent. Default Off; existing settings are not changed by installing elsewhere.
+
+This filters only name render data, with bounded cached classification and the existing location snapshot. It does not scan entities/terrain or alter entity names, models or hit/death flashes. Unknown locations fail open (labels stay visible). Native cross-mod visuals require an in-game check.
+
+## Word replacements (0.33.11, Minecraft 26.3)
+
+Open `/dmwords`, or `/dm` → Chat → Word replacements, to rename or recolour displayed words. Add/edit a rule, choose a named colour, Original colours, animated Rainbow or Mix a custom colour, then Apply rule. The preview uses the current resource-pack font. Rainbow speed, case sensitivity and whole-word matching are optional. Empty replacement keeps the matched wording; Remove matched text explicitly hides it. Back/Cancel discards the editor draft.
+
+On first use, DM imports this instance's `config/skyhanni/visual_words.json` if present. Import /shwords can be used again without duplicating existing phrases or overwriting local edits. Unsupported colour-qualified finds and invalid entries are reported as skipped. Personal rules stay in `config/dm-words.json`; none are bundled in DM.
+
+Rules run on displayed text only: item data, incoming messages, commands, clipboard copies and server traffic keep their original text. Longer phrases win at the same position, and replacements are not applied recursively. Editable fields, sign/book inputs and the word editor keep their original text for correct typing and cursor positions. While this feature is enabled, SkyHanni's visual-word rendering filter is paused, including when every DM rule is off; its saved file is untouched. Disable DM Word replacements to restore SkyHanni's filter. Athen's nickname changer remains untouched.
+
+Caches and rule/input lengths are bounded; settings are saved off the render thread. Local tests cover vanilla text wrapping, repeated rendering, animated cached text, rich styles, import and input-context handling. Native appearance, live Hypixel behavior, other mod interactions and FPS still need an in-game check.
+
 ## Performance and reliability (0.33.10)
 
 Public price responses are validated before replacing caches; failed sources keep their last valid data. Recipe and last-sale failures back off rather than retrying on every hover. Small tax/filter edits now recompute craft flips, and tooltip caches track each setting and metadata refresh without arithmetic collisions. Item metadata retains only the arrays needed for gemstone/star costs. Hovered immutable item data is copied once for both tooltip and side panel. Text fitting and chat-copy previews preserve complete Unicode characters. Dark End ignores brief sidebar gaps before disabling its palette.

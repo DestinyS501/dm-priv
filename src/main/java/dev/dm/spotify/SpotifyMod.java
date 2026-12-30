@@ -28,6 +28,7 @@ public final class SpotifyMod implements ClientModInitializer {
         ScaleMe.initialize();
         CommandBindings.initialize();
         ChatTools.initialize();
+        Words.initialize();
         EconomyTools.initialize();
         TooltipScroll.initialize();
         SlayerContext.initialize();
@@ -49,6 +50,7 @@ public final class SpotifyMod implements ClientModInitializer {
         LoadoutTitle.initialize();
         EmanLasers.initialize();
         HurtFlash.initialize();
+        MobNames.initialize();
         VoidgloomLaserTimer.initialize();
         KatanaAbility.initialize();
         SlayerSpawnMarker.initialize();
